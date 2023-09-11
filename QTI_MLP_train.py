@@ -1,0 +1,112 @@
+#-------------------------------------------------------------------------------------
+# main script for training QTI_MLP
+#-------------------------------------------------------------------------------------
+# imports
+import torch
+from torch import nn
+from torch.utils.data import DataLoader
+
+from torch.utils.tensorboard import SummaryWriter
+from datetime import datetime
+
+from QTI_MLP import QTI_Dataset, QTI_MLP, train_loop, test_loop
+
+#-------------------------------------------------------------------------------------
+# paths
+nii_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'\
+            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
+scalar_invars_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/dps3_clmpd.mat',\
+                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/dps3_clmpd.mat',\
+                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/dps3_clmpd.mat',\
+                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/dps3_clmpd.mat',\
+                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/dps3_clmpd.mat'\
+                    ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/dps3_clmpd.mat'
+mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/manual_mask.nii.gz'\
+            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/manual_mask.nii.gz'
+
+#-------------------------------------------------------------------------------------
+# hyperparams:
+invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
+identifier = 's=_MD_FA_uFA__C_MD_norm'
+learning_rate = 1e-4
+batch_size = 256
+epochs = 75
+
+# thus far, cpu was faster than mps:
+device = ("cpu")
+# Initialize the loss function (squared L2-loss)
+loss_fn = nn.MSELoss()
+
+
+#-------------------------------------------------------------------------------------
+# create QTI_Dataset instance:
+ds_train = QTI_Dataset(nii_path[:4], scalar_invars_path[:4], mask_path[:4], invar_keys)
+ds_test = QTI_Dataset([nii_path[-1]], [scalar_invars_path[-1]], [mask_path[-1]], invar_keys)
+
+# perform preparations/transformations
+ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
+ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
+ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
+# pass list of invar keys that should be normalized here
+ds_train.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD']
+ds_test.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD'] # ds_train.invar_keys
+ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
+ds_train.apply_mask(); ds_test.apply_mask()
+
+# create DataLoader
+train_dataloader = DataLoader(ds_train, batch_size=batch_size , shuffle=True, pin_memory=True)
+test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_memory=True)
+
+#-------------------------------------------------------------------------------------
+# create QTI_MLP instance
+n_scans = ds_train.X.size()[-1]
+n_invars = ds_train.y.size()[-1]
+
+mlp = QTI_MLP(n_scans, n_invars).to(device)
+
+# optimizer
+optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
+
+#-------------------------------------------------------------------------------------
+# PyTorch TensorBoard support
+timestamp = datetime.now().strftime('%Y%m%d_%H%M')#_%H%M%S
+writer = SummaryWriter('runs/' + 'QTI_MLP' + identifier + '_{}_LR{}_bs{}'.format(timestamp, learning_rate, batch_size))
+epoch_number = 0
+
+#-------------------------------------------------------------------------------------
+# perform training (this only updates the model, if vloss is minimal):
+
+best_vloss = 1_000_000.
+
+for epoch in range(epochs):
+    print('EPOCH {}:'.format(epoch_number + 1))
+    mlp.to(device)
+    # train
+    avg_loss = train_loop(train_dataloader, mlp, loss_fn, optimizer, device, batch_size) # , epoch_number, writer
+    # test
+    avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size)
+
+    print('LOSS train {} valid {}'.format(avg_loss, avg_vloss))
+
+    # Log the running loss averaged per batch
+    # for both training and validation
+    writer.add_scalars('Training vs. Validation Loss',
+                    { 'Training' : avg_loss, 'Validation' : avg_vloss },
+                    epoch_number + 1)
+    writer.flush()
+
+    # Track best performance, and save the model's state
+    if avg_vloss < best_vloss:
+            best_vloss = avg_vloss
+            model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/model_{}_{}'.format(timestamp[:11], epoch_number)
+            torch.save(mlp.state_dict(), model_path)
+
+    epoch_number += 1
