@@ -13,7 +13,7 @@ from QTI_MLP import QTI_Dataset, QTI_MLP
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/model_20230910_18_54'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/model_20230911_15_48'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 scalar_invars_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/dps3_clmpd.mat']
@@ -22,7 +22,7 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 #-------------------------------------------------------------------------------------
 # params:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 's=_MD_FA_uFA__C_MD_norm'
+identifier = 's=_MD_FA_uFA__C_MD_norm_modul'
 # thus far, cpu was faster than mps:
 device = ("cpu")
 

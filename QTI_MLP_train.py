@@ -35,7 +35,7 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 's=_MD_FA_uFA__C_MD_norm'
+identifier = 's=_MD_FA_uFA__C_MD_norm_modul'
 learning_rate = 1e-4
 batch_size = 256
 epochs = 75

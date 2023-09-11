@@ -129,6 +129,8 @@ def read_nii(file_path):
     #     img = nib.load(path)
     #     data.append(img.get_fdata())
     # dim order: (file/head, slice z, x, y, n_scan)
+    else:
+        raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2, 4)), nii_affines
 
 def read_mat(file_path, invar_keys):
@@ -148,6 +150,8 @@ def read_mat(file_path, invar_keys):
             # print(np.shape(values[0]))
         data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
         # dim order: (file/head, slice z, x, y, n_invar)
+    else:
+        raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 4, 2, 3, 1)), nii_headers
 
 def read_mask_nii(file_path):
@@ -163,6 +167,8 @@ def read_mask_nii(file_path):
     #     img = nib.load(path)
     #     data.append(img.get_fdata())
     # dim order: (file/head, slice z, x, y)
+    else:
+        raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
 
 def sel_slices(data, start, end):
