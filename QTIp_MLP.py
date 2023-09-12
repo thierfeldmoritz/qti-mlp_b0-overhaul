@@ -35,18 +35,12 @@ class QTIp_Dataset(Dataset):
     '''
     prepare QTI data and fit results for regression
     '''
-    def __init__(self, nii_path, xps_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']): #, 'uFA', 'C_MD' ,   'uFA', 'C_MD' ,  transform=None, target_transform=None):
+    def __init__(self, nii_path, xps_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']):
         self.invar_keys = invar_keys
         self.X, self.nii_affines = read_nii(nii_path)
         self.X = sel_slices(self.X, 1, 23)
-        self.btens = read_mat(xps_path) # hier vorher 15???
-        # self.y = sel_slices(self.y, 5, 13) # hier vorher 15???
+        self.btens = read_mat(xps_path)
         self.mask = sel_slices(read_mask_nii(mask_path), 1, 23)
-        # ds_train.mask_X = ds_train.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1])
-        # self.mask_y = self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1])
-
-        # self.transform = transform
-        # self.target_transform = target_transform
 
     def __len__(self):
         return len(self.X)
@@ -62,10 +56,8 @@ class QTIp_Dataset(Dataset):
                                                         self.X.size()[3], -1, -1)
         # self.btens = self.btens[:, None, None, None,...].expand(self.btens.size()[0],self.X.size()[1],self.X.size()[2],self.X.size()[3], self.btens.size()[1], self.btens.size()[-1])
        
-        print(self.btens.size())
         # dummy dim for X
         self.X = self.X[..., None]
-        print(self.X.size())
         # concatenate
         self.X = torch.cat((self.X, self.btens), dim=-1)
         print(self.X.size())
@@ -77,8 +69,6 @@ class QTIp_Dataset(Dataset):
         self.btens = self.btens[:, None, None, None,...].expand(-1, self.X.size()[1],self.X.size()[2],\
                                                         self.X.size()[3], -1, -1)
         # self.btens = self.btens[:, None, None, None,...].expand(self.btens.size()[0],self.X.size()[1],self.X.size()[2],self.X.size()[3], self.btens.size()[1], self.btens.size()[-1])
-       
-        print(self.btens.size())
 
 
     def apply_masked_tensor(self):
@@ -90,10 +80,8 @@ class QTIp_Dataset(Dataset):
     
     def flatten_slice_dim(self):
         self.X = torch.flatten(self.X.contiguous(), end_dim=-2) # add dim if btens feature # masked tensor requires .contiguous()
-        self.btens = torch.flatten(self.btens.contiguous(), end_dim=-3)
+        self.btens = torch.flatten(self.btens.contiguous(), end_dim=-3) # added dim
         self.mask = torch.flatten(self.mask.contiguous())
-        # self.mask_X = torch.flatten(self.mask_X.contiguous(), end_dim=-2)
-        # self.mask_y = torch.flatten(self.mask_y.contiguous(), end_dim=-2)
 
     def zscore_norm_input(self):
         S_mean = torch.mean(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True, dtype=torch.float32)
@@ -104,13 +92,6 @@ class QTIp_Dataset(Dataset):
 
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
         # self.X = masked_tensor(self.X, ~self.X.isnan())   # convert back to MaskedTensor - removed!
-
-        # self.X = (self.X - S_mean[:, None, None,]) / STD[:, None, None]
-        # self.X = (self.X - S_mean) / S_std
-        # norm = transforms.Normalize(S_mean, S_std)
-        # normX = norm(self.X)
-        # print(self.X.size())
-        # self.X = norm(self.X)
 
     def thresh_neg_vals(self):
         self.X[self.X < 0.0] = 0.0 # basically ReLU lol
@@ -126,10 +107,6 @@ def read_nii(file_path):
             data.append(img.get_fdata())
             nii_affines.append(img.affine)
         data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
-    # else:
-    #     img = nib.load(path)
-    #     data.append(img.get_fdata())
-    # dim order: (file/head, slice z, x, y, n_scan)
     else:
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2, 4)), nii_affines
@@ -143,7 +120,7 @@ def read_mat(file_path):
             container = sio.loadmat(path)
             btens.append(container['xps']['bt'][0,0])
 
-        btens = np.asarray(btens, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
+        btens = np.asarray(btens, dtype=np.float32) # changed dtype from 64 -> 32
         # dim order: (file/head, n_scan, len(btens))
     else:
         raise Exception("file_path argument has to be of type list.")
@@ -157,11 +134,7 @@ def read_mask_nii(file_path):
         for path in file_path:
             img = nib.load(path)
             data.append(img.get_fdata())
-        data = np.asarray(data, dtype=bool) # check if this preserves dimensions!
-    # else:
-    #     img = nib.load(path)
-    #     data.append(img.get_fdata())
-    # dim order: (file/head, slice z, x, y)
+        data = np.asarray(data, dtype=bool)
     else:
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
@@ -194,23 +167,21 @@ def plot_hist(data, file_index, last_index, flip=False):
 #-------------------------------------------------------------------------------------
 # QTI_MLP class
 class QTIp_MLP(nn.Module):
-    def __init__(self, n_scans, n_invars):
+    def __init__(self, n_scans, n_invars=28):
         super().__init__()
         self.n_scans = n_scans
         self.n_invars = n_invars
-        # self.flatten = nn.Flatten() # necessary?
         self.layers = nn.Sequential(
-            nn.Linear(self.n_scans, 108), # 150
+            nn.Linear(self.n_scans, 2*n_scans), 
             nn.ReLU(),
-            nn.Linear(108, 216), # 150, 150
+            nn.Linear(2*n_scans, 4*n_scans),
             nn.ReLU(),
-            nn.Linear(216, 108), # 150, 150
+            nn.Linear(4*n_scans, 2*n_scans), 
             nn.ReLU(),
-            nn.Linear(108, n_invars), # 150
+            nn.Linear(2*n_scans, n_invars),
         )
 
     def forward(self, x):
-        # x = self.flatten(x) # necessary?
         return self.layers(x)
     
 
@@ -222,19 +193,26 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
     last_loss = 0.
     epoch_loss = 0.
     size = len(dataloader.dataset)
-    # Set the model to training mode - important for batch normalization and dropout layers
-    # Unnecessary in this situation but added for best practices
+    # Set the model to training mode
     model.train()
     
-    for batch, (X, y) in enumerate(dataloader):
+    for batch, (X, btens) in enumerate(dataloader):
 
         X = X.to(device)
-        y = y.to(device)
+        btens = btens.to(device)
         # Compute prediction and loss
         # Perform forward pass
         pred = model(X)
-        # Compute loss
-        loss = loss_fn(pred, y)
+
+        # how to enforce the non negativity of diag elems?
+
+        # insert tensor computations here
+        # estimate signal
+
+        X_pred = dw_signal(pred, btens)
+
+        # Compute loss: discriminate against input signal
+        loss = loss_fn(X_pred, X)
 
         # Backpropagation
         # Perform backward pass
@@ -259,19 +237,18 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
 #-------------------------------------------------------------------------------------
 # define test loop:
 def test_loop(dataloader, model, loss_fn, device, batch_size):
-    # Set the model to evaluation mode - important for batch normalization and dropout layers
-    # Unnecessary in this situation but added for best practices
+    # Set the model to evaluation mode
     model.eval()
     running_vloss = 0.0
 
     # Evaluating the model with torch.no_grad() ensures that no gradients are computed during test mode
     # also serves to reduce unnecessary gradient computations and memory usage for tensors with requires_grad=True
     with torch.no_grad():
-        for batch, (X, y) in enumerate(dataloader):
+        for batch, (X, btens) in enumerate(dataloader):
             X = X.to(device)
-            y = y.to(device)
+            btens = btens.to(device)
             pred = model(X)
-            vloss = loss_fn(pred, y)
+            vloss = loss_fn(pred, X)
             running_vloss += vloss
 
 
@@ -279,3 +256,145 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
     # print(batch)
     avg_vloss = running_vloss / ((batch + 1)*batch_size)
     return avg_vloss
+
+#-------------------------------------------------------------------------------------
+# calculate diffusion weighted signal (2nd order cumulant expansion):
+def dw_signal(qti_params, btens):
+
+    S_0 = qti_params[:, 0]
+    btens_2 = convert_1x6_to_1x21_3D(btens)
+    L = pred_1x6_to_3x3(qti_params)
+    gamma = pred_1x21_to_6x6(qti_params)
+    d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
+    c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
+
+
+    return pred_Signal
+
+
+
+#-------------------------------------------------------------------------------------
+# 'reverse cholesky factorization'
+def rev_cholesky_factorization(P):
+    # we build lower traingular matrix here, so transposed goes 2nd
+    return np.matmul(P, P.transpose(0,2,1))
+
+#-------------------------------------------------------------------------------------
+# helper function: convert 1x6_to_3x3 (3D) (arbitrary order! not Voigt):
+def pred_1x6_to_3x3(pred):
+    L = np.zeros((np.shape(pred)[0], 3, 3))
+    for i in range(3):
+        L[:,i,i] = pred[:, 1+i]
+    # L[:,0,0] = pred[:, 1]; L[:,1,1] = pred[:, 2]; L[:,2,2] = pred[:, 3]
+    L[:,1,0] = pred[:, 4]; L[:,2,0] = pred[:, 5]; L[:,2,1] = pred[:, 6]
+    return L
+
+#-------------------------------------------------------------------------------------
+# helper function: convert prediction 1x21_to_6x6 (3D) (arbitrary order! not Voigt):
+def pred_1x21_to_6x6(pred):
+    gamma = np.zeros((np.shape(pred)[0], 6, 6))
+    # fill diagonal
+    for i in range(6):
+        gamma[:,i,i] = pred[:, 7+i]
+    for i in range(5):
+        gamma[:,i+1,0] = pred[:, 13 + i]
+    for i in range(4):
+        gamma[:,i+2,1] = pred[:, 18 + i]
+    for i in range(3):
+        gamma[:,i+3,2] = pred[:, 22 + i]
+    for i in range(2):
+        gamma[:,i+4,3] = pred[:, 25 + i]
+    gamma[:,5,4] = pred[:, 27]
+    return gamma
+
+#-------------------------------------------------------------------------------------
+# helper function: convert_3x3_to_1x6 (3D) (Voigt):
+def convert_3x3_to_1x6(D):
+    if not np.shape(D)[1:] == (3,3):
+        raise Exception("Tensor has wrong shape for Voigt notation.")
+    f = np.sqrt(2);
+    xx = D[:,0,0]; yy = D[:,1,1]; zz = D[:,2,2]
+    xy = f * D[:,0,1]; xz = f * D[:,0,2]; yz = f *  D[:,1,2]
+    return np.stack((xx, yy, zz, xy, xz, yz), axis=-1)
+
+#-------------------------------------------------------------------------------------
+# helper function: convert_3x3_to_1x6 (3D) (Voigt):
+def convert_6x6_to_1x21(C):
+    pass          
+
+#-------------------------------------------------------------------------------------
+# helper function: outer product on Voigt tensor (2D):
+def convert_1x6_to_1x21(n2):
+    xx = n2[:, 0]
+    yy = n2[:, 1]
+    zz = n2[:, 2]
+    xy = n2[:, 3]
+    xz = n2[:, 4]
+    yz = n2[:, 5]
+
+    t = np.zeros((len(n2), 21))
+
+    t[:, 0:3] = np.sqrt(1) * np.column_stack((xx * xx, yy * yy, zz * zz))
+    t[:, 3:6] = np.sqrt(2) * np.column_stack((xx * yy, xx * zz, yy * zz))
+    t[:, 6:9] = np.sqrt(2) * np.column_stack((xx * yz, yy * xz, zz * xy))
+    t[:, 9:11] = np.sqrt(2) * np.column_stack((xx * xy, xx * xz))
+    t[:, 11:13] = np.sqrt(2) * np.column_stack((yy * xy, yy * yz))
+    t[:, 13:15] = np.sqrt(2) * np.column_stack((zz * xz, zz * yz))
+    t[:, 15:18] = np.sqrt(1) * np.column_stack((xy * xy, xz * xz, yz * yz))
+    t[:, 18:21] = np.sqrt(2) * np.column_stack((xy * xz, xy * yz, xz * yz))
+
+    return t
+#-------------------------------------------------------------------------------------
+# helper function: outer product on Voigt tensor, but vectorized for 3D input:
+def convert_1x6_to_1x21_3D(n2):
+
+    n2_shape = np.shape(n2)
+    if n2_shape[-1] != 6:
+        raise Exception("Voigt notation tensor has wrong shape along dimension 2.")
+    elif len(n2_shape) == 2:
+        n2 = n2[None, :]
+        n2_shape = np.shape(n2)
+    elif len(n2_shape) == 1:
+        n2 = n2[None, None, :]
+        n2_shape = np.shape(n2)
+    elif len(n2_shape) > 3:
+        raise Exception("Voigt notation tensor has number of dimensions > 3")
+
+    xx = n2[:, :, 0]
+    yy = n2[:, :, 1]
+    zz = n2[:, :, 2]
+    xy = n2[:, :, 3]
+    xz = n2[:, :, 4]
+    yz = n2[:, :, 5]
+
+    t = np.zeros((n2_shape[0], n2_shape[1], 21))
+
+    t[:, :, 0:3] = np.sqrt(1) * np.stack((xx * xx, yy * yy, zz * zz), axis=-1)
+    t[:, :, 3:6] = np.sqrt(2) * np.stack((xx * yy, xx * zz, yy * zz), axis=-1)
+    t[:, :, 6:9] = np.sqrt(2) *  np.stack((xx * yz, yy * xz, zz * xy), axis=-1)
+    t[:, :, 11:13] = np.sqrt(2) * np.stack((yy * xy, yy * yz), axis=-1)
+    t[:, :, 13:15] = np.sqrt(2) * np.stack((zz * xz, zz * yz), axis=-1)
+    t[:, :, 15:18] = np.sqrt(1) * np.stack((xy * xy, xz * xz, yz * yz), axis=-1)
+    t[:, :, 18:21] = np.sqrt(2) * np.stack((xy * xz, xy * yz, xz * yz), axis=-1)
+
+    return np.squeeze(t)
+
+def tm_6x6_to_1x21(a):
+    t = np.array(a)  # Convert t to a NumPy array if it's not already
+    if not np.shape(t) == (6, 6):
+        raise Exception("Tensor has wrong dimensions.")
+
+    t1 = np.sqrt(1) * np.array([t[0, 0], t[1, 1], t[2, 2]])
+    t2 = np.sqrt(2) * np.array([t[0, 1], t[0, 2], t[1, 2]])
+    t3 = np.sqrt(2) * np.array([t[0, 5], t[4, 1], t[3, 2]])  # xxyz, yyxz, zzxy
+    t4 = np.sqrt(2) * np.array([t[0, 3], t[0, 4], t[1, 3]])
+    t5 = np.sqrt(2) * np.array([t[1, 5], t[2, 4], t[2, 5]])
+    t6 = np.sqrt(1) * np.array([t[3, 3], t[4, 4], t[5, 5]])
+    t7 = np.sqrt(2) * np.array([t[3, 4], t[3, 5], t[4, 5]])
+
+    t = np.concatenate((t1, t2, t3, t4, t5, t6, t7))
+
+    return t
+
+def voigt_outer_product(a):
+    return np.outer(a,a)
