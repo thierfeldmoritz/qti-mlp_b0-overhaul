@@ -268,10 +268,9 @@ def dw_signal(qti_params, btens):
     d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
     c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
 
+    pred_Signal = S_0[:, None]*np.exp(-voigt_inner_product(btens, d[:, None, :])+ 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
 
     return pred_Signal
-
-
 
 #-------------------------------------------------------------------------------------
 # 'reverse cholesky factorization'
@@ -414,5 +413,8 @@ def tm_6x6_to_1x21(a):
 
     return t
 
-def voigt_outer_product(a):
-    return np.outer(a,a)
+def voigt_inner_product(a,b):
+    return np.sum(np.multiply(a,b), axis = -1)
+
+def voigt_outer_product(a,b):
+    return np.outer(a,b)
