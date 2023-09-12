@@ -312,7 +312,7 @@ def pred_1x21_to_6x6(pred):
 def convert_3x3_to_1x6(D):
     if not np.shape(D)[1:] == (3,3):
         raise Exception("Tensor has wrong shape for Voigt notation.")
-    f = np.sqrt(2);
+    f = np.sqrt(2)
     xx = D[:,0,0]; yy = D[:,1,1]; zz = D[:,2,2]
     xy = f * D[:,0,1]; xz = f * D[:,0,2]; yz = f *  D[:,1,2]
     return np.stack((xx, yy, zz, xy, xz, yz), axis=-1)
@@ -320,7 +320,25 @@ def convert_3x3_to_1x6(D):
 #-------------------------------------------------------------------------------------
 # helper function: convert_3x3_to_1x6 (3D) (Voigt):
 def convert_6x6_to_1x21(C):
-    pass          
+    if not np.shape(C)[1:] == (6,6):
+        raise Exception("Tensor has wrong shape for Voigt notation.")
+    f = np.sqrt(2)
+
+    xxxx = C[:,0,0]; yyyy = C[:,1,1]; zzzz = C[:,2,2]
+
+    xxyy = f * C[:,0,1]; xxzz = f * C[:,0,2]; yyzz = f * C[:,1,2]
+
+    xxyz = f * C[:,0,5]; yyxz = f * C[:,1,4]; zzxy = f * C[:,2,3]
+    xxxy = f * C[:,0,3]; xxxz = f * C[:,0,4]; yyxy = f * C[:,1,3]
+    yyyz = f * C[:,1,5]; zzxz = f * C[:,2,4]; zzyz = f * C[:,2,5]
+
+    xyxy = C[:,3,3]; xzxz = C[:,4,4]; yzyz = C[:,5,5]
+
+    xyxz = f * C[:,3,4]; xyyz = f * C[:,3,5]; xzyz = f * C[:,4,5]
+    
+    return np.stack((xxxx, yyyy, zzzz, xxyy, xxzz, yyzz, xxyz, yyxz,\
+                     zzxy, xxxy, xxxz, yyxy, yyyz, zzxz, zzyz, xyxy,\
+                        xzxz, yzyz, xyxz, xyyz, xzyz), axis=-1)
 
 #-------------------------------------------------------------------------------------
 # helper function: outer product on Voigt tensor (2D):
