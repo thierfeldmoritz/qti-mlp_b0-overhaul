@@ -19,12 +19,12 @@ nii_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'\
             ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
-xps_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/dps3_clmpd.mat',\
-                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/dps3_clmpd.mat',\
-                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/dps3_clmpd.mat',\
-                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/dps3_clmpd.mat',\
-                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/dps3_clmpd.mat'\
-                    ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/dps3_clmpd.mat'
+xps_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/xps_mc.mat',\
+                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/xps_mc.mat',\
+                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/xps_mc.mat',\
+                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/xps_mc.mat',\
+                      '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/xps_mc.mat'\
+                    ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/xps_mc.mat'
 mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/manual_mask.nii.gz',\
@@ -34,11 +34,10 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
 identifier = 'QTIp_MLP_non_constr_diag'
 learning_rate = 1e-4
-batch_size = 256
-epochs = 75
+batch_size = 64
+epochs = 50
 
 # thus far, cpu was faster than mps:
 device = ("cpu")
@@ -48,8 +47,8 @@ loss_fn = nn.L1Loss() # vs. nn.MSELoss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTIp_Dataset(nii_path[:4], xps_path[:4], mask_path[:4], invar_keys)
-ds_test = QTIp_Dataset([nii_path[-1]], [xps_path[-1]], [mask_path[-1]], invar_keys)
+ds_train = QTIp_Dataset([nii_path[1]], [xps_path[1]], [mask_path[1]])
+ds_test = QTIp_Dataset([nii_path[-1]], [xps_path[-1]], [mask_path[-1]])
 
 # perform preparations/transformations
 ds_train.expand_btens(); ds_test.expand_btens()

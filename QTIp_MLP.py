@@ -126,7 +126,7 @@ def read_mat(file_path):
         # dim order: (file/head, n_scan, len(btens))
     else:
         raise Exception("file_path argument has to be of type list.")
-    return torch.from_numpy(btens)
+    return torch.from_numpy(btens) # try this, btens not an input to opt.
 
 def read_mask_nii(file_path):
     # always pass list as file_path, even when only one file
@@ -194,7 +194,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
     running_loss = 0.
     last_loss = 0.
     epoch_loss = 0.
-    size = len(dataloader.dataset)
+    # size = len(dataloader.dataset)
     # Set the model to training mode
     model.train()
     

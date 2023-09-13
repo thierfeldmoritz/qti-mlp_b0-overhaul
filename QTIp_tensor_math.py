@@ -3,6 +3,7 @@
 #-------------------------------------------------------------------------------------
 # imports
 import numpy as np
+import torch
 
 #-------------------------------------------------------------------------------------
 # calculate diffusion weighted signal (2nd order cumulant expansion):
@@ -10,8 +11,8 @@ def dw_signal(qti_params, btens):
 
     S_0 = qti_params[:, 0]
     btens_2 = convert_1x6_to_1x21_3D(btens)
-    L = pred_1x6_to_3x3(qti_params[:, 1:7])
-    gamma = pred_1x21_to_6x6(qti_params[:, 7:])
+    L = pred_1x6_to_3x3(qti_params)
+    gamma = pred_1x21_to_6x6(qti_params)
     d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
     c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
 
@@ -28,7 +29,7 @@ def rev_cholesky_factorization(P):
 #-------------------------------------------------------------------------------------
 # helper function: convert 1x6_to_3x3 (3D) (arbitrary order! not Voigt):
 def pred_1x6_to_3x3(pred):
-    L = np.zeros((np.shape(pred)[0], 3, 3))
+    L = torch.zeros(pred.size()[0], 3, 3)
     for i in range(3):
         L[:,i,i] = pred[:, 1+i]
     # L[:,0,0] = pred[:, 1]; L[:,1,1] = pred[:, 2]; L[:,2,2] = pred[:, 3]
@@ -38,7 +39,7 @@ def pred_1x6_to_3x3(pred):
 #-------------------------------------------------------------------------------------
 # helper function: convert prediction 1x21_to_6x6 (3D) (arbitrary order! not Voigt):
 def pred_1x21_to_6x6(pred):
-    gamma = np.zeros((np.shape(pred)[0], 6, 6))
+    gamma = torch.zeros(pred.size()[0], 6, 6)
     # fill diagonal
     for i in range(6):
         gamma[:,i,i] = pred[:, 7+i]
