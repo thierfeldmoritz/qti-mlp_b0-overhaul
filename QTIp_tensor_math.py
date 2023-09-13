@@ -17,10 +17,10 @@ def dw_signal(qti_params, btens):
     c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
 
 
-    logS = S_0[:, None]*(-voigt_inner_product(btens, d[:, None, :])+ 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
-    # pred_Signal = S_0[:, None]*torch.exp(logS)
+    logS = (-voigt_inner_product(btens, d[:, None, :])+ 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
+    pred_Signal = S_0[:, None]*torch.exp(logS)
 
-    return logS
+    return pred_Signal
 
 #-------------------------------------------------------------------------------------
 # 'reverse cholesky factorization'

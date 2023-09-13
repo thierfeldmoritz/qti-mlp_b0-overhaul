@@ -42,6 +42,7 @@ class QTIp_Dataset(Dataset):
         self.X, self.nii_affines = read_nii(nii_path)
         self.X = sel_slices(self.X, 1, 23)
         self.btens = read_mat(xps_path)
+        self.btens.requires_grad = False # so far btens no input to the nn
         self.mask = sel_slices(read_mask_nii(mask_path), 1, 23)
 
     def __len__(self):
@@ -72,6 +73,8 @@ class QTIp_Dataset(Dataset):
                                                         self.X.size()[3], -1, -1)
         # self.btens = self.btens[:, None, None, None,...].expand(self.btens.size()[0],self.X.size()[1],self.X.size()[2],self.X.size()[3], self.btens.size()[1], self.btens.size()[-1])
 
+    def scale_btens(self):
+        self.btens = 1e-9 * self.btens
 
     def apply_masked_tensor(self):
         self.X = masked_tensor(self.X, self.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1]))
@@ -95,8 +98,22 @@ class QTIp_Dataset(Dataset):
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
         # self.X = masked_tensor(self.X, ~self.X.isnan())   # convert back to MaskedTensor - removed!
 
+    def zscore_norm_btens(self):
+        # analogous to zscore_norm_input()
+        S_mean = torch.mean(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True, dtype=torch.float32)
+        S_std = torch.std(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
+        nan = float ('nan')
+        self.btens = (self.btens.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan) 
+
     def thresh_neg_vals(self):
         self.X[self.X < 0.0] = 0.0 # basically ReLU lol
+
+    def drop_b0(self):
+        # do this before normalization and expansion of btens!
+        self.X = self.X[..., 1:]
+        self.btens = self.btens[:, 1:, :]
+        print(self.X.size())
+        print(self.btens.size())
 
 def read_nii(file_path):
     # always pass list as file_path, even when only one file
@@ -111,6 +128,7 @@ def read_nii(file_path):
         data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
     else:
         raise Exception("file_path argument has to be of type list.")
+    # dim order: (file/head, slice z, x, y, n_scan)
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2, 4)), nii_affines
 
 def read_mat(file_path):
@@ -214,7 +232,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
         X_pred = dw_signal(pred, btens)
 
         # Compute loss: discriminate against input signal
-        loss = loss_fn(X_pred, torch.log(X))
+        loss = loss_fn(X_pred, X) # torch.log(X)
 
         # Backpropagation
         # Perform backward pass
@@ -241,6 +259,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
 def test_loop(dataloader, model, loss_fn, device, batch_size):
     # Set the model to evaluation mode
     model.eval()
+    relu = torch.nn.ReLU()
     running_vloss = 0.0
 
     # Evaluating the model with torch.no_grad() ensures that no gradients are computed during test mode
@@ -251,8 +270,10 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
             btens = btens.to(device)
 
             pred = model(X)
+            pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
+
             X_pred = dw_signal(pred, btens)
-            vloss = loss_fn(X_pred, torch.log(X))
+            vloss = loss_fn(X_pred, X) # torch.log(X)
             running_vloss += vloss
 
             # test_loss += loss_fn(pred, y).item()

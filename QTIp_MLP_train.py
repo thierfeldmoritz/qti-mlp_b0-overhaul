@@ -51,6 +51,8 @@ ds_train = QTIp_Dataset([nii_path[1]], [xps_path[1]], [mask_path[1]])
 ds_test = QTIp_Dataset([nii_path[-1]], [xps_path[-1]], [mask_path[-1]])
 
 # perform preparations/transformations
+ds_train.drop_b0(); ds_test.drop_b0()
+ds_train.scale_btens(); ds_test.scale_btens()
 ds_train.expand_btens(); ds_test.expand_btens()
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
