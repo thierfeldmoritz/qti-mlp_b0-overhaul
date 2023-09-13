@@ -1,0 +1,167 @@
+#-------------------------------------------------------------------------------------
+# tensor math and signal prediction calculation for QTIp_MLP
+#-------------------------------------------------------------------------------------
+# imports
+import numpy as np
+
+#-------------------------------------------------------------------------------------
+# calculate diffusion weighted signal (2nd order cumulant expansion):
+def dw_signal(qti_params, btens):
+
+    S_0 = qti_params[:, 0]
+    btens_2 = convert_1x6_to_1x21_3D(btens)
+    L = pred_1x6_to_3x3(qti_params[:, 1:7])
+    gamma = pred_1x21_to_6x6(qti_params[:, 7:])
+    d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
+    c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
+
+    pred_Signal = S_0[:, None]*np.exp(-voigt_inner_product(btens, d[:, None, :])+ 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
+
+    return pred_Signal
+
+#-------------------------------------------------------------------------------------
+# 'reverse cholesky factorization'
+def rev_cholesky_factorization(P):
+    # we build lower traingular matrix here, so transposed goes 2nd
+    return np.matmul(P, P.transpose(0,2,1))
+
+#-------------------------------------------------------------------------------------
+# helper function: convert 1x6_to_3x3 (3D) (arbitrary order! not Voigt):
+def pred_1x6_to_3x3(pred):
+    L = np.zeros((np.shape(pred)[0], 3, 3))
+    for i in range(3):
+        L[:,i,i] = pred[:, 1+i]
+    # L[:,0,0] = pred[:, 1]; L[:,1,1] = pred[:, 2]; L[:,2,2] = pred[:, 3]
+    L[:,1,0] = pred[:, 4]; L[:,2,0] = pred[:, 5]; L[:,2,1] = pred[:, 6]
+    return L
+
+#-------------------------------------------------------------------------------------
+# helper function: convert prediction 1x21_to_6x6 (3D) (arbitrary order! not Voigt):
+def pred_1x21_to_6x6(pred):
+    gamma = np.zeros((np.shape(pred)[0], 6, 6))
+    # fill diagonal
+    for i in range(6):
+        gamma[:,i,i] = pred[:, 7+i]
+    for i in range(5):
+        gamma[:,i+1,0] = pred[:, 13 + i]
+    for i in range(4):
+        gamma[:,i+2,1] = pred[:, 18 + i]
+    for i in range(3):
+        gamma[:,i+3,2] = pred[:, 22 + i]
+    for i in range(2):
+        gamma[:,i+4,3] = pred[:, 25 + i]
+    gamma[:,5,4] = pred[:, 27]
+    return gamma
+
+#-------------------------------------------------------------------------------------
+# helper function: convert_3x3_to_1x6 (3D) (Voigt):
+def convert_3x3_to_1x6(D):
+    if not np.shape(D)[1:] == (3,3):
+        raise Exception("Tensor has wrong shape for Voigt notation.")
+    f = np.sqrt(2)
+    xx = D[:,0,0]; yy = D[:,1,1]; zz = D[:,2,2]
+    xy = f * D[:,0,1]; xz = f * D[:,0,2]; yz = f *  D[:,1,2]
+    return np.stack((xx, yy, zz, xy, xz, yz), axis=-1)
+
+#-------------------------------------------------------------------------------------
+# helper function: convert_3x3_to_1x6 (3D) (Voigt):
+def convert_6x6_to_1x21(C):
+    if not np.shape(C)[1:] == (6,6):
+        raise Exception("Tensor has wrong shape for Voigt notation.")
+    f = np.sqrt(2)
+
+    xxxx = C[:,0,0]; yyyy = C[:,1,1]; zzzz = C[:,2,2]
+
+    xxyy = f * C[:,0,1]; xxzz = f * C[:,0,2]; yyzz = f * C[:,1,2]
+
+    xxyz = f * C[:,0,5]; yyxz = f * C[:,1,4]; zzxy = f * C[:,2,3]
+    xxxy = f * C[:,0,3]; xxxz = f * C[:,0,4]; yyxy = f * C[:,1,3]
+    yyyz = f * C[:,1,5]; zzxz = f * C[:,2,4]; zzyz = f * C[:,2,5]
+
+    xyxy = C[:,3,3]; xzxz = C[:,4,4]; yzyz = C[:,5,5]
+
+    xyxz = f * C[:,3,4]; xyyz = f * C[:,3,5]; xzyz = f * C[:,4,5]
+    
+    return np.stack((xxxx, yyyy, zzzz, xxyy, xxzz, yyzz, xxyz, yyxz,\
+                     zzxy, xxxy, xxxz, yyxy, yyyz, zzxz, zzyz, xyxy,\
+                        xzxz, yzyz, xyxz, xyyz, xzyz), axis=-1)
+
+#-------------------------------------------------------------------------------------
+# helper function: outer product on Voigt tensor (2D):
+def convert_1x6_to_1x21(n2):
+    xx = n2[:, 0]
+    yy = n2[:, 1]
+    zz = n2[:, 2]
+    xy = n2[:, 3]
+    xz = n2[:, 4]
+    yz = n2[:, 5]
+
+    t = np.zeros((len(n2), 21))
+
+    t[:, 0:3] = np.sqrt(1) * np.column_stack((xx * xx, yy * yy, zz * zz))
+    t[:, 3:6] = np.sqrt(2) * np.column_stack((xx * yy, xx * zz, yy * zz))
+    t[:, 6:9] = np.sqrt(2) * np.column_stack((xx * yz, yy * xz, zz * xy))
+    t[:, 9:11] = np.sqrt(2) * np.column_stack((xx * xy, xx * xz))
+    t[:, 11:13] = np.sqrt(2) * np.column_stack((yy * xy, yy * yz))
+    t[:, 13:15] = np.sqrt(2) * np.column_stack((zz * xz, zz * yz))
+    t[:, 15:18] = np.sqrt(1) * np.column_stack((xy * xy, xz * xz, yz * yz))
+    t[:, 18:21] = np.sqrt(2) * np.column_stack((xy * xz, xy * yz, xz * yz))
+
+    return t
+#-------------------------------------------------------------------------------------
+# helper function: outer product on Voigt tensor, but vectorized for 3D input:
+def convert_1x6_to_1x21_3D(n2):
+
+    n2_shape = np.shape(n2)
+    if n2_shape[-1] != 6:
+        raise Exception("Voigt notation tensor has wrong shape along dimension 2.")
+    elif len(n2_shape) == 2:
+        n2 = n2[None, :]
+        n2_shape = np.shape(n2)
+    elif len(n2_shape) == 1:
+        n2 = n2[None, None, :]
+        n2_shape = np.shape(n2)
+    elif len(n2_shape) > 3:
+        raise Exception("Voigt notation tensor has number of dimensions > 3")
+
+    xx = n2[:, :, 0]
+    yy = n2[:, :, 1]
+    zz = n2[:, :, 2]
+    xy = n2[:, :, 3]
+    xz = n2[:, :, 4]
+    yz = n2[:, :, 5]
+
+    t = np.zeros((n2_shape[0], n2_shape[1], 21))
+
+    t[:, :, 0:3] = np.sqrt(1) * np.stack((xx * xx, yy * yy, zz * zz), axis=-1)
+    t[:, :, 3:6] = np.sqrt(2) * np.stack((xx * yy, xx * zz, yy * zz), axis=-1)
+    t[:, :, 6:9] = np.sqrt(2) *  np.stack((xx * yz, yy * xz, zz * xy), axis=-1)
+    t[:, :, 11:13] = np.sqrt(2) * np.stack((yy * xy, yy * yz), axis=-1)
+    t[:, :, 13:15] = np.sqrt(2) * np.stack((zz * xz, zz * yz), axis=-1)
+    t[:, :, 15:18] = np.sqrt(1) * np.stack((xy * xy, xz * xz, yz * yz), axis=-1)
+    t[:, :, 18:21] = np.sqrt(2) * np.stack((xy * xz, xy * yz, xz * yz), axis=-1)
+
+    return np.squeeze(t)
+
+def tm_6x6_to_1x21(a):
+    t = np.array(a)  # Convert t to a NumPy array if it's not already
+    if not np.shape(t) == (6, 6):
+        raise Exception("Tensor has wrong dimensions.")
+
+    t1 = np.sqrt(1) * np.array([t[0, 0], t[1, 1], t[2, 2]])
+    t2 = np.sqrt(2) * np.array([t[0, 1], t[0, 2], t[1, 2]])
+    t3 = np.sqrt(2) * np.array([t[0, 5], t[4, 1], t[3, 2]])  # xxyz, yyxz, zzxy
+    t4 = np.sqrt(2) * np.array([t[0, 3], t[0, 4], t[1, 3]])
+    t5 = np.sqrt(2) * np.array([t[1, 5], t[2, 4], t[2, 5]])
+    t6 = np.sqrt(1) * np.array([t[3, 3], t[4, 4], t[5, 5]])
+    t7 = np.sqrt(2) * np.array([t[3, 4], t[3, 5], t[4, 5]])
+
+    t = np.concatenate((t1, t2, t3, t4, t5, t6, t7))
+
+    return t
+
+def voigt_inner_product(a,b):
+    return np.sum(np.multiply(a,b), axis = -1)
+
+def voigt_outer_product(a,b):
+    return np.outer(a,b)
