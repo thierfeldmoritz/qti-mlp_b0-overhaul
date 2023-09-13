@@ -246,10 +246,11 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
         for batch, (X, btens) in enumerate(dataloader):
             X = X.to(device)
             btens = btens.to(device)
-            pred = model(X)
-            vloss = loss_fn(pred, X)
-            running_vloss += vloss
 
+            pred = model(X)
+            X_pred = dw_signal(pred, btens)
+            vloss = loss_fn(X_pred, X)
+            running_vloss += vloss
 
             # test_loss += loss_fn(pred, y).item()
     # print(batch)

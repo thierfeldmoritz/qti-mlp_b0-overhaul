@@ -1,5 +1,5 @@
 #-------------------------------------------------------------------------------------
-# main script for predicting with QTI_MLP
+# main script for predicting with QTIp_MLP
 #-------------------------------------------------------------------------------------
 # imports
 import torch
@@ -10,40 +10,39 @@ import numpy as np
 import scipy.io as sio
 
 from QTIp_MLP import QTIp_Dataset, QTIp_MLP
+from QTIp_tensor_math import dw_signal
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
 model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/model_20230911_15_48'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
-scalar_invars_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/dps3_clmpd.mat']
+xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/dps3_clmpd.mat']
 mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/manual_mask.nii.gz']
 
 #-------------------------------------------------------------------------------------
 # params:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 's=_MD_FA_uFA__C_MD_norm_modul'
+identifier = 'QTIp_MLP_non_constr_diag'
 # thus far, cpu was faster than mps:
 device = ("cpu")
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_pred = QTIp_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys)
+ds_pred = QTIp_Dataset(nii_pred_path, xps_pred_path, mask_pred_path)
 
 # perform preparations/transformations
+ds_pred.expand_btens()
 ds_pred.thresh_neg_vals()
 ds_pred.apply_masked_tensor()
 ds_pred.zscore_norm_input()
-# pass list of invar keys that should be normalized here
-ds_pred.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-output_shape = ds_pred.y.size()
 ds_pred.flatten_slice_dim()
 # do not apply the mask in order to retain num of elems to allow for reshaping into orig 4D shape
 
 #-------------------------------------------------------------------------------------
 # create QTI_MLP instance:
-n_scans = ds_pred.X.size()[-1]; n_invars = ds_pred.y.size()[-1]
-model = QTIp_MLP(n_scans, n_invars)
+n_scans = ds_pred.X.size()[-1]
+model = QTIp_MLP(n_scans=n_scans)
 model.load_state_dict(torch.load(model_load_path))
 model.to(device)
 model.eval()
@@ -51,15 +50,16 @@ model.eval()
 #-------------------------------------------------------------------------------------
 # perform prediction:
 X = ds_pred.X.to(device)
-y = ds_pred.y.to(device)
+btens = ds_pred.btens.to(device)
 
 pred = model(X)
 # calculate loss per sample/voxel:
-loss_fn = nn.MSELoss()
-pred_loss = loss_fn(pred, y)/torch.count_nonzero(y[..., 0])
+X_pred = dw_signal(pred, btens)
+loss_fn = nn.L1Loss() # vs. nn.MSELoss()
+pred_loss = loss_fn(X_pred, X)/torch.count_nonzero(X[..., 0]) # does this work?
 
 #-------------------------------------------------------------------------------------
-# write output:
+# write output: write a mfs.mat or so..?
 # reorder dimensions to x,y,z
 pred = torch.permute(torch.reshape(pred, output_shape[1:]), (1,2,0,3)).detach().cpu().numpy()
 # drag affine from the y input along

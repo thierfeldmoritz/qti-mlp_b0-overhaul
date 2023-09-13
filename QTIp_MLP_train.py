@@ -1,5 +1,5 @@
 #-------------------------------------------------------------------------------------
-# main script for training QTI_MLP
+# main script for training QTIp_MLP
 #-------------------------------------------------------------------------------------
 # imports
 import torch
@@ -19,7 +19,7 @@ nii_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'\
             ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
-scalar_invars_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/dps3_clmpd.mat',\
+xps_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/dps3_clmpd.mat',\
                       '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/dps3_clmpd.mat',\
                       '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/dps3_clmpd.mat',\
                       '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/dps3_clmpd.mat',\
@@ -35,7 +35,7 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 's=_MD_FA_uFA__C_MD_norm_modul'
+identifier = 'QTIp_MLP_non_constr_diag'
 learning_rate = 1e-4
 batch_size = 256
 epochs = 75
@@ -43,21 +43,19 @@ epochs = 75
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # Initialize the loss function (squared L2-loss)
-loss_fn = nn.MSELoss()
+loss_fn = nn.L1Loss() # vs. nn.MSELoss()
 
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTIp_Dataset(nii_path[:4], scalar_invars_path[:4], mask_path[:4], invar_keys)
-ds_test = QTIp_Dataset([nii_path[-1]], [scalar_invars_path[-1]], [mask_path[-1]], invar_keys)
+ds_train = QTIp_Dataset(nii_path[:4], xps_path[:4], mask_path[:4], invar_keys)
+ds_test = QTIp_Dataset([nii_path[-1]], [xps_path[-1]], [mask_path[-1]], invar_keys)
 
 # perform preparations/transformations
+ds_train.expand_btens(); ds_test.expand_btens()
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
-# pass list of invar keys that should be normalized here
-ds_train.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-ds_test.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD'] # ds_train.invar_keys
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
 ds_train.apply_mask(); ds_test.apply_mask()
 
@@ -68,9 +66,8 @@ test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_m
 #-------------------------------------------------------------------------------------
 # create QTI_MLP instance
 n_scans = ds_train.X.size()[-1]
-n_invars = ds_train.y.size()[-1]
 
-mlp = QTIp_MLP(n_scans, n_invars).to(device)
+mlp = QTIp_MLP(n_scans=n_scans).to(device)
 
 # optimizer
 optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
@@ -78,7 +75,7 @@ optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
 #-------------------------------------------------------------------------------------
 # PyTorch TensorBoard support
 timestamp = datetime.now().strftime('%Y%m%d_%H%M')#_%H%M%S
-writer = SummaryWriter('runs/' + 'QTI_MLP' + identifier + '_{}_LR{}_bs{}'.format(timestamp, learning_rate, batch_size))
+writer = SummaryWriter('runs/' + 'QTIp_MLP' + identifier + '_{}_LR{}_bs{}'.format(timestamp, learning_rate, batch_size))
 epoch_number = 0
 
 #-------------------------------------------------------------------------------------
