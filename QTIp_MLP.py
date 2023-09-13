@@ -195,8 +195,10 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
     last_loss = 0.
     epoch_loss = 0.
     # size = len(dataloader.dataset)
+    relu = torch.nn.ReLU()
     # Set the model to training mode
     model.train()
+    
     
     for batch, (X, btens) in enumerate(dataloader):
 
@@ -205,13 +207,14 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
         # Compute prediction and loss
         # Perform forward pass
         pred = model(X)
+        pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
 
         # how to enforce the non negativity of diag elems?
         # estimate signal
         X_pred = dw_signal(pred, btens)
 
         # Compute loss: discriminate against input signal
-        loss = loss_fn(X_pred, X)
+        loss = loss_fn(X_pred, torch.log(X))
 
         # Backpropagation
         # Perform backward pass
@@ -249,7 +252,7 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
 
             pred = model(X)
             X_pred = dw_signal(pred, btens)
-            vloss = loss_fn(X_pred, X)
+            vloss = loss_fn(X_pred, torch.log(X))
             running_vloss += vloss
 
             # test_loss += loss_fn(pred, y).item()
