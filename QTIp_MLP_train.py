@@ -35,22 +35,22 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_btens_scale_grad_no_ReLU_B0_in_exp_custom loss'
+identifier = 'QTIp_MLP_P12_train_L1_loss'
 learning_rate = 1e-4
-batch_size = 64
+batch_size = 128
 epochs = 50
 
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # Initialize the loss function (squared L2-loss)
-loss_fn = nn.L1Loss() # vs. nn.MSELoss()
+loss_fn = nn.L1Loss() # vs. nn.MSELoss() 
 # loss_fn = dw_signal_l1_loss()
 
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
 ds_train = QTIp_Dataset([nii_path[1]], [xps_path[1]], [mask_path[1]])
-ds_test = QTIp_Dataset([nii_path[-1]], [xps_path[-1]], [mask_path[-1]])
+ds_test = QTIp_Dataset([nii_path[1]], [xps_path[1]], [mask_path[1]])
 
 # perform preparations/transformations
 # ds_train.drop_b0(); ds_test.drop_b0()
@@ -108,7 +108,8 @@ for epoch in range(epochs):
     # Track best performance, and save the model's state
     if avg_vloss < best_vloss:
             best_vloss = avg_vloss
-            model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/model_{}_{}'.format(timestamp[:11], epoch_number)
+            model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
+                + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
             torch.save(mlp.state_dict(), model_path)
 
     epoch_number += 1

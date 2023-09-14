@@ -24,6 +24,18 @@ def dw_signal(qti_params, btens):
     return pred_Signal
 
 #-------------------------------------------------------------------------------------
+# calculate qti model parameter vector from QTIp_MLP output
+def params_from_pred(pred):
+
+    S_0 = pred[:, 0]
+    L = pred_1x6_to_3x3(pred)
+    gamma = pred_1x21_to_6x6(pred)
+    d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
+    c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
+
+    return torch.cat((S_0[:, None], d, c), dim=-1)
+
+#-------------------------------------------------------------------------------------
 # 'reverse cholesky factorization'
 def rev_cholesky_factorization(P):
     # we build lower traingular matrix here, so transposed goes 2nd

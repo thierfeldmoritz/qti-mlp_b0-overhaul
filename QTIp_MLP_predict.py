@@ -10,19 +10,18 @@ import numpy as np
 import scipy.io as sio
 
 from QTIp_MLP import QTIp_Dataset, QTIp_MLP
-from QTIp_tensor_math import dw_signal
+from QTIp_tensor_math import dw_signal, params_from_pred
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/model_20230911_15_48'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_P12_train_L1_loss_20230914_18_48_LR0_0001_bs128'
 # test
-nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
-xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/xps_mc.mat']
-mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/manual_mask.nii.gz']
+nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
+xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/xps_mc.mat']
+mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/manual_mask.nii.gz']
 
 #-------------------------------------------------------------------------------------
 # params:
-invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
 identifier = 'QTIp_MLP_non_constr_diag'
 # thus far, cpu was faster than mps:
 device = ("cpu")
@@ -32,10 +31,12 @@ device = ("cpu")
 ds_pred = QTIp_Dataset(nii_pred_path, xps_pred_path, mask_pred_path)
 
 # perform preparations/transformations
+ds_pred.scale_btens()
 ds_pred.expand_btens()
 ds_pred.thresh_neg_vals()
 ds_pred.apply_masked_tensor()
 ds_pred.zscore_norm_input()
+output_shape = ds_pred.X.size()
 ds_pred.flatten_slice_dim()
 # do not apply the mask in order to retain num of elems to allow for reshaping into orig 4D shape
 
@@ -58,25 +59,46 @@ X_pred = dw_signal(pred, btens)
 loss_fn = nn.L1Loss() # vs. nn.MSELoss()
 pred_loss = loss_fn(X_pred, X)/torch.count_nonzero(X[..., 0]) # does this work?
 
+
+params = params_from_pred(pred)
+
 #-------------------------------------------------------------------------------------
-# write output: write a mfs.mat or so..?
+# write output:
+#-------------------------------------------------------------------------------------
+# .nii of predicted dw signal[
 # reorder dimensions to x,y,z
-pred = torch.permute(torch.reshape(pred, output_shape[1:]), (1,2,0,3)).detach().cpu().numpy()
+X_pred = torch.permute(torch.reshape(X_pred, output_shape[1:]), (1,2,0,3)).detach().cpu().numpy()
 # drag affine from the y input along
 affine = ds_pred.nii_affines[0] # not built to handle multiple files (yet?)
-output_img = nib.Nifti1Image(pred, affine)
+output_img = nib.Nifti1Image(X_pred, affine)
 nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
-         identifier + 'QTI_MLP_prediction.nii')
-
-dps_dict = {}
-for ind, invar in enumerate(ds_pred.invar_keys):
-    affine = ds_pred.nii_affines[0]
-    output_img = nib.Nifti1Image(pred[:,:,:, ind], affine)
-    nib.save(output_img, ('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
-         identifier + '_' + invar + '_pred.nii'))
-
-    dps_dict[invar] = pred[:,:,:, ind]
+         identifier + 'QTIp_MLP_signal_prediction.nii')
 
 
-sio.savemat(('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
-         identifier + '_' + 'dps_pred.mat'), {'dps': dps_dict})
+#-------------------------------------------------------------------------------------
+# write mfs.mat
+mfs_dict = {}
+out_shape = tuple(list(output_shape[1:-1]) + [params.size()[-1]])
+# reorder dimensions to x,y,z
+params = torch.permute(torch.reshape(params, out_shape), (1,2,0,3)).detach().cpu().numpy()
+print(np.shape(params))
+
+mfs_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
+         identifier + '_' + 'mfs_pred.mat'
+sio.savemat(mfs_path, {'mfs': params})
+
+#-------------------------------------------------------------------------------------
+# compute dps.mat from mfs.mat: hijack matlab code (perhaps add later, for now work
+# from matlab)
+
+# for ind, invar in enumerate(ds_pred.invar_keys):
+#     affine = ds_pred.nii_affines[0]
+#     output_img = nib.Nifti1Image(pred[:,:,:, ind], affine)
+#     nib.save(output_img, ('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
+#          identifier + '_' + invar + '_pred.nii'))
+
+#     dps_dict[invar] = pred[:,:,:, ind]
+
+
+# sio.savemat(('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
+#          identifier + '_' + 'dps_pred.mat'), {'dps': dps_dict})
