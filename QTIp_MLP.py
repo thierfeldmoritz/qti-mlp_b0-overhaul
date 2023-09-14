@@ -35,14 +35,14 @@ matplotlib.rc('legend', markerscale=SMALL_SIZE)
 # QTIp_Dataset class
 class QTIp_Dataset(Dataset):
     '''
-    prepare QTI data and fit results for regression
+    prepare QTIp data and fit results for regression
     '''
     def __init__(self, nii_path, xps_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']):
         self.invar_keys = invar_keys
         self.X, self.nii_affines = read_nii(nii_path)
         self.X = sel_slices(self.X, 1, 23)
         self.btens = read_mat(xps_path)
-        self.btens.requires_grad = False # so far btens no input to the nn
+        # self.btens.requires_grad = False # so far btens no input to the nn
         self.mask = sel_slices(read_mask_nii(mask_path), 1, 23)
 
     def __len__(self):
@@ -102,8 +102,10 @@ class QTIp_Dataset(Dataset):
         # analogous to zscore_norm_input()
         S_mean = torch.mean(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True, dtype=torch.float32)
         S_std = torch.std(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
-        nan = float ('nan')
-        self.btens = (self.btens.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan) 
+        # nan = float ('nan')
+        # self.btens = (self.btens.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)
+        self.btens = (self.btens - S_mean) / S_std
+        print(torch.std(self.btens[0]))
 
     def thresh_neg_vals(self):
         self.X[self.X < 0.0] = 0.0 # basically ReLU lol
@@ -225,14 +227,16 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
         # Compute prediction and loss
         # Perform forward pass
         pred = model(X)
-        pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
-
         # how to enforce the non negativity of diag elems?
+        # pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
+
+# --------------------------------------------------------------------------------------------------------------
         # estimate signal
         X_pred = dw_signal(pred, btens)
-
         # Compute loss: discriminate against input signal
         loss = loss_fn(X_pred, X) # torch.log(X)
+# --------------------------------------------------------------------------------------------------------------
+        # loss = loss_fn(X, btens, pred) # torch.log(X)
 
         # Backpropagation
         # Perform backward pass
@@ -270,10 +274,14 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
             btens = btens.to(device)
 
             pred = model(X)
-            pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
+            # pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
 
+# --------------------------------------------------------------------------------------------------------------
             X_pred = dw_signal(pred, btens)
             vloss = loss_fn(X_pred, X) # torch.log(X)
+# --------------------------------------------------------------------------------------------------------------
+            # vloss = loss_fn(X,btens ,pred)
+
             running_vloss += vloss
 
             # test_loss += loss_fn(pred, y).item()

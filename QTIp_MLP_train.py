@@ -10,6 +10,7 @@ from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
 
 from QTIp_MLP import QTIp_Dataset, QTIp_MLP, train_loop, test_loop
+from dw_signal_l1_loss import dw_signal_l1_loss
 
 #-------------------------------------------------------------------------------------
 # paths
@@ -34,7 +35,7 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_non_constr_diag'
+identifier = 'QTIp_MLP_btens_scale_grad_no_ReLU_B0_in_exp_custom loss'
 learning_rate = 1e-4
 batch_size = 64
 epochs = 50
@@ -43,6 +44,7 @@ epochs = 50
 device = ("cpu")
 # Initialize the loss function (squared L2-loss)
 loss_fn = nn.L1Loss() # vs. nn.MSELoss()
+# loss_fn = dw_signal_l1_loss()
 
 
 #-------------------------------------------------------------------------------------
@@ -51,8 +53,9 @@ ds_train = QTIp_Dataset([nii_path[1]], [xps_path[1]], [mask_path[1]])
 ds_test = QTIp_Dataset([nii_path[-1]], [xps_path[-1]], [mask_path[-1]])
 
 # perform preparations/transformations
-ds_train.drop_b0(); ds_test.drop_b0()
+# ds_train.drop_b0(); ds_test.drop_b0()
 ds_train.scale_btens(); ds_test.scale_btens()
+# ds_train.zscore_norm_btens; ds_test.zscore_norm_btens() # does this work? seems like it but no good
 ds_train.expand_btens(); ds_test.expand_btens()
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()

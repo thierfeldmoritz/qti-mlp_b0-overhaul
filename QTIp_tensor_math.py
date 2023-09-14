@@ -11,6 +11,7 @@ def dw_signal(qti_params, btens):
 
     S_0 = qti_params[:, 0]
     btens_2 = convert_1x6_to_1x21_3D(btens)
+    # btens_2.requires_grad = False
     L = pred_1x6_to_3x3(qti_params)
     gamma = pred_1x21_to_6x6(qti_params)
     d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
