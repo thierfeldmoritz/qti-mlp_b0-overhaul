@@ -62,6 +62,7 @@ ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
 ds_train.apply_mask(); ds_test.apply_mask()
+# ds_train.mask_zero_vals()
 
 # create DataLoader
 train_dataloader = DataLoader(ds_train, batch_size=batch_size , shuffle=True, pin_memory=True)

@@ -108,7 +108,19 @@ class QTIp_Dataset(Dataset):
         print(torch.std(self.btens[0]))
 
     def thresh_neg_vals(self):
-        self.X[self.X < 0.0] = 0.0 # basically ReLU lol
+        self.X[self.X < 0] = 0 # basically ReLU lol
+
+    def mask_zero_vals(self):
+        # method to remove zero values if log signal should be calculated
+        # only if no normalization is used, since it introduces neg. values inevitably
+        # apply after flattening, after masking
+        mask = torch.count_nonzero(self.X, dim=-1)
+        mask = self.X.size()[-1] - mask
+        mask = mask == 0
+
+        self.X = self.X[mask]
+        self.btens = self.btens[mask]
+        # self.mask = self.mask[mask] # just 2 be safe, only if masked the mask
 
     def drop_b0(self):
         # do this before normalization and expansion of btens!

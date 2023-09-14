@@ -20,3 +20,4 @@ class dw_signal_l1_loss(nn.Module):
         pred_Signal = S_0[:, None]*torch.exp(logS)
 
         return l1loss(pred_Signal, X)
+        # return torch.mean(torch.abs(torch.sub(pred_Signal, X)))
