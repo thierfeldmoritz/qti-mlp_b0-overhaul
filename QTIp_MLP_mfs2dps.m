@@ -2,8 +2,8 @@ function QTIp_MLP_mfs2dps(mfs_fn, nii_path)
 % main function configuring and executing the QTI+ fit
 
 if nargin == 0
-    mfs_fn = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP_non_constr_diag_mfs_pred.mat';
-    nii_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP_non_constr_diagQTIp_MLP_signal_prediction.nii';
+    mfs_fn = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP_p12_Sigmoid_rescaled_mfs_pred.mat';
+    nii_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP_p12_Sigmoid_rescaled_prediction.nii';
 end
 
 % intermingle with mdm framework to adopt some functionality later
@@ -18,6 +18,10 @@ opt   = dtd_covariance_opt(opt);
 mfs = load(mfs_fn, 'mfs');
 mfs = double(mfs.mfs);
 mfs(isnan(mfs))=0;
+
+% have to rescale i.o.t. get the units right:
+mfs(:,:,:, 2:7) = mfs(:,:,:, 2:7) * 1e-9;
+% mfs(:,:,:, 8:end) = mfs(:,:,:, 8:end) * 1e-18;
 dps = compute_invariants(mfs);
 dps.nii_h = h;
 

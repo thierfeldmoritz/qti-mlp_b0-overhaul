@@ -73,8 +73,8 @@ class QTIp_Dataset(Dataset):
                                                         self.X.size()[3], -1, -1)
         # self.btens = self.btens[:, None, None, None,...].expand(self.btens.size()[0],self.X.size()[1],self.X.size()[2],self.X.size()[3], self.btens.size()[1], self.btens.size()[-1])
 
-    def scale_btens(self):
-        self.btens = 1e-9 * self.btens
+    def scale_btens(self, f_scale = 1e-9):
+        self.btens = f_scale * self.btens
 
     def apply_masked_tensor(self):
         self.X = masked_tensor(self.X, self.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1]))
@@ -113,13 +113,11 @@ class QTIp_Dataset(Dataset):
     def mask_zero_vals(self):
         # method to remove zero values if log signal should be calculated
         # only if no normalization is used, since it introduces neg. values inevitably
-        # apply after flattening, after masking
         mask = torch.count_nonzero(self.X, dim=-1)
         mask = self.X.size()[-1] - mask
         mask = mask == 0
 
-        self.X = self.X[mask]
-        self.btens = self.btens[mask]
+        self.mask = torch.logical_and(self.mask, mask)
         # self.mask = self.mask[mask] # just 2 be safe, only if masked the mask
 
     def drop_b0(self):
@@ -213,10 +211,16 @@ class QTIp_MLP(nn.Module):
             nn.Linear(4*n_scans, 2*n_scans), 
             nn.ReLU(),
             nn.Linear(2*n_scans, n_invars),
+            nn.Sigmoid()
         )
 
     def forward(self, x):
-        return self.layers(x)
+        pred = self.layers(x)
+        # return torch.cat(nn.ReLU(pred[:,:4]), pred[:,4:7], (nn.ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
+        # must adequately scale logits after sigmoid activation!
+        return torch.cat((torch.unsqueeze(pred[:,0]*620, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
+                         (pred[:,7:13])*1e-8, (pred[:,13:] - 0.5)*1e-8), dim = -1)
+        # return self.layers(x)
     
 
 #-------------------------------------------------------------------------------------

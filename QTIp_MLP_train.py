@@ -35,15 +35,15 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_P12_train_L1_loss'
+identifier = 'QTIp_MLP_p12_L2_Sigmoid_rescaled'
 learning_rate = 1e-4
-batch_size = 128
+batch_size = 96
 epochs = 50
 
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # Initialize the loss function (squared L2-loss)
-loss_fn = nn.L1Loss() # vs. nn.MSELoss() 
+loss_fn = nn.MSELoss() # vs. nn.L1Loss()
 # loss_fn = dw_signal_l1_loss()
 
 
@@ -54,15 +54,15 @@ ds_test = QTIp_Dataset([nii_path[1]], [xps_path[1]], [mask_path[1]])
 
 # perform preparations/transformations
 # ds_train.drop_b0(); ds_test.drop_b0()
-ds_train.scale_btens(); ds_test.scale_btens()
+ds_train.scale_btens(f_scale=1e-9); ds_test.scale_btens(f_scale=1e-9)
 # ds_train.zscore_norm_btens; ds_test.zscore_norm_btens() # does this work? seems like it but no good
 ds_train.expand_btens(); ds_test.expand_btens()
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
-ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
-ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
+ds_train.mask_zero_vals()
+# ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
+# ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
 ds_train.apply_mask(); ds_test.apply_mask()
-# ds_train.mask_zero_vals()
 
 # create DataLoader
 train_dataloader = DataLoader(ds_train, batch_size=batch_size , shuffle=True, pin_memory=True)

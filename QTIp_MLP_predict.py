@@ -14,7 +14,7 @@ from QTIp_tensor_math import dw_signal, params_from_pred
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_P12_train_L1_loss_20230914_18_48_LR0_0001_bs128'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_p12_L2_Sigmoid_rescaled_20230915_12_46_LR0_0001_bs96'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/xps_mc.mat']
@@ -22,7 +22,7 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 
 #-------------------------------------------------------------------------------------
 # params:
-identifier = 'QTIp_MLP_non_constr_diag'
+identifier = 'QTIp_MLP_p12_Sigmoid_rescaled'
 # thus far, cpu was faster than mps:
 device = ("cpu")
 
@@ -31,11 +31,11 @@ device = ("cpu")
 ds_pred = QTIp_Dataset(nii_pred_path, xps_pred_path, mask_pred_path)
 
 # perform preparations/transformations
-ds_pred.scale_btens()
+ds_pred.scale_btens(f_scale=1e-9)
 ds_pred.expand_btens()
-ds_pred.thresh_neg_vals()
-ds_pred.apply_masked_tensor()
-ds_pred.zscore_norm_input()
+# ds_pred.thresh_neg_vals()
+# ds_pred.apply_masked_tensor()
+# ds_pred.zscore_norm_input()
 output_shape = ds_pred.X.size()
 ds_pred.flatten_slice_dim()
 # do not apply the mask in order to retain num of elems to allow for reshaping into orig 4D shape
@@ -56,7 +56,7 @@ btens = ds_pred.btens.to(device)
 pred = model(X)
 # calculate loss per sample/voxel:
 X_pred = dw_signal(pred, btens)
-loss_fn = nn.L1Loss() # vs. nn.MSELoss()
+loss_fn =  nn.MSELoss() # vs. nn.L1Loss()
 pred_loss = loss_fn(X_pred, X)/torch.count_nonzero(X[..., 0]) # does this work?
 
 
@@ -72,7 +72,7 @@ X_pred = torch.permute(torch.reshape(X_pred, output_shape[1:]), (1,2,0,3)).detac
 affine = ds_pred.nii_affines[0] # not built to handle multiple files (yet?)
 output_img = nib.Nifti1Image(X_pred, affine)
 nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
-         identifier + 'QTIp_MLP_signal_prediction.nii')
+         identifier + '_prediction.nii')
 
 
 #-------------------------------------------------------------------------------------
