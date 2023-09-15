@@ -8,7 +8,7 @@
 import torch
 from torch import nn
 from torch.utils.data import Dataset
-from torch.masked import masked_tensor, as_masked_tensor
+from torch.masked import masked_tensor
 
 import nibabel as nib
 import numpy as np
@@ -61,18 +61,16 @@ class QTI_Dataset(Dataset):
         self.y = masked_tensor(self.y, self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1]))
 
     def apply_mask(self):
+        self.X = self.X[self.mask]
+        self.y = self.y[self.mask]
         # nan = float ('nan')
         # self.X = self.X.to_tensor(nan)
         # self.y = self.y.to_tensor(nan) # dropna would prob. also work
-        self.X = self.X[self.mask]
-        self.y = self.y[self.mask]
     
     def flatten_slice_dim(self):
         self.X = torch.flatten(self.X.contiguous(), end_dim=-2) # masked tensor requires .contiguous()
         self.y = torch.flatten(self.y.contiguous(), end_dim=-2)
         self.mask = torch.flatten(self.mask.contiguous())
-        # self.mask_X = torch.flatten(self.mask_X.contiguous(), end_dim=-2)
-        # self.mask_y = torch.flatten(self.mask_y.contiguous(), end_dim=-2)
 
     def zscore_norm_input(self):
         S_mean = torch.mean(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True, dtype=torch.float32)
@@ -113,6 +111,19 @@ class QTI_Dataset(Dataset):
 
     def thresh_neg_vals(self):
         self.X[self.X < 0.0] = 0.0 # basically relu lol
+
+    def mask_zero_vals(self):
+        # method to remove zero values if log signal should be calculated
+        # only if no normalization is used, since it introduces neg. values inevitably
+        mask = torch.count_nonzero(self.X, dim=-1)
+        mask = self.X.size()[-1] - mask
+        mask = mask == 0
+
+        self.mask = torch.logical_and(self.mask, mask)
+
+    def drop_b0(self):
+        # do this before normalization!
+        self.X = self.X[..., 1:]
 
 def read_nii(file_path):
     # always pass list as file_path, even when only one file
@@ -212,10 +223,14 @@ class QTI_MLP(nn.Module):
             nn.Linear(216, 108), # 150, 150
             nn.ReLU(),
             nn.Linear(108, n_invars), # 150
+            # nn.Sigmoid()
         )
 
     def forward(self, x):
-        # x = self.flatten(x) # necessary?
+        # pred = self.layers(x)
+        # # must adequately scale logits after sigmoid activation, needs to be custom tailored
+        # return torch.cat((torch.unsqueeze(pred[:,0]*10, dim=-1), torch.unsqueeze(pred[:,1]*5, dim=-1),\
+        #                   pred[:,2:], dim = -1)
         return self.layers(x)
     
 

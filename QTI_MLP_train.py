@@ -35,7 +35,7 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 's=_MD_FA_uFA__C_MD_norm_modul'
+identifier = 'QTI_MLP_4P_L2_sigmoid_s0_MD_FA_uFA_C_MD'
 learning_rate = 1e-4
 batch_size = 256
 epochs = 75
@@ -53,6 +53,7 @@ ds_test = QTI_Dataset([nii_path[-1]], [scalar_invars_path[-1]], [mask_path[-1]],
 
 # perform preparations/transformations
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
+ds_train.mask_zero_vals(); ds_test.mask_zero_vals()
 ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 # pass list of invar keys that should be normalized here
@@ -94,7 +95,7 @@ for epoch in range(epochs):
     # test
     avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size)
 
-    print('LOSS train {} valid {}'.format(avg_loss, avg_vloss))
+    print('Epoch loss/voxel train {} valid {}'.format(avg_loss, avg_vloss))
 
     # Log the running loss averaged per batch
     # for both training and validation
@@ -106,7 +107,8 @@ for epoch in range(epochs):
     # Track best performance, and save the model's state
     if avg_vloss < best_vloss:
             best_vloss = avg_vloss
-            model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/model_{}_{}'.format(timestamp[:11], epoch_number)
+            model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
+                + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
             torch.save(mlp.state_dict(), model_path)
 
     epoch_number += 1

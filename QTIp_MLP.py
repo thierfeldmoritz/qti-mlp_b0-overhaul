@@ -8,7 +8,7 @@
 import torch
 from torch import nn
 from torch.utils.data import Dataset
-from torch.masked import masked_tensor, as_masked_tensor
+from torch.masked import masked_tensor
 
 import nibabel as nib
 import numpy as np
@@ -37,8 +37,7 @@ class QTIp_Dataset(Dataset):
     '''
     prepare QTIp data and fit results for regression
     '''
-    def __init__(self, nii_path, xps_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']):
-        self.invar_keys = invar_keys
+    def __init__(self, nii_path, xps_path, mask_path):
         self.X, self.nii_affines = read_nii(nii_path)
         self.X = sel_slices(self.X, 1, 23)
         self.btens = read_mat(xps_path)
@@ -96,14 +95,11 @@ class QTIp_Dataset(Dataset):
         nan = float ('nan')   # use nans to track masked values
 
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
-        # self.X = masked_tensor(self.X, ~self.X.isnan())   # convert back to MaskedTensor - removed!
 
     def zscore_norm_btens(self):
-        # analogous to zscore_norm_input()
+        # analogous to zscore_norm_input(), btens not masked_tensor
         S_mean = torch.mean(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True, dtype=torch.float32)
         S_std = torch.std(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
-        # nan = float ('nan')
-        # self.btens = (self.btens.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)
         self.btens = (self.btens - S_mean) / S_std
         print(torch.std(self.btens[0]))
 
@@ -217,9 +213,9 @@ class QTIp_MLP(nn.Module):
     def forward(self, x):
         pred = self.layers(x)
         # return torch.cat(nn.ReLU(pred[:,:4]), pred[:,4:7], (nn.ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
-        # must adequately scale logits after sigmoid activation!
-        return torch.cat((torch.unsqueeze(pred[:,0]*620, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
-                         (pred[:,7:13])*1e-8, (pred[:,13:] - 0.5)*1e-8), dim = -1)
+        # must adequately scale logits after sigmoid activation! how to choose these numbers?
+        return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
+                         (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*1e-9), dim = -1)
         # return self.layers(x)
     
 
@@ -231,7 +227,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
     last_loss = 0.
     epoch_loss = 0.
     # size = len(dataloader.dataset)
-    relu = torch.nn.ReLU()
+    # relu = torch.nn.ReLU()
     # Set the model to training mode
     model.train()
     

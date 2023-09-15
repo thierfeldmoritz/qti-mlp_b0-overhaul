@@ -35,7 +35,7 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_p12_L2_Sigmoid_rescaled'
+identifier = 'QTIp_MLP_p12_L2_Sigmoid_rescaled_2'
 learning_rate = 1e-4
 batch_size = 96
 epochs = 50

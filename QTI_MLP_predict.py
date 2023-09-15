@@ -22,9 +22,10 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 #-------------------------------------------------------------------------------------
 # params:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 's=_MD_FA_uFA__C_MD_norm_modul'
+identifier = 'QTI_MLP_4P_L2_sigmoid_s0_MD_FA_uFA_C_MD'
 # thus far, cpu was faster than mps:
 device = ("cpu")
+loss_fn = nn.MSELoss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
@@ -32,6 +33,7 @@ ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, in
 
 # perform preparations/transformations
 ds_pred.thresh_neg_vals()
+ds_pred.mask_zero_vals()
 ds_pred.apply_masked_tensor()
 ds_pred.zscore_norm_input()
 # pass list of invar keys that should be normalized here
@@ -55,8 +57,8 @@ y = ds_pred.y.to(device)
 
 pred = model(X)
 # calculate loss per sample/voxel:
-loss_fn = nn.MSELoss()
 pred_loss = loss_fn(pred, y)/torch.count_nonzero(y[..., 0])
+print('\nTest loss per voxel =\n {} \n\n'.format(pred_loss))
 
 #-------------------------------------------------------------------------------------
 # write output:
@@ -66,7 +68,7 @@ pred = torch.permute(torch.reshape(pred, output_shape[1:]), (1,2,0,3)).detach().
 affine = ds_pred.nii_affines[0] # not built to handle multiple files (yet?)
 output_img = nib.Nifti1Image(pred, affine)
 nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
-         identifier + 'QTI_MLP_prediction.nii')
+         identifier + '_prediction.nii')
 
 dps_dict = {}
 for ind, invar in enumerate(ds_pred.invar_keys):

@@ -14,7 +14,7 @@ from QTIp_tensor_math import dw_signal, params_from_pred
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_p12_L2_Sigmoid_rescaled_20230915_12_46_LR0_0001_bs96'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_p12_L2_Sigmoid_rescaled_2_20230915_13_49_LR0_0001_bs96'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/xps_mc.mat']
@@ -22,9 +22,10 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 
 #-------------------------------------------------------------------------------------
 # params:
-identifier = 'QTIp_MLP_p12_Sigmoid_rescaled'
+identifier = 'QTIp_MLP_p12_L2_Sigmoid_rescaled_2'
 # thus far, cpu was faster than mps:
 device = ("cpu")
+loss_fn =  nn.MSELoss() # vs. nn.L1Loss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
@@ -56,9 +57,8 @@ btens = ds_pred.btens.to(device)
 pred = model(X)
 # calculate loss per sample/voxel:
 X_pred = dw_signal(pred, btens)
-loss_fn =  nn.MSELoss() # vs. nn.L1Loss()
 pred_loss = loss_fn(X_pred, X)/torch.count_nonzero(X[..., 0]) # does this work?
-
+print('\nTest loss per voxel =\n {} \n\n'.format(pred_loss))
 
 params = params_from_pred(pred)
 
@@ -81,7 +81,6 @@ mfs_dict = {}
 out_shape = tuple(list(output_shape[1:-1]) + [params.size()[-1]])
 # reorder dimensions to x,y,z
 params = torch.permute(torch.reshape(params, out_shape), (1,2,0,3)).detach().cpu().numpy()
-print(np.shape(params))
 
 mfs_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
          identifier + '_' + 'mfs_pred.mat'
