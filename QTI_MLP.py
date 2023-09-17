@@ -35,7 +35,7 @@ class QTI_Dataset(Dataset):
     '''
     prepare QTI data and fit results for regression
     '''
-    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']): #, 'uFA', 'C_MD' ,   'uFA', 'C_MD' ,  transform=None, target_transform=None):
+    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']): #, slice_ind = None): , 'uFA', 'C_MD' ,   'uFA', 'C_MD' ,  transform=None, target_transform=None):
         self.invar_keys = invar_keys
         self.X, self.nii_affines = read_nii(nii_path)
         self.X = sel_slices(self.X, 1, 23)
@@ -45,15 +45,26 @@ class QTI_Dataset(Dataset):
         # ds_train.mask_X = ds_train.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1])
         # self.mask_y = self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1])
 
-        # self.transform = transform
-        # self.target_transform = target_transform
+        # if slice_ind == None:
+        #     self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
+        # else:
+        #     self.slice_ind = slice_ind
+
+        # self.sel_slices()
 
     def __len__(self):
         return len(self.X)
 
     def __getitem__(self, batch):
         return self.X[batch], self.y[batch]
-    
+
+    # def sel_slices(self):
+    #     # adapted to allow flexible exclusion of lower/upper slices per brain
+    #     # ind[0]: 1st included slice, ind[1]: last included slice (0 based)
+    #     for i, ind in enumerate(self.slice_ind):
+    #         self.mask[i, :ind[0], ...] = False
+    #         self.mask[i, (ind[1] + 1) :, ...] = False
+
     def apply_masked_tensor(self):
         # self.X = torch.masked_select(self.X, self.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1]))
         # self.y = torch.masked_select(self.y, self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1]))
@@ -96,7 +107,8 @@ class QTI_Dataset(Dataset):
             if name in norm_keys:
                 invar_mean = torch.mean(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True, dtype=torch.float32)
                 invar_std = torch.std(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True)
-
+                if name == 's0':
+                    print('\ns0_mean =\n {} \nS0_std =\n {}\n'.format(torch.squeeze(invar_mean.to_tensor(nan)), torch.squeeze(invar_std.to_tensor(nan))))
             # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
 
                 norm_y.append((self.y[..., invar].to_tensor(nan) - invar_mean.to_tensor(nan)) / invar_std.to_tensor(nan))   # regular Tensors will broadcast
@@ -227,11 +239,13 @@ class QTI_MLP(nn.Module):
         )
 
     def forward(self, x):
-        # pred = self.layers(x)
-        # # must adequately scale logits after sigmoid activation, needs to be custom tailored
-        # return torch.cat((torch.unsqueeze(pred[:,0]*10, dim=-1), torch.unsqueeze(pred[:,1]*5, dim=-1),\
-        #                   pred[:,2:], dim = -1)
-        return self.layers(x)
+        pred = self.layers(x)
+        # must adequately scale logits after sigmoid activation, needs to be custom tailored
+        return torch.cat((torch.unsqueeze((pred[:,0]-0.3)*12, dim=-1), torch.unsqueeze(pred[:,1]*5, dim=-1),\
+                          pred[:,2:]), dim = -1)
+        # return self.layers(x)
+
+        
     
 
 #-------------------------------------------------------------------------------------
@@ -244,6 +258,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
     size = len(dataloader.dataset)
     # Set the model to training mode - important for batch normalization and dropout layers
     # Unnecessary in this situation but added for best practices
+    # sigmoid = nn.Sigmoid()
     model.train()
     
     for batch, (X, y) in enumerate(dataloader):
@@ -254,7 +269,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
         # Perform forward pass
         pred = model(X)
         # Compute loss
-        loss = loss_fn(pred, y)
+        loss = loss_fn(pred, y) # , sigmoid(y))
 
         # Backpropagation
         # Perform backward pass
@@ -283,6 +298,7 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
     # Unnecessary in this situation but added for best practices
     model.eval()
     running_vloss = 0.0
+    # sigmoid = nn.Sigmoid()
 
     # Evaluating the model with torch.no_grad() ensures that no gradients are computed during test mode
     # also serves to reduce unnecessary gradient computations and memory usage for tensors with requires_grad=True
@@ -291,7 +307,7 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
             X = X.to(device)
             y = y.to(device)
             pred = model(X)
-            vloss = loss_fn(pred, y)
+            vloss = loss_fn(pred, y) # , sigmoid(y))
             running_vloss += vloss
 
 

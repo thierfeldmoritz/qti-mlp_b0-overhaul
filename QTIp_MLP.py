@@ -37,19 +37,33 @@ class QTIp_Dataset(Dataset):
     '''
     prepare QTIp data and fit results for regression
     '''
-    def __init__(self, nii_path, xps_path, mask_path):
+    def __init__(self, nii_path, xps_path, mask_path, slice_ind = None):
         self.X, self.nii_affines = read_nii(nii_path)
-        self.X = sel_slices(self.X, 1, 23)
+        # self.X = sel_slices(self.X, 1, 23)
         self.btens = read_mat(xps_path)
         # self.btens.requires_grad = False # so far btens no input to the nn
-        self.mask = sel_slices(read_mask_nii(mask_path), 1, 23)
+        self.mask = read_mask_nii(mask_path)
+
+        if slice_ind == None:
+            self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
+        else:
+            self.slice_ind = slice_ind
+
+        self.sel_slices()
 
     def __len__(self):
         return len(self.X)
 
     def __getitem__(self, batch):
         return self.X[batch], self.btens[batch]
-    
+
+    def sel_slices(self):
+        # adapted to allow flexible exclusion of lower/upper slices per brain
+        # ind[0]: 1st included slice, ind[1]: last included slice (0 based)
+        for i, ind in enumerate(self.slice_ind):
+            self.mask[i, :ind[0], ...] = False
+            self.mask[i, (ind[1] + 1) :, ...] = False
+
     def cat_inputs(self):
         # repclicate btens along missing dims to match X.size(),
         # then cat, not used unless btens becomes feature
@@ -149,7 +163,7 @@ def read_mat(file_path):
             btens.append(container['xps']['bt'][0,0])
 
         btens = np.asarray(btens, dtype=np.float32) # changed dtype from 64 -> 32
-        # dim order: (file/head, n_scan, len(btens))
+        # dim order: (file/head , n_scan, len(btens))
     else:
         raise Exception("file_path argument has to be of type list.")
     return torch.from_numpy(btens) # try this, btens not an input to opt.
@@ -167,9 +181,9 @@ def read_mask_nii(file_path):
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
 
-def sel_slices(data, start, end):
-    data = data[:, start:end, ...]
-    return data
+# def sel_slices(data, start, end):
+#     data = data[:, start:end, ...]
+#     return data
 
 def plot_hist(data, file_index, last_index, flip=False):
     fig_list = []
@@ -214,9 +228,13 @@ class QTIp_MLP(nn.Module):
         pred = self.layers(x)
         # return torch.cat(nn.ReLU(pred[:,:4]), pred[:,4:7], (nn.ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
         # must adequately scale logits after sigmoid activation! how to choose these numbers?
-        return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
-                         (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*1e-9), dim = -1)
-        # return self.layers(x)
+        # return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*2e-9, (pred[:,4:7] - 0.5)*2e-9,\
+        #                  (pred[:,7:13])*1e-18, (pred[:,13:] - 0.5)*1e-18), dim = -1)
+        # return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
+        #                  (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*1e-9), dim = -1)
+        return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*2, (pred[:,4:7])*2,\
+                         (pred[:,7:13])*2e-8, (pred[:,13:] - 0.5)*2e-8), dim = -1)
+        return self.layers(x)
     
 
 #-------------------------------------------------------------------------------------

@@ -9,11 +9,11 @@ import nibabel as nib
 import numpy as np
 import scipy.io as sio
 
-from QTI_MLP import QTI_Dataset, QTI_MLP
+from QTI_MLP import QTI_Dataset, QTI_MLP, plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/model_20230911_15_48'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_4P_L2_sigmoid_y_s0_MD_FA_uFA_C_MD_20230915_15_64_LR0_0001_bs256'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 scalar_invars_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/dps3_clmpd.mat']
@@ -22,7 +22,7 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 #-------------------------------------------------------------------------------------
 # params:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 'QTI_MLP_4P_L2_sigmoid_s0_MD_FA_uFA_C_MD'
+identifier = 'QTI_MLP_4P_L2_sigmoid_y_s0_MD_FA_uFA_C_MD'
 # thus far, cpu was faster than mps:
 device = ("cpu")
 loss_fn = nn.MSELoss()
@@ -32,8 +32,8 @@ loss_fn = nn.MSELoss()
 ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys)
 
 # perform preparations/transformations
-ds_pred.thresh_neg_vals()
-ds_pred.mask_zero_vals()
+# ds_pred.thresh_neg_vals()
+# ds_pred.mask_zero_vals()
 ds_pred.apply_masked_tensor()
 ds_pred.zscore_norm_input()
 # pass list of invar keys that should be normalized here
@@ -56,6 +56,10 @@ X = ds_pred.X.to(device)
 y = ds_pred.y.to(device)
 
 pred = model(X)
+
+# remove nan, if desired
+pred = torch.nan_to_num(pred, nan=0.0)
+y = torch.nan_to_num(y, nan=0.0)
 # calculate loss per sample/voxel:
 pred_loss = loss_fn(pred, y)/torch.count_nonzero(y[..., 0])
 print('\nTest loss per voxel =\n {} \n\n'.format(pred_loss))

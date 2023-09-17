@@ -9,7 +9,7 @@ from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
 
-from QTI_MLP import QTI_Dataset, QTI_MLP, train_loop, test_loop
+from QTI_MLP import QTI_Dataset, QTI_MLP, train_loop, test_loop, plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths
@@ -35,7 +35,7 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 'QTI_MLP_4P_L2_sigmoid_s0_MD_FA_uFA_C_MD'
+identifier = 'QTI_MLP_4P_L2_sigmoid_y_s0_MD_FA_uFA_C_MD'
 learning_rate = 1e-4
 batch_size = 256
 epochs = 75
@@ -59,9 +59,9 @@ ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 # pass list of invar keys that should be normalized here
 ds_train.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD']
 ds_test.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD'] # ds_train.invar_keys
+# plot_hist(ds_train.y, file_index=[0,1,2], last_index=[0])
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
 ds_train.apply_mask(); ds_test.apply_mask()
-
 # create DataLoader
 train_dataloader = DataLoader(ds_train, batch_size=batch_size , shuffle=True, pin_memory=True)
 test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_memory=True)

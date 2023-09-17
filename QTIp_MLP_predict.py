@@ -14,15 +14,15 @@ from QTIp_tensor_math import dw_signal, params_from_pred
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_p12_L2_Sigmoid_rescaled_2_20230915_13_49_LR0_0001_bs96'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_p4_L2_Sigmoid_rescaled_all_pos_d_20230917_14_82_LR0_0002_bs196'
 # test
-nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
-xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/xps_mc.mat']
-mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/manual_mask.nii.gz']
+nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
+xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/xps_mc.mat']
+mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/manual_mask.nii.gz']
 
 #-------------------------------------------------------------------------------------
 # params:
-identifier = 'QTIp_MLP_p12_L2_Sigmoid_rescaled_2'
+identifier = 'QTIp_MLP_p4_L2_Sigmoid_rescaled_all_pos_d'
 # thus far, cpu was faster than mps:
 device = ("cpu")
 loss_fn =  nn.MSELoss() # vs. nn.L1Loss()

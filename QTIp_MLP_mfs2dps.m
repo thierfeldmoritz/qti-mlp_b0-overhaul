@@ -2,8 +2,8 @@ function QTIp_MLP_mfs2dps(mfs_fn, nii_path)
 % main function configuring and executing the QTI+ fit
 
 if nargin == 0
-    mfs_fn = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP_p12_L2_Sigmoid_rescaled_2_mfs_pred.mat';
-    nii_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP_p12_Sigmoid_rescaled_prediction.nii';
+    mfs_fn = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP_p4_L2_Sigmoid_rescaled_all_pos_d_mfs_pred.mat';
+    nii_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP_p4_L2_Sigmoid_rescaled_2_prediction.nii';
 end
 
 % intermingle with mdm framework to adopt some functionality later
