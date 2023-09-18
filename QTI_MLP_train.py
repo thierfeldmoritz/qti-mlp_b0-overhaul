@@ -58,11 +58,11 @@ device = ("cpu")
 loss_fn = nn.MSELoss()
 
 slice_ind = [[2, 23], [0, 23], [0, 22], \
-             [0, 23], [0, 22], [0, 22], [0, 23], [1, 22]] # P17 [1, 22],
+             [0, 23], [0, 22], [0, 22], [0, 23]] # P17 [1, 22],
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[:8], scalar_invars_path[:8], mask_path[:8], invar_keys, slice_ind)
-ds_test = QTI_Dataset(nii_path[-2:], scalar_invars_path[-2:], mask_path[-2:], invar_keys, [[0, 22], [0, 22]])
+ds_train = QTI_Dataset(nii_path[:7], scalar_invars_path[:7], mask_path[:7], invar_keys, slice_ind)
+ds_test = QTI_Dataset(nii_path[-2:], scalar_invars_path[-2:], mask_path[-2:], invar_keys, [[1, 22], [0, 22]])
 
 # perform preparations/transformations
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
