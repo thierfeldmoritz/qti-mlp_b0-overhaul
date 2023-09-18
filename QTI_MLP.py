@@ -35,22 +35,22 @@ class QTI_Dataset(Dataset):
     '''
     prepare QTI data and fit results for regression
     '''
-    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']): #, slice_ind = None): , 'uFA', 'C_MD' ,   'uFA', 'C_MD' ,  transform=None, target_transform=None):
+    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD'], slice_ind = None): #, slice_ind = None): , 'uFA', 'C_MD' ,   'uFA', 'C_MD' ,  transform=None, target_transform=None):
         self.invar_keys = invar_keys
         self.X, self.nii_affines = read_nii(nii_path)
-        self.X = sel_slices(self.X, 1, 23)
+        # self.X = sel_slices(self.X, 1, 23)
         self.y, self.y_headers = read_mat(scalar_invars_path, invar_keys) # hier vorher 15???
         # self.y = sel_slices(self.y, 5, 13) # hier vorher 15???
-        self.mask = sel_slices(read_mask_nii(mask_path), 1, 23)
+        self.mask = read_mask_nii(mask_path)
         # ds_train.mask_X = ds_train.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1])
         # self.mask_y = self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1])
 
-        # if slice_ind == None:
-        #     self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
-        # else:
-        #     self.slice_ind = slice_ind
+        if slice_ind == None:
+            self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
+        else:
+            self.slice_ind = slice_ind
 
-        # self.sel_slices()
+        self.sel_slices()
 
     def __len__(self):
         return len(self.X)
@@ -58,12 +58,12 @@ class QTI_Dataset(Dataset):
     def __getitem__(self, batch):
         return self.X[batch], self.y[batch]
 
-    # def sel_slices(self):
-    #     # adapted to allow flexible exclusion of lower/upper slices per brain
-    #     # ind[0]: 1st included slice, ind[1]: last included slice (0 based)
-    #     for i, ind in enumerate(self.slice_ind):
-    #         self.mask[i, :ind[0], ...] = False
-    #         self.mask[i, (ind[1] + 1) :, ...] = False
+    def sel_slices(self):
+        # adapted to allow flexible exclusion of lower/upper slices per brain
+        # ind[0]: 1st included slice, ind[1]: last included slice (0 based)
+        for i, ind in enumerate(self.slice_ind):
+            self.mask[i, :ind[0], ...] = False
+            self.mask[i, (ind[1] + 1) :, ...] = False
 
     def apply_masked_tensor(self):
         # self.X = torch.masked_select(self.X, self.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1]))
@@ -194,9 +194,9 @@ def read_mask_nii(file_path):
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
 
-def sel_slices(data, start, end):
-    data = data[:, start:end, ...]
-    return data
+# def sel_slices(data, start, end):
+#     data = data[:, start:end, ...]
+#     return data
 
 def plot_hist(data, file_index, last_index, flip=False):
     fig_list = []
@@ -239,11 +239,11 @@ class QTI_MLP(nn.Module):
         )
 
     def forward(self, x):
-        pred = self.layers(x)
-        # must adequately scale logits after sigmoid activation, needs to be custom tailored
-        return torch.cat((torch.unsqueeze((pred[:,0]-0.3)*12, dim=-1), torch.unsqueeze(pred[:,1]*5, dim=-1),\
-                          pred[:,2:]), dim = -1)
-        # return self.layers(x)
+        # pred = self.layers(x)
+        # # must adequately scale logits after sigmoid activation, needs to be custom tailored
+        # return torch.cat((torch.unsqueeze((pred[:,0]-0.3)*12, dim=-1), torch.unsqueeze(pred[:,1]*5, dim=-1),\
+        #                   pred[:,2:]), dim = -1)
+        return self.layers(x)
 
         
     
