@@ -13,7 +13,7 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_4P_L2_sigmoid_y_s0_MD_FA_uFA_C_MD_20230915_15_64_LR0_0001_bs256'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_7P_L1_s0_MD_FA_uFA_C_MD_20230919_10_34_LR0001_bs288'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 scalar_invars_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/dps3_clmpd.mat']
@@ -22,18 +22,19 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 #-------------------------------------------------------------------------------------
 # params:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 'QTI_MLP_4P_L2_sigmoid_y_s0_MD_FA_uFA_C_MD'
+identifier = 'QTI_MLP_7P_L1_s0_MD_FA_uFA_C_MD_bs288'
 # thus far, cpu was faster than mps:
 device = ("cpu")
-loss_fn = nn.MSELoss()
+loss_fn = nn.L1Loss() # nn.MSELoss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
 ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys, [[1, 22]])
 
 # perform preparations/transformations
-# ds_pred.thresh_neg_vals()
-# ds_pred.mask_zero_vals()
+ds_pred.thresh_neg_vals()
+ds_pred.mask_zero_vals()
+# ds_pred.mask_nan_vals()
 ds_pred.apply_masked_tensor()
 ds_pred.zscore_norm_input()
 # pass list of invar keys that should be normalized here
@@ -61,7 +62,8 @@ pred = model(X)
 pred = torch.nan_to_num(pred, nan=0.0)
 y = torch.nan_to_num(y, nan=0.0)
 # calculate loss per sample/voxel:
-pred_loss = loss_fn(pred, y)/torch.count_nonzero(y[..., 0])
+# pred_loss = loss_fn(pred, y)/torch.count_nonzero(y[..., 0])
+pred_loss = loss_fn(pred, y)/torch.count_nonzero(ds_pred.mask)
 print('\nTest loss per voxel =\n {} \n\n'.format(pred_loss))
 
 #-------------------------------------------------------------------------------------
@@ -71,18 +73,18 @@ pred = torch.permute(torch.reshape(pred, output_shape[1:]), (1,2,0,3)).detach().
 # drag affine from the y input along
 affine = ds_pred.nii_affines[0] # not built to handle multiple files (yet?)
 output_img = nib.Nifti1Image(pred, affine)
-nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
+nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/' +\
          identifier + '_prediction.nii')
 
 dps_dict = {}
 for ind, invar in enumerate(ds_pred.invar_keys):
     affine = ds_pred.nii_affines[0]
     output_img = nib.Nifti1Image(pred[:,:,:, ind], affine)
-    nib.save(output_img, ('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
+    nib.save(output_img, ('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/' +\
          identifier + '_' + invar + '_pred.nii'))
 
     dps_dict[invar] = pred[:,:,:, ind]
 
 
-sio.savemat(('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
+sio.savemat(('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/' +\
          identifier + '_' + 'dps_pred.mat'), {'dps': dps_dict})

@@ -42,8 +42,6 @@ class QTI_Dataset(Dataset):
         self.y, self.y_headers = read_mat(scalar_invars_path, invar_keys) # hier vorher 15???
         # self.y = sel_slices(self.y, 5, 13) # hier vorher 15???
         self.mask = read_mask_nii(mask_path)
-        # ds_train.mask_X = ds_train.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1])
-        # self.mask_y = self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1])
 
         if slice_ind == None:
             self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
@@ -123,6 +121,16 @@ class QTI_Dataset(Dataset):
 
     def thresh_neg_vals(self):
         self.X[self.X < 0.0] = 0.0 # basically relu lol
+
+    def mask_nan_vals(self):
+        # method to remove nan values from input and labels
+        # useful if clamping of extreme values by nan masking is used
+        # rough check for plausible numbers done.
+        mask_X = torch.count_nonzero(torch.isnan(self.X), dim=-1)
+        mask_y = torch.count_nonzero(torch.isnan(self.y), dim=-1)
+        mask = torch.logical_and((mask_X == 0), (mask_y == 0))
+
+        self.mask = torch.logical_and(self.mask, mask)
 
     def mask_zero_vals(self):
         # method to remove zero values if log signal should be calculated
@@ -252,12 +260,11 @@ class QTI_MLP(nn.Module):
 # define training loop:
 def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , epoch_index, tb_writer
 
-    running_loss = 0.
-    last_loss = 0.
+    # running_loss = 0.
+    # last_loss = 0.
     epoch_loss = 0.
     size = len(dataloader.dataset)
     # Set the model to training mode - important for batch normalization and dropout layers
-    # Unnecessary in this situation but added for best practices
     # sigmoid = nn.Sigmoid()
     model.train()
     
@@ -280,14 +287,14 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
         optimizer.zero_grad()
             
         # Gather data and report
-        running_loss += loss.item()
+        # running_loss += loss.item()
         epoch_loss += loss.item()
-        if batch*batch_size % 3000 == 0:
-            last_loss = running_loss / 3000 # loss per sample
-            # print('  sample {} loss: {}'.format((batch + 1)*batch_size, last_loss))
-            # tb_x = epoch_index * len(dataloader) + batch + 1
-            # tb_writer.add_scalar('Loss/train', last_loss, tb_x)
-            running_loss = 0.
+        # if batch*batch_size % 3000 == 0:
+        #     last_loss = running_loss / 3000 # loss per sample
+        #     # print('  sample {} loss: {}'.format((batch + 1)*batch_size, last_loss))
+        #     # tb_x = epoch_index * len(dataloader) + batch + 1
+        #     # tb_writer.add_scalar('Loss/train', last_loss, tb_x)
+        #     running_loss = 0.
             
     return epoch_loss/((batch + 1)*batch_size)
 
@@ -295,7 +302,6 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
 # define test loop:
 def test_loop(dataloader, model, loss_fn, device, batch_size):
     # Set the model to evaluation mode - important for batch normalization and dropout layers
-    # Unnecessary in this situation but added for best practices
     model.eval()
     running_vloss = 0.0
     # sigmoid = nn.Sigmoid()
@@ -308,7 +314,7 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
             y = y.to(device)
             pred = model(X)
             vloss = loss_fn(pred, y) # , sigmoid(y))
-            running_vloss += vloss
+            running_vloss += vloss.item()
 
 
             # test_loss += loss_fn(pred, y).item()

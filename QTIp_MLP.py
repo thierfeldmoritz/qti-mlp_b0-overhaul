@@ -120,6 +120,16 @@ class QTIp_Dataset(Dataset):
     def thresh_neg_vals(self):
         self.X[self.X < 0] = 0 # basically ReLU lol
 
+    def mask_nan_vals(self):
+        # method to remove nan values from input and labels
+        # useful if clamping of extreme values by nan masking is used
+        # btens in there, too, for saftey, only use after self.expand_btens()
+        mask_X = torch.count_nonzero(torch.isnan(self.X), dim=-1)
+        mask_bt = torch.count_nonzero(torch.isnan(self.btens), dim=-1)
+        mask = torch.logical_and((mask_X == 0), (mask_bt == 0))
+
+        self.mask = torch.logical_and(self.mask, mask)
+
     def mask_zero_vals(self):
         # method to remove zero values if log signal should be calculated
         # only if no normalization is used, since it introduces neg. values inevitably

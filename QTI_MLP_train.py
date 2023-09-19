@@ -47,28 +47,32 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-identifier = 'QTI_MLP_7P_L2_s0_MD_FA_uFA_C_MD'
+identifier = 'QTI_MLP_7P_L1_s0_MD_FA_uFA_C_MD'
 learning_rate = 1e-4
-batch_size = 256
-epochs = 75
+batch_size = 288
+epochs = 50
 
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # Initialize the loss function (squared L2-loss)
-loss_fn = nn.MSELoss()
+loss_fn = nn.L1Loss() # nn.MSELoss()
 
-slice_ind = [[2, 23], [0, 23], [0, 22], \
-             [0, 23], [0, 22], [0, 22], [0, 23]] # P17 [1, 22],
+slice_ind_t = [[2, 23], [0, 23], [0, 22], \
+             [0, 23], [0, 22], [0, 22]] # P17 [1, 22],
+
+slice_ind_v = [[0, 23], [1, 22], [0, 22]]
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[:7], scalar_invars_path[:7], mask_path[:7], invar_keys, slice_ind)
-ds_test = QTI_Dataset(nii_path[-2:], scalar_invars_path[-2:], mask_path[-2:], invar_keys, [[1, 22], [0, 22]])
+ds_train = QTI_Dataset(nii_path[:6], scalar_invars_path[:6], mask_path[:6], invar_keys, slice_ind_t)
+ds_test = QTI_Dataset(nii_path[-3:], scalar_invars_path[-3:], mask_path[-3:], invar_keys, slice_ind_v)
 
 # perform preparations/transformations
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.mask_zero_vals(); ds_test.mask_zero_vals()
 ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
+print(torch.count_nonzero(ds_train.mask[0,0,...]))
+print(torch.count_nonzero(ds_train.mask[0,1,...]))
 # pass list of invar keys that should be normalized here
 ds_train.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD']
 ds_test.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD'] # ds_train.invar_keys

@@ -69,7 +69,8 @@ ds_train.scale_btens(f_scale=1e-9); ds_test.scale_btens(f_scale=1e-9)
 # ds_train.zscore_norm_btens; ds_test.zscore_norm_btens() # does this work? seems like it but no good
 ds_train.expand_btens(); ds_test.expand_btens()
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
-ds_train.mask_zero_vals()
+ds_train.mask_zero_vals(); ds_test.mask_zero_vals() # ?? ds_test was missing, why?
+# ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
 # ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 # ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
