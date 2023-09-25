@@ -19,9 +19,11 @@ def dw_signal(qti_params, btens):
 
 
     logS = (-voigt_inner_product(btens, d[:, None, :])+ 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
-    pred_Signal = torch.exp(logS)
+    # return torch.log(S_0[:, None]) + logS
 
+    pred_Signal = torch.exp(logS)
     return S_0[:, None]*pred_Signal
+
 
 #-------------------------------------------------------------------------------------
 # calculate qti model parameter vector from QTIp_MLP output

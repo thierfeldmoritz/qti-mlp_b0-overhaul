@@ -125,7 +125,7 @@ class QTIp_Dataset(Dataset):
         # useful if clamping of extreme values by nan masking is used
         # btens in there, too, for saftey, only use after self.expand_btens()
         mask_X = torch.count_nonzero(torch.isnan(self.X), dim=-1)
-        mask_bt = torch.count_nonzero(torch.isnan(self.btens), dim=-1)
+        mask_bt = torch.count_nonzero(torch.isnan(self.btens), dim=(-1,-2)) # highly optional, perhaps remove
         mask = torch.logical_and((mask_X == 0), (mask_bt == 0))
 
         self.mask = torch.logical_and(self.mask, mask)
@@ -236,23 +236,25 @@ class QTIp_MLP(nn.Module):
 
     def forward(self, x):
         pred = self.layers(x)
-        # return torch.cat(nn.ReLU(pred[:,:4]), pred[:,4:7], (nn.ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
-        # must adequately scale logits after sigmoid activation! how to choose these numbers?
-        # return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*2e-9, (pred[:,4:7] - 0.5)*2e-9,\
-        #                  (pred[:,7:13])*1e-18, (pred[:,13:] - 0.5)*1e-18), dim = -1)
-        # return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
-        #                  (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*1e-9), dim = -1)
-        return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*2, (pred[:,4:7])*2,\
-                         (pred[:,7:13])*2e-8, (pred[:,13:] - 0.5)*2e-8), dim = -1)
-        return self.layers(x)
+
+        return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
+                         (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*2e-9), dim = -1)
+        # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*2, (pred[:,4:7])*2,\
+        #                  (pred[:,7:13])*2e-8, (pred[:,13:] - 0.5)*2e-8), dim = -1)
+        # return self.layers(x)
     
 
+        # return torch.cat(nn.ReLU(pred[:,:4]), pred[:,4:7], (nn.ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
+        # must adequately scale logits after sigmoid activation! how to choose these numbers?
+
+        # return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*2e-9, (pred[:,4:7] - 0.5)*2e-9,\
+        #                  (pred[:,7:13])*1e-18, (pred[:,13:] - 0.5)*1e-18), dim = -1)
 #-------------------------------------------------------------------------------------
 # define training loop:
 def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , epoch_index, tb_writer
 
-    running_loss = 0.
-    last_loss = 0.
+    # running_loss = 0.
+    # last_loss = 0.
     epoch_loss = 0.
     # size = len(dataloader.dataset)
     # relu = torch.nn.ReLU()
@@ -275,6 +277,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
         X_pred = dw_signal(pred, btens)
         # Compute loss: discriminate against input signal
         loss = loss_fn(X_pred, X) # torch.log(X)
+        # loss = loss_fn(X_pred,  torch.log(X)) # X
 # --------------------------------------------------------------------------------------------------------------
         # loss = loss_fn(X, btens, pred) # torch.log(X)
 
@@ -287,14 +290,14 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
         optimizer.zero_grad()
             
         # Gather data and report
-        running_loss += loss.item()
+        # running_loss += loss.item()
         epoch_loss += loss.item()
-        if batch*batch_size % 3000 == 0:
-            last_loss = running_loss / 3000 # loss per sample
-            # print('  sample {} loss: {}'.format((batch + 1)*batch_size, last_loss))
-            # tb_x = epoch_index * len(dataloader) + batch + 1
-            # tb_writer.add_scalar('Loss/train', last_loss, tb_x)
-            running_loss = 0.
+        # if batch*batch_size % 3000 == 0:
+        #     last_loss = running_loss / 3000 # loss per sample
+        #     # print('  sample {} loss: {}'.format((batch + 1)*batch_size, last_loss))
+        #     # tb_x = epoch_index * len(dataloader) + batch + 1
+        #     # tb_writer.add_scalar('Loss/train', last_loss, tb_x)
+        #     running_loss = 0.
             
     return epoch_loss/((batch + 1)*batch_size)
 
@@ -303,7 +306,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
 def test_loop(dataloader, model, loss_fn, device, batch_size):
     # Set the model to evaluation mode
     model.eval()
-    relu = torch.nn.ReLU()
+    # relu = torch.nn.ReLU()
     running_vloss = 0.0
 
     # Evaluating the model with torch.no_grad() ensures that no gradients are computed during test mode
@@ -319,6 +322,7 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
 # --------------------------------------------------------------------------------------------------------------
             X_pred = dw_signal(pred, btens)
             vloss = loss_fn(X_pred, X) # torch.log(X)
+            # vloss = loss_fn(X_pred, torch.log(X)) 
 # --------------------------------------------------------------------------------------------------------------
             # vloss = loss_fn(X,btens ,pred)
 

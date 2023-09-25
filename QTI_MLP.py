@@ -236,13 +236,15 @@ class QTI_MLP(nn.Module):
         self.n_invars = n_invars
         # self.flatten = nn.Flatten() # necessary?
         self.layers = nn.Sequential(
-            nn.Linear(self.n_scans, 108), # 150
+            nn.Linear(self.n_scans, 128),
             nn.ReLU(),
-            nn.Linear(108, 216), # 150, 150
+            nn.Linear(128, 256),
             nn.ReLU(),
-            nn.Linear(216, 108), # 150, 150
+            nn.Linear(256, 128),
             nn.ReLU(),
-            nn.Linear(108, n_invars), # 150
+            nn.Linear(128, 32),
+            nn.ReLU(),
+            nn.Linear(32, n_invars),
             # nn.Sigmoid()
         )
 

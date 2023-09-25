@@ -14,7 +14,7 @@ from QTIp_tensor_math import dw_signal, params_from_pred
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_p4_L2_Sigmoid_rescaled_all_pos_d_20230917_14_82_LR0_0002_bs196'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_P4_L2_Sigmoid_rescaled_20230921_10_47_LR0001_bs288'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/xps_mc.mat']
@@ -22,21 +22,22 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 
 #-------------------------------------------------------------------------------------
 # params:
-identifier = 'QTIp_MLP_p4_L2_Sigmoid_rescaled_all_pos_d'
+identifier = 'QTIp_MLP_P4_L2_Sigmoid_rescaled_LR0001_bs288'
 # thus far, cpu was faster than mps:
 device = ("cpu")
 loss_fn =  nn.MSELoss() # vs. nn.L1Loss()
+log_S = False
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_pred = QTIp_Dataset(nii_pred_path, xps_pred_path, mask_pred_path)
+ds_pred = QTIp_Dataset(nii_pred_path, xps_pred_path, mask_pred_path, [[1, 22]])
 
 # perform preparations/transformations
 ds_pred.scale_btens(f_scale=1e-9)
 ds_pred.expand_btens()
-# ds_pred.thresh_neg_vals()
-# ds_pred.mask_zero_vals()
-# ds_pred.mask_nan_vals()
+ds_pred.thresh_neg_vals()
+ds_pred.mask_zero_vals()
+ds_pred.mask_nan_vals()
 # ds_pred.apply_masked_tensor()
 # ds_pred.zscore_norm_input()
 output_shape = ds_pred.X.size()
@@ -59,7 +60,10 @@ btens = ds_pred.btens.to(device)
 pred = model(X)
 # calculate loss per sample/voxel:
 X_pred = dw_signal(pred, btens)
-pred_loss = loss_fn(X_pred, X)/torch.count_nonzero(X[..., 0]) # does this work?
+if not log_S:
+    pred_loss = loss_fn(X_pred, X)/torch.count_nonzero(X[..., 0]) # does this work?
+else:
+    pred_loss = loss_fn(X_pred, torch.log(X))/torch.count_nonzero(X[..., 0]) # does this work?
 print('\nTest loss per voxel =\n {} \n\n'.format(pred_loss))
 
 params = params_from_pred(pred)
@@ -70,10 +74,12 @@ params = params_from_pred(pred)
 # .nii of predicted dw signal[
 # reorder dimensions to x,y,z
 X_pred = torch.permute(torch.reshape(X_pred, output_shape[1:]), (1,2,0,3)).detach().cpu().numpy()
+if log_S:
+    X_pred = np.exp(X_pred)
 # drag affine from the y input along
 affine = ds_pred.nii_affines[0] # not built to handle multiple files (yet?)
 output_img = nib.Nifti1Image(X_pred, affine)
-nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
+nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results//QTIp_MLP/' +\
          identifier + '_prediction.nii')
 
 
@@ -84,7 +90,7 @@ out_shape = tuple(list(output_shape[1:-1]) + [params.size()[-1]])
 # reorder dimensions to x,y,z
 params = torch.permute(torch.reshape(params, out_shape), (1,2,0,3)).detach().cpu().numpy()
 
-mfs_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/' +\
+mfs_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP/' +\
          identifier + '_' + 'mfs_pred.mat'
 sio.savemat(mfs_path, {'mfs': params})
 

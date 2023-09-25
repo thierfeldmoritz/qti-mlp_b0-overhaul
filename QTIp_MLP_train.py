@@ -47,22 +47,22 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_p4_L2_Sigmoid_rescaled_all_pos_d'
-learning_rate = 2e-4
-batch_size = 196
-epochs = 85
+identifier = 'QTIp_MLP_P4_L2_Sigmoid_scaled'
+learning_rate = 1e-4
+batch_size = 288
+epochs = 50
 
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # Initialize the loss function (squared L2-loss)
-loss_fn = nn.MSELoss() # vs. nn.L1Loss()s
+loss_fn = nn.MSELoss() # vs. nn.L1Loss() 
 # loss_fn = dw_signal_l1_loss()
 
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTIp_Dataset([nii_path[1]], [xps_path[1]], [mask_path[1]], [[0,22]])
-ds_test = QTIp_Dataset([nii_path[1]], [xps_path[1]], [mask_path[1]], [[0,22]])
+ds_train = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[1, 22]])
+ds_test = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[1, 22]])
 # perform preparations/transformations
 # ds_train.drop_b0(); ds_test.drop_b0()
 ds_train.scale_btens(f_scale=1e-9); ds_test.scale_btens(f_scale=1e-9)
@@ -70,7 +70,7 @@ ds_train.scale_btens(f_scale=1e-9); ds_test.scale_btens(f_scale=1e-9)
 ds_train.expand_btens(); ds_test.expand_btens()
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.mask_zero_vals(); ds_test.mask_zero_vals() # ?? ds_test was missing, why?
-# ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
+ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
 # ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 # ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
