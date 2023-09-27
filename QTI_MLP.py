@@ -35,12 +35,11 @@ class QTI_Dataset(Dataset):
     '''
     prepare QTI data and fit results for regression
     '''
-    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD'], slice_ind = None): #, slice_ind = None): , 'uFA', 'C_MD' ,   'uFA', 'C_MD' ,  transform=None, target_transform=None):
+    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD'], slice_ind = None, xps_path = None): #, slice_ind = None): , 'uFA', 'C_MD' ,   'uFA', 'C_MD' ,  transform=None, target_transform=None):
         self.invar_keys = invar_keys
         self.X, self.nii_affines = read_nii(nii_path)
-        # self.X = sel_slices(self.X, 1, 23)
-        self.y, self.y_headers = read_mat(scalar_invars_path, invar_keys) # hier vorher 15???
-        # self.y = sel_slices(self.y, 5, 13) # hier vorher 15???
+        self.y, self.y_headers = read_mat(scalar_invars_path, invar_keys)
+
         self.mask = read_mask_nii(mask_path)
 
         if slice_ind == None:
@@ -49,6 +48,12 @@ class QTI_Dataset(Dataset):
             self.slice_ind = slice_ind
 
         self.sel_slices()
+
+        if xps_path is not None:
+            self.btens = read_mat(xps_path)
+        else:
+            self.btens = None
+
 
     def __len__(self):
         return len(self.X)
@@ -98,7 +103,7 @@ class QTI_Dataset(Dataset):
         # print(self.X.size())
         # self.X = norm(self.X)
         
-    def zscore_norm_lables(self, norm_keys = []):
+    def zscore_norm_lables(self, norm_keys = ['None']):
         norm_y = []
         nan = float ('nan')    # use nans to track masked values
         for invar, name in enumerate(self.invar_keys): # , 'FA'
@@ -117,6 +122,28 @@ class QTI_Dataset(Dataset):
         norm_y = torch.permute(norm_y, (1, 2, 3, 4, 0))
         self.y = norm_y
         # self.y = masked_tensor(norm_y, ~norm_y.isnan()) # removed!
+        del norm_y
+
+    def min_max_norm_lables(self, norm_keys = ['None']):
+        norm_y = []
+        nan = float ('nan')    # use nans to track masked values
+        for invar, name in enumerate(self.invar_keys): # , 'FA'
+            if name in norm_keys:
+                # only mean/std/min/max along spatial dims, keep file dim seperate
+                invar_min = torch.amin(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True)
+                invar_max = torch.amax(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True)
+                if name == 'uFA':
+                    print('\nuFA_min =\n {} \nuFA_max =\n {}\n'.format(torch.squeeze(invar_min.to_tensor(nan)), torch.squeeze(invar_max.to_tensor(nan))))
+            # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
+                norm_y.append((self.y[..., invar].to_tensor(nan) - invar_min.to_tensor(nan)) / (invar_max.to_tensor(nan) - invar_min.to_tensor(nan)))   # regular Tensors will broadcast
+            else:
+                # if invar not normalized, simply copy
+                norm_y.append(self.y[..., invar].to_tensor(nan))
+
+        norm_y = torch.from_numpy(np.asarray(norm_y, dtype=np.float32))
+        # reorder to preserve dim order: (file/head, slice z, x, y, n_invar) 
+        norm_y = torch.permute(norm_y, (1, 2, 3, 4, 0))
+        self.y = norm_y
         del norm_y
 
     def thresh_neg_vals(self):
@@ -144,6 +171,35 @@ class QTI_Dataset(Dataset):
     def drop_b0(self):
         # do this before normalization!
         self.X = self.X[..., 1:]
+
+    def cat_inputs(self):
+        if self.btens is not None:
+            # extension from QTIp_MLP to add btens as feature
+            # replicate btens along missing dims to match X.size(),
+            # then cat, not used unless btens becomes feature
+            # dim order: (file/head, slice z, x, y, n_scan, 6)
+            self.btens = self.btens[:, None, None, None,...].expand(-1, self.X.size()[1],self.X.size()[2],\
+                                                            self.X.size()[3], -1, -1)
+            # self.btens = self.btens[:, None, None, None,...].expand(self.btens.size()[0],self.X.size()[1],self.X.size()[2],self.X.size()[3], self.btens.size()[1], self.btens.size()[-1])
+
+            # dummy dim for X
+            self.X = self.X[..., None]
+            # concatenate
+            self.X = torch.cat((self.X, self.btens), dim=-1)
+            print(self.X.size())
+        else:
+            raise Exception("No input for btens has been passed.")
+
+    def zscore_norm_btens(self):
+        if self.btens is not None:
+            # analogous to zscore_norm_input(), btens not masked_tensor
+            # should work both before and after expansion of btens, since copy dims in middle
+            S_mean = torch.mean(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True, dtype=torch.float32)
+            S_std = torch.std(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
+            self.btens = (self.btens - S_mean) / S_std
+            print(torch.std(self.btens[0]))
+        else:
+            raise Exception("No input for btens has been passed.")
 
 def read_nii(file_path):
     # always pass list as file_path, even when only one file
@@ -185,6 +241,21 @@ def read_mat(file_path, invar_keys):
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 4, 2, 3, 1)), nii_headers
 
+def read_xps_mat(file_path):
+    # always pass list as file_path, even when only one file
+    # this is being recycled to load xps.mat, not dps.mat
+    if isinstance(file_path, list):
+        btens = []
+        for path in file_path:
+            container = sio.loadmat(path)
+            btens.append(container['xps']['bt'][0,0])
+
+        btens = np.asarray(btens, dtype=np.float32) # changed dtype from 64 -> 32
+        # dim order: (file/head , n_scan, len(btens))
+    else:
+        raise Exception("file_path argument has to be of type list.")
+    return torch.from_numpy(btens) # try this, btens not an input to opt.
+
 def read_mask_nii(file_path):
     # always pass list as file_path, even when only one file
     # eventually list content of dir or so
@@ -207,6 +278,13 @@ def read_mask_nii(file_path):
 #     return data
 
 def plot_hist(data, file_index, last_index, flip=False):
+    if data.size() > 5:
+        raise Exception("Input has too many dimension.\n\
+        If btens present, select along last dimension accordingly.")   
+    # function for plotting histograms of inputs X & y
+    # only works before flattening, oc.
+    # flip: plot one n_scan/n_invar index of all files in one hist
+    # no flip: plot all passed n_scan/n_invar in one hist per file
     fig_list = []
     if not flip:
         for a, ind_1 in enumerate(file_index):
@@ -220,7 +298,7 @@ def plot_hist(data, file_index, last_index, flip=False):
         for b, ind_2 in enumerate(last_index):
             fig_list.append((plt.subplots()))
             for a, ind_1 in enumerate(file_index):
-                fig_list[b][1].hist(torch.flatten(data[ind_1, :, :, :, ind_2].contiguous()), bins = 1000, label='file_{}_{}'.format(ind_1, ind_2), alpha = 0.75)
+                fig_list[b][1].hist(torch.flatten(data[ind_1, :, :, :, ind_2].contiguous()), bins = 1000, label='file_{}_{}'.format(ind_1, ind_2), alpha = 0.25)
             fig_list[b][1].legend(loc='best', frameon=False)
             fig_list[b][1].set_ylabel(r'Ocurrences')
             fig_list[b][1].set_xlabel(r'Value')
@@ -234,7 +312,15 @@ class QTI_MLP(nn.Module):
         super().__init__()
         self.n_scans = n_scans
         self.n_invars = n_invars
-        # self.flatten = nn.Flatten() # necessary?
+        # self.layers = nn.Sequential(
+        #     nn.Linear(self.n_scans, 108),
+        #     nn.ReLU(),
+        #     nn.Linear(108, 216),
+        #     nn.ReLU(),
+        #     nn.Linear(216, 108),
+        #     nn.ReLU(),
+        #     nn.Linear(108, n_invars),
+        # )
         self.layers = nn.Sequential(
             nn.Linear(self.n_scans, 128),
             nn.ReLU(),

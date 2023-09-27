@@ -13,30 +13,32 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, train_loop, test_loop, plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths
-nii_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P6/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P8/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P16/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P7/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'\
-            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
-scalar_invars_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/dps3_nan_clmpd_clmpd.mat',\
+nii_path = [\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P2/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P6/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P8/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P10/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P16/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P7/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'\
+            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'
+scalar_invars_path = [\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P2/dps3_nan_clmpd_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P6/dps3_nan_clmpd_clmpd.mat',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P8/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P9/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P10/dps3_nan_clmpd_clmpd.mat',\
@@ -49,12 +51,13 @@ scalar_invars_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P7/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/dps3_nan_clmpd_clmpd.mat'\
             ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/manual_mask.nii.gz'
-mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/manual_mask.nii.gz',\
+mask_path = [\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P2/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P6/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P8/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P9/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P10/manual_mask.nii.gz',\
@@ -70,39 +73,39 @@ mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD'] #, 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_L2_dbl_clmpd_s0_MD_FA_uFA_C_MD' # _C_M_C_mu_MKa_MKi'
+invar_keys = ['uFA'] #'s0', 'MD','FA', 'C_c', 'C_M', 'C_mu', 'MKa', 'MKi']
+identifier = 'QTI_MLP_14P_quFA_case_d'
 learning_rate = 1e-4
 batch_size = 512
-epochs = 75
+epochs = 50
 
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # device = ("mps")
 # Initialize the loss function (squared L2-loss)
-loss_fn = nn.MSELoss()# nn.L1Loss() 
+loss_fn = nn.MSELoss()# nn.L1Loss()
 
-slice_ind_t = [[2, 23], [0, 23], [0, 23], [0, 23], [1, 23], [0, 22],\
-              [1, 23], [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
-                [0, 23], [1, 22]] # P17 [1, 22],
+slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
+              [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
+                [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] #
 
-slice_ind_v = [[0, 22], [1, 23], [0, 22]]
+slice_ind_v = [[2, 23], [0, 23], [0, 22]]
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[:14], scalar_invars_path[:14], mask_path[:14], invar_keys, slice_ind_t)
-ds_test = QTI_Dataset(nii_path[-3:], scalar_invars_path[-3:], mask_path[-3:], invar_keys, slice_ind_v)
+ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t)
+ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v)
 
 # perform preparations/transformations
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.mask_zero_vals(); ds_test.mask_zero_vals()
 ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
-print(torch.count_nonzero(ds_train.mask))
 ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 # pass list of invar keys that should be normalized here
-ds_train.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD']
-ds_test.zscore_norm_lables(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD'] # ds_train.invar_keys
-# plot_hist(ds_train.y, file_index=[0,1,2], last_index=[0])
+ds_train.zscore_norm_lables(); ds_test.zscore_norm_lables()
+# ds_train.min_max_norm_lables(invar_keys); ds_test.min_max_norm_lables(invar_keys)
+# plot_hist(ds_train.X, file_index=range(6), last_index=[12,43])
+# plot_hist(ds_train.y, file_index=range(6), last_index=[4,5])
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
 ds_train.apply_mask(); ds_test.apply_mask()
 # create DataLoader
@@ -147,15 +150,15 @@ for epoch in range(epochs):
                     epoch_number + 1)
     writer.flush()
 
-    # Track best performance, and save the model's state
-    if avg_vloss < best_vloss:
-            best_vloss = avg_vloss
-            model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
-                + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
-            torch.save(mlp.state_dict(), model_path)
+    # # Track best performance, and save the model's state
+    # if avg_vloss < best_vloss:
+    #         best_vloss = avg_vloss
+    #         model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
+    #             + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
+    #         torch.save(mlp.state_dict(), model_path)
 
     epoch_number += 1
 
 model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
-+ identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
++ identifier + '_{}_{}_LR{:.0e}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
 torch.save(mlp.state_dict(), model_path)
