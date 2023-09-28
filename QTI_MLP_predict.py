@@ -13,7 +13,7 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_14P_q_FA_uFA_C_c_C_MD_MKa_MKi_case_e_20230927_17_50_LR1e-04_bs512'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_14P_q_MD_suppl_s0_FA_uFA_20230928_15_50_LR1e-04_bs512'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
 scalar_invars_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/dps3_nan_clmpd_clmpd.mat']
@@ -21,8 +21,9 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 
 #-------------------------------------------------------------------------------------
 # params:
-invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD','FA', 'C_c', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_q_FA_uFA_C_c_C_MD_case_e'
+invar_keys = ['s0', 'MD', 'FA', 'uFA',] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
+identifier = 'QTI_MLP_14P_q_s0_MD_FA_uFA'
+final_sigmoid = False
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # device = ("mps")
@@ -47,7 +48,7 @@ ds_pred.flatten_slice_dim()
 #-------------------------------------------------------------------------------------
 # create QTI_MLP instance:
 n_scans = ds_pred.X.size()[-1]; n_invars = ds_pred.y.size()[-1]
-model = QTI_MLP(n_scans, n_invars)
+model = QTI_MLP(n_scans, n_invars, final_sigmoid)
 model.load_state_dict(torch.load(model_load_path))
 model.to(device)
 model.eval()

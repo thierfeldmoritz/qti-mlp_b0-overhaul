@@ -134,8 +134,10 @@ class QTI_Dataset(Dataset):
                 # only mean/std/min/max along spatial dims, keep file dim seperate
                 invar_min = torch.amin(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True)
                 invar_max = torch.amax(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True)
-                if name == 'uFA':
-                    print('\nuFA_min =\n {} \nuFA_max =\n {}\n'.format(torch.squeeze(invar_min.to_tensor(nan)), torch.squeeze(invar_max.to_tensor(nan))))
+                if name == 's0':
+                    print('\ns0_min =\n {} \ns0_max =\n {}\n'.format(torch.squeeze(invar_min.to_tensor(nan)), torch.squeeze(invar_max.to_tensor(nan))))
+                elif name == 'MD':
+                    print('\nMD_min =\n {} \nMD_max =\n {}\n'.format(torch.squeeze(invar_min.to_tensor(nan)), torch.squeeze(invar_max.to_tensor(nan))))
             # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
                 norm_y.append((self.y[..., invar].to_tensor(nan) - invar_min.to_tensor(nan)) / (invar_max.to_tensor(nan) - invar_min.to_tensor(nan)))   # regular Tensors will broadcast
             else:
@@ -200,6 +202,18 @@ class QTI_Dataset(Dataset):
             S_std = torch.std(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
             self.btens = (self.btens - S_mean) / S_std
             print(torch.std(self.btens[0]))
+        else:
+            raise Exception("No input for btens has been passed.")
+
+
+    def min_max_norm_btens(self):
+        if self.btens is not None:
+            # analogous to min_max_norm_lables(), btens not masked_tensor
+            # should work both before and after expansion of btens, since copy dims in middle
+            btens_min = torch.amin(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
+            btens_max = torch.amax(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
+            self.btens = (self.btens - btens_min) / (btens_max - btens_min)
+            print(torch.amax(self.btens[0]))
         else:
             raise Exception("No input for btens has been passed.")
 
@@ -330,11 +344,12 @@ class QTI_MLP(nn.Module):
         # self.layers = nn.Sequential(nn.Linear(self.n_scans, 108), nn.ReLU(), nn.Linear(108, 216), nn.ReLU(), nn.Linear(216, 108), nn.ReLU(), nn.Linear(108, n_invars))
 
     def forward(self, x):
-        # pred = self.layers(x)
+        pred = self.layers(x)
         # # must adequately scale logits after sigmoid activation, needs to be custom tailored
-        # return torch.cat((torch.unsqueeze((pred[:,0]-0.3)*12, dim=-1), torch.unsqueeze(pred[:,1]*5, dim=-1),\
-        #                   pred[:,2:]), dim = -1)
-        return self.layers(x)     
+        if self.final_sigmoid:
+            pred = torch.cat((torch.unsqueeze((pred[:,0])*2800, dim=-1), \
+                    torch.unsqueeze(pred[:,1]*4, dim=-1), pred[:,2:]), dim = -1)
+        return pred 
     
 #-------------------------------------------------------------------------------------
 # define training loop:

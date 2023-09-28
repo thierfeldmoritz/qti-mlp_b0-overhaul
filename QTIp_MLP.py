@@ -40,7 +40,7 @@ class QTIp_Dataset(Dataset):
     def __init__(self, nii_path, xps_path, mask_path, slice_ind = None):
         self.X, self.nii_affines = read_nii(nii_path)
         # self.X = sel_slices(self.X, 1, 23)
-        self.btens = read_mat(xps_path)
+ 
         # self.btens.requires_grad = False # so far btens no input to the nn
         self.mask = read_mask_nii(mask_path)
 
