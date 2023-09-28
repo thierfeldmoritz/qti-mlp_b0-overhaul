@@ -13,7 +13,7 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_14P_quFA_case_b_20230927_14_50_LR1e-04_bs512'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_14P_q_FA_uFA_C_c_C_MD_MKa_MKi_case_e_20230927_17_50_LR1e-04_bs512'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
 scalar_invars_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/dps3_nan_clmpd_clmpd.mat']
@@ -21,8 +21,8 @@ mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_
 
 #-------------------------------------------------------------------------------------
 # params:
-invar_keys = ['uFA'] #,'s0', 'MD', 'FA',  'C_c', 'C_MD' 's0', 'MD','FA', 'C_c', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_quFA_case_c'
+invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD','FA', 'C_c', 'C_M', 'C_mu', 'MKa', 'MKi']
+identifier = 'QTI_MLP_14P_q_FA_uFA_C_c_C_MD_case_e'
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # device = ("mps")
@@ -30,7 +30,7 @@ loss_fn = nn.MSELoss()# nn.L1Loss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys, [[1, 22]])
+ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys, [[1, 19]])
 
 # perform preparations/transformations
 ds_pred.thresh_neg_vals()

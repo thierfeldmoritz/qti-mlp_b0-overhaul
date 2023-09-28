@@ -73,8 +73,8 @@ mask_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-invar_keys = ['uFA'] #'s0', 'MD','FA', 'C_c', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_quFA_case_d'
+invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD','FA', 'C_c', 'C_M', 'C_mu', 'MKa', 'MKi']
+identifier = 'QTI_MLP_14P_q_FA_uFA_C_c_C_MD_case_e'
 learning_rate = 1e-4
 batch_size = 512
 epochs = 50
@@ -85,14 +85,22 @@ device = ("cpu")
 # Initialize the loss function (squared L2-loss)
 loss_fn = nn.MSELoss()# nn.L1Loss()
 
-slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
-              [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
-                [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] #
+# slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
+#               [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
+#                 [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 3:
 
-slice_ind_v = [[2, 23], [0, 23], [0, 22]]
+slice_ind_t = [[1, 23],\
+              [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
+                [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 6:
+
+slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
+
+# slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
+#               [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
+#                 [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # :6
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t)
+ds_train = QTI_Dataset(nii_path[6:], scalar_invars_path[6:], mask_path[6:], invar_keys, slice_ind_t)
 ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v)
 
 # perform preparations/transformations
@@ -102,8 +110,8 @@ ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
 ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 # pass list of invar keys that should be normalized here
-ds_train.zscore_norm_lables(); ds_test.zscore_norm_lables()
-# ds_train.min_max_norm_lables(invar_keys); ds_test.min_max_norm_lables(invar_keys)
+# ds_train.zscore_norm_lables(); ds_test.zscore_norm_lables()
+ds_train.min_max_norm_lables(invar_keys); ds_test.min_max_norm_lables(invar_keys)
 # plot_hist(ds_train.X, file_index=range(6), last_index=[12,43])
 # plot_hist(ds_train.y, file_index=range(6), last_index=[4,5])
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()

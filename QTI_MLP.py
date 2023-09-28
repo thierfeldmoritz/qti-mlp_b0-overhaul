@@ -93,6 +93,8 @@ class QTI_Dataset(Dataset):
         # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
         nan = float ('nan')   # use nans to track masked values
 
+        print('\ns_mean =\n {} \nS_std =\n {}\n'.format(torch.squeeze(S_mean.to_tensor(nan)), torch.squeeze(S_std.to_tensor(nan))))
+
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
         # self.X = masked_tensor(self.X, ~self.X.isnan())   # convert back to MaskedTensor - removed!
 
@@ -303,24 +305,14 @@ def plot_hist(data, file_index, last_index, flip=False):
             fig_list[b][1].set_ylabel(r'Ocurrences')
             fig_list[b][1].set_xlabel(r'Value')
 
-
-
 #-------------------------------------------------------------------------------------
 # QTI_MLP class
 class QTI_MLP(nn.Module):
-    def __init__(self, n_scans, n_invars):
+    def __init__(self, n_scans, n_invars, final_sigmoid = False):
         super().__init__()
         self.n_scans = n_scans
         self.n_invars = n_invars
-        # self.layers = nn.Sequential(
-        #     nn.Linear(self.n_scans, 108),
-        #     nn.ReLU(),
-        #     nn.Linear(108, 216),
-        #     nn.ReLU(),
-        #     nn.Linear(216, 108),
-        #     nn.ReLU(),
-        #     nn.Linear(108, n_invars),
-        # )
+        self.final_sigmoid = final_sigmoid
         self.layers = nn.Sequential(
             nn.Linear(self.n_scans, 128),
             nn.ReLU(),
@@ -330,20 +322,20 @@ class QTI_MLP(nn.Module):
             nn.ReLU(),
             nn.Linear(128, 32),
             nn.ReLU(),
-            nn.Linear(32, n_invars),
-            # nn.Sigmoid()
-        )
+            nn.Linear(32, n_invars))
+        if self.final_sigmoid:
+            self.layers.append(nn.Sigmoid())
+        
+        # old architecture:
+        # self.layers = nn.Sequential(nn.Linear(self.n_scans, 108), nn.ReLU(), nn.Linear(108, 216), nn.ReLU(), nn.Linear(216, 108), nn.ReLU(), nn.Linear(108, n_invars))
 
     def forward(self, x):
         # pred = self.layers(x)
         # # must adequately scale logits after sigmoid activation, needs to be custom tailored
         # return torch.cat((torch.unsqueeze((pred[:,0]-0.3)*12, dim=-1), torch.unsqueeze(pred[:,1]*5, dim=-1),\
         #                   pred[:,2:]), dim = -1)
-        return self.layers(x)
-
-        
+        return self.layers(x)     
     
-
 #-------------------------------------------------------------------------------------
 # define training loop:
 def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , epoch_index, tb_writer
