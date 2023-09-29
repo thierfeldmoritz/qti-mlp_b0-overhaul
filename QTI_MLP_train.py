@@ -9,8 +9,10 @@ from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
 
-from QTI_MLP import QTI_Dataset, QTI_MLP, train_loop, test_loop, plot_hist
-
+from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, train_loop, test_loop, plot_hist
+from matplotlib.pyplot import hist
+import matplotlib.pyplot as plt
+import matplotlib
 #-------------------------------------------------------------------------------------
 # paths
 nii_path = [\
@@ -94,12 +96,12 @@ xps_path = [\
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_q_FA_uFA_C_c_C_MD_mmnorm_e'
-learning_rate = 1e-4
-batch_size = 512
+identifier = 'QTIb_MLP_6P_q_FA_uFA_C_c_C_MD_scale_5e-9_test'
+learning_rate = 5e-4
+batch_size = 256
 epochs = 50
-final_sigmoid = False
-xps_path = None
+final_sigmoid = True
+# xps_path = None
 
 # thus far, cpu was faster than mps:
 device = ("cpu")
@@ -107,20 +109,20 @@ device = ("cpu")
 # Initialize the loss function (squared L2-loss)
 loss_fn = nn.MSELoss()# nn.L1Loss()
 
-slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
-              [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
-                [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 3:
-
-slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
-
 # slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
 #               [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
-#                 [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # :6
+#                 [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 3:
+
+# slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
+
+slice_ind_t = [[0, 22], [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # -6:
+slice_ind_v = [[2, 23], [0, 23]] # :2
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t, xps_path)
-ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v, xps_path)
+ds_train = QTI_Dataset(nii_path[-6:], scalar_invars_path[-6:], mask_path[-6:], invar_keys, slice_ind_t, xps_path[-6:])
+ds_test = QTI_Dataset(nii_path[:2], scalar_invars_path[:2], mask_path[:2], invar_keys, slice_ind_v, xps_path[:2])
 
+#-------------------------------------------------------------------------------------
 # perform preparations/transformations:
 # signal input:
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
@@ -131,17 +133,27 @@ ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 
 # btens:
 # ds_train.zscore_norm_btens; ds_test.zscore_norm_btens()
-ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens()
-# ds_train.cat_inputs(); ds_test.cat_inputs()
+# ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens() 
+ds_train.scale_btens(5e-9); ds_test.scale_btens(5e-9)
+# plot_hist(ds_train.X, file_index=[0,2,4], last_index=range(0,54, 2))
+# plot_hist(ds_train.btens, file_index=range(6), last_index=range(6), flip=True)
+# hist(torch.flatten(ds_train.btens[0, ...]), bins = 1000, alpha = 0.3)
+ds_train.cat_inputs(); ds_test.cat_inputs()
 
 # lables:
 # pass list of invar keys that should be normalized here
-# ds_train.zscore_norm_lables(); ds_test.zscore_norm_lables()
-ds_train.min_max_norm_lables(invar_keys); ds_test.min_max_norm_lables(invar_keys)
+ds_train.zscore_norm_lables(); ds_test.zscore_norm_lables()
+# ds_train.min_max_norm_lables(invar_keys); ds_test.min_max_norm_lables(invar_keys)
 
+# # mask and flatten:
+# ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
+# ds_train.apply_mask(); ds_test.apply_mask()
+
+# mask and flatten btens:
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
-ds_train.apply_mask(); ds_test.apply_mask()
+ds_train.apply_mask_btens(); ds_test.apply_mask_btens()
 
+#-------------------------------------------------------------------------------------
 # create DataLoader
 train_dataloader = DataLoader(ds_train, batch_size=batch_size , shuffle=True, pin_memory=True)
 test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_memory=True)
@@ -151,7 +163,7 @@ test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_m
 n_scans = ds_train.X.size()[-1]
 n_invars = ds_train.y.size()[-1]
 
-mlp = QTI_MLP(n_scans, n_invars, final_sigmoid).to(device)
+mlp = QTIb_MLP(n_scans, n_invars, final_sigmoid).to(device)
 
 # optimizer
 optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
@@ -163,7 +175,7 @@ writer = SummaryWriter('runs/' + 'QTI_MLP' + identifier + '_{}_LR{}_bs{}'.format
 epoch_number = 0
 
 #-------------------------------------------------------------------------------------
-# perform training (this only updates the model, if vloss is minimal):
+# perform training:
 
 best_vloss = 1_000_000.
 

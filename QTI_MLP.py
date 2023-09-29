@@ -50,7 +50,7 @@ class QTI_Dataset(Dataset):
         self.sel_slices()
 
         if xps_path is not None:
-            self.btens = read_mat(xps_path)
+            self.btens = read_xps_mat(xps_path)
         else:
             self.btens = None
 
@@ -81,8 +81,12 @@ class QTI_Dataset(Dataset):
         # self.X = self.X.to_tensor(nan)
         # self.y = self.y.to_tensor(nan) # dropna would prob. also work
     
-    def flatten_slice_dim(self):
-        self.X = torch.flatten(self.X.contiguous(), end_dim=-2) # masked tensor requires .contiguous()
+    def apply_mask_btens(self):
+        self.X = self.X[self.mask, :]
+        self.y = self.y[self.mask]
+    
+    def flatten_slice_dim(self, stop = -2):
+        self.X = torch.flatten(self.X.contiguous(), end_dim=stop) # masked tensor requires .contiguous()
         self.y = torch.flatten(self.y.contiguous(), end_dim=-2)
         self.mask = torch.flatten(self.mask.contiguous())
 
@@ -186,10 +190,14 @@ class QTI_Dataset(Dataset):
                                                             self.X.size()[3], -1, -1)
             # self.btens = self.btens[:, None, None, None,...].expand(self.btens.size()[0],self.X.size()[1],self.X.size()[2],self.X.size()[3], self.btens.size()[1], self.btens.size()[-1])
 
-            # dummy dim for X
+            # dummy dim for X: torch.Linear: last dim must have size of layer!
+            # add dummy dim at axis -2?
             self.X = self.X[..., None]
             # concatenate
             self.X = torch.cat((self.X, self.btens), dim=-1)
+            # torch.nn.Linear: retains all dims for input, except the last one:
+            # self.X = torch.permute(self.X, (0, 1, 2, 3, 5, 4))
+            self.X = torch.flatten(self.X, start_dim=-2, end_dim=-1)
             print(self.X.size())
         else:
             raise Exception("No input for btens has been passed.")
@@ -205,7 +213,6 @@ class QTI_Dataset(Dataset):
         else:
             raise Exception("No input for btens has been passed.")
 
-
     def min_max_norm_btens(self):
         if self.btens is not None:
             # analogous to min_max_norm_lables(), btens not masked_tensor
@@ -216,6 +223,9 @@ class QTI_Dataset(Dataset):
             print(torch.amax(self.btens[0]))
         else:
             raise Exception("No input for btens has been passed.")
+        
+    def scale_btens(self, f_scale = 1e-9):
+        self.btens = f_scale * self.btens
 
 def read_nii(file_path):
     # always pass list as file_path, even when only one file
@@ -294,7 +304,7 @@ def read_mask_nii(file_path):
 #     return data
 
 def plot_hist(data, file_index, last_index, flip=False):
-    if data.size() > 5:
+    if len(data.size()) > 5:
         raise Exception("Input has too many dimension.\n\
         If btens present, select along last dimension accordingly.")   
     # function for plotting histograms of inputs X & y
@@ -306,7 +316,7 @@ def plot_hist(data, file_index, last_index, flip=False):
         for a, ind_1 in enumerate(file_index):
             fig_list.append((plt.subplots()))
             for b, ind_2 in enumerate(last_index):
-                fig_list[a][1].hist(torch.flatten(data[ind_1, :, :, :, ind_2].contiguous()), bins = 1000, label='file_{}_{}'.format(ind_1, ind_2), alpha = 0.75)
+                fig_list[a][1].hist(torch.flatten(data[ind_1, ..., ind_2].contiguous()), bins = 1000, label='file_{}_{}'.format(ind_1, ind_2), alpha = 0.75)
             fig_list[a][1].legend(loc='best', frameon=False)
             fig_list[a][1].set_ylabel(r'Ocurrences')
             fig_list[a][1].set_xlabel(r'Value')
@@ -314,7 +324,7 @@ def plot_hist(data, file_index, last_index, flip=False):
         for b, ind_2 in enumerate(last_index):
             fig_list.append((plt.subplots()))
             for a, ind_1 in enumerate(file_index):
-                fig_list[b][1].hist(torch.flatten(data[ind_1, :, :, :, ind_2].contiguous()), bins = 1000, label='file_{}_{}'.format(ind_1, ind_2), alpha = 0.25)
+                fig_list[b][1].hist(torch.flatten(data[ind_1, ..., ind_2].contiguous()), bins = 1000, label='file_{}_{}'.format(ind_1, ind_2), alpha = 0.25)
             fig_list[b][1].legend(loc='best', frameon=False)
             fig_list[b][1].set_ylabel(r'Ocurrences')
             fig_list[b][1].set_xlabel(r'Value')
@@ -339,6 +349,38 @@ class QTI_MLP(nn.Module):
             nn.Linear(32, n_invars))
         if self.final_sigmoid:
             self.layers.append(nn.Sigmoid())
+
+    def forward(self, x):
+        pred = self.layers(x)
+        # # must adequately scale logits after sigmoid activation, needs to be custom tailored
+        # if self.final_sigmoid:
+        #     pred = torch.cat((torch.unsqueeze((pred[:,0])*2800, dim=-1), \
+        #             torch.unsqueeze(pred[:,1]*4, dim=-1), pred[:,2:]), dim = -1)
+        return pred 
+
+#-------------------------------------------------------------------------------------
+# QTIb_MLP class (eats btens, too)
+
+class QTIb_MLP(nn.Module):
+    def __init__(self, n_scans, n_invars, final_sigmoid = False):
+        super().__init__()
+        self.n_scans = n_scans
+        self.n_invars = n_invars
+        self.final_sigmoid = final_sigmoid
+        self.layers = nn.Sequential(
+            nn.Linear(self.n_scans, 512),
+            nn.ReLU(),
+            nn.Linear(512, 1024), # (512, 512)
+            nn.ReLU(),
+            nn.Linear(1024, 512), # (512, 256)
+            nn.ReLU(),
+            nn.Linear(512, 128), # (256, 128)
+            nn.ReLU(),
+            nn.Linear(128, 32),
+            nn.ReLU(),
+            nn.Linear(32, n_invars))
+        if self.final_sigmoid:
+            self.layers.append(nn.Sigmoid())
         
         # old architecture:
         # self.layers = nn.Sequential(nn.Linear(self.n_scans, 108), nn.ReLU(), nn.Linear(108, 216), nn.ReLU(), nn.Linear(216, 108), nn.ReLU(), nn.Linear(108, n_invars))
@@ -346,9 +388,9 @@ class QTI_MLP(nn.Module):
     def forward(self, x):
         pred = self.layers(x)
         # # must adequately scale logits after sigmoid activation, needs to be custom tailored
-        if self.final_sigmoid:
-            pred = torch.cat((torch.unsqueeze((pred[:,0])*2800, dim=-1), \
-                    torch.unsqueeze(pred[:,1]*4, dim=-1), pred[:,2:]), dim = -1)
+        # if self.final_sigmoid:
+        #     pred = torch.cat((torch.unsqueeze((pred[:,0])*2800, dim=-1), \
+        #             torch.unsqueeze(pred[:,1]*4, dim=-1), pred[:,2:]), dim = -1)
         return pred 
     
 #-------------------------------------------------------------------------------------
