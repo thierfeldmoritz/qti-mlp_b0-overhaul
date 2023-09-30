@@ -96,7 +96,7 @@ xps_path = [\
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTIb_MLP_6P_q_FA_uFA_C_c_C_MD_scale_5e-9_test'
+identifier = 'QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large'
 learning_rate = 5e-4
 batch_size = 256
 epochs = 50
@@ -109,18 +109,18 @@ device = ("cpu")
 # Initialize the loss function (squared L2-loss)
 loss_fn = nn.MSELoss()# nn.L1Loss()
 
-# slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
-#               [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
-#                 [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 3:
+slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
+              [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
+                [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 3:
 
-# slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
+slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
 
-slice_ind_t = [[0, 22], [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # -6:
-slice_ind_v = [[2, 23], [0, 23]] # :2
+# slice_ind_t = [[0, 22], [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # -6:
+# slice_ind_v = [[2, 23], [0, 23]] # :2
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[-6:], scalar_invars_path[-6:], mask_path[-6:], invar_keys, slice_ind_t, xps_path[-6:])
-ds_test = QTI_Dataset(nii_path[:2], scalar_invars_path[:2], mask_path[:2], invar_keys, slice_ind_v, xps_path[:2])
+ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t, xps_path[3:])
+ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v, xps_path[:3])
 
 #-------------------------------------------------------------------------------------
 # perform preparations/transformations:
@@ -133,10 +133,11 @@ ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 
 # btens:
 # ds_train.zscore_norm_btens; ds_test.zscore_norm_btens()
-# ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens() 
-ds_train.scale_btens(5e-9); ds_test.scale_btens(5e-9)
+# ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens()
+# only use scaling for btens, not derived measures 
+ds_train.scale_btens(5e-10); ds_test.scale_btens(5e-10)
 # plot_hist(ds_train.X, file_index=[0,2,4], last_index=range(0,54, 2))
-# plot_hist(ds_train.btens, file_index=range(6), last_index=range(6), flip=True)
+# plot_hist(ds_train.bt100ens, file_index=range(6), last_index=range(6), flip=True)
 # hist(torch.flatten(ds_train.btens[0, ...]), bins = 1000, alpha = 0.3)
 ds_train.cat_inputs(); ds_test.cat_inputs()
 

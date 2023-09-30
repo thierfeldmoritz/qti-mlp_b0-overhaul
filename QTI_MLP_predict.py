@@ -13,7 +13,7 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP,plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIb_MLP_6P_q_FA_uFA_C_c_C_MD_scale_1e-9_test_20230929_10_50_LR5e-04_bs256'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large_20230929_16_50_LR5e-04_bs512'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
 scalar_invars_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/dps3_nan_clmpd_clmpd.mat']
@@ -22,7 +22,7 @@ xps_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/
 #-------------------------------------------------------------------------------------
 # params:
 invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTIb_MLP_6P_q_FA_uFA_C_c_C_MD_scale_1e-9'
+identifier = 'QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large'
 final_sigmoid = True
 # thus far, cpu was faster than mps:
 device = ("cpu")
@@ -45,7 +45,7 @@ ds_pred.zscore_norm_input()
 # btens:
 # ds_pred.zscore_norm_btens
 # ds_pred.min_max_norm_btens()
-ds_pred.scale_btens(1e-9)
+ds_pred.scale_btens(5e-10)
 ds_pred.cat_inputs()
 
 # pass list of invar keys that should be normalized here

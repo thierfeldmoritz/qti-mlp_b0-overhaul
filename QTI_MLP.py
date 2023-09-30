@@ -268,6 +268,32 @@ def read_mat(file_path, invar_keys):
     return torch.permute(torch.from_numpy(data), (0, 4, 2, 3, 1)), nii_headers
 
 def read_xps_mat(file_path):
+    # soll alt. vars to btens laden..
+    # was ist mit extra dim, für file? welche pos?
+    if isinstance(file_path, list):
+        data = []
+        for path in file_path:
+            values = []
+            container = sio.loadmat(path)
+            for key in ['b', 'u', 'b_delta', 'b_eta']:
+                tmp = container['xps'][key][0,0]
+                # some hard scaling, for now:
+                if key == 'b':
+                    tmp *= 5e-10
+                tmp_size = tmp.shape[-1]
+                if tmp_size > 1:
+                    for ind in range(tmp_size):
+                        values.append(tmp[:, ind])
+                else:
+                    values.append(np.squeeze(tmp))
+            data.append(values)
+        data = np.asarray(data, dtype=np.float32) # changed dtype from 64 -> 32
+        # dim order: (file/head , n_scan, len(btens))
+    else:
+        raise Exception("file_path argument has to be of type list.")
+    return torch.permute(torch.from_numpy(data), (0, 2, 1)) # try this, btens not an input to opt.
+
+def read_bt_mat(file_path):
     # always pass list as file_path, even when only one file
     # this is being recycled to load xps.mat, not dps.mat
     if isinstance(file_path, list):
@@ -370,11 +396,11 @@ class QTIb_MLP(nn.Module):
         self.layers = nn.Sequential(
             nn.Linear(self.n_scans, 512),
             nn.ReLU(),
-            nn.Linear(512, 1024), # (512, 512)
+            nn.Linear(512, 1024), # (512, 512) (512, 512)
             nn.ReLU(),
-            nn.Linear(1024, 512), # (512, 256)
+            nn.Linear(1024, 512), # (512, 256) (512, 128)
             nn.ReLU(),
-            nn.Linear(512, 128), # (256, 128)
+            nn.Linear(512, 128), # (512, 256) (128, 32)
             nn.ReLU(),
             nn.Linear(128, 32),
             nn.ReLU(),
