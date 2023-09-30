@@ -50,7 +50,9 @@ class QTI_Dataset(Dataset):
         self.sel_slices()
 
         if xps_path is not None:
-            self.btens = read_xps_mat(xps_path)
+            # select between direct btens input or derived measures here:
+            self.btens = read_bt_mat(xps_path)
+            # self.btens = read_xps_mat(xps_path)
         else:
             self.btens = None
 
@@ -224,9 +226,30 @@ class QTI_Dataset(Dataset):
         else:
             raise Exception("No input for btens has been passed.")
         
-    def scale_btens(self, f_scale = 1e-9):
+    def scale_btens(self, f_scale = 5e-10):
         self.btens = f_scale * self.btens
 
+#-------------------------------------------------------------------------------------
+# set of methods to transform alt. representation of btens
+
+    def scale_bval(self, f_scale = 5e-10):
+        bval = f_scale * self.btens[..., 0]
+        self.btens = torch.cat((bval[..., None], self.btens[..., 1:]), dim=-1)
+        del bval
+
+    def bvec_cart2sph(self):
+        # transform bvec to spherical coordinates (angles only, since |bvec| = 1)
+        # normalize angles to [0, 1]
+        theta = torch.atan(torch.divide(self.btens[..., 2], self.btens[..., 1]))
+        theta /= torch.pi/2.0
+        phi = torch.acos(torch.divide(self.btens[..., 3], torch.linalg.vector_norm(self.btens[..., 1:4], dim = -1)))
+        phi /= torch.pi
+        self.btens = torch.cat((torch.unsqueeze(self.btens[..., 0], dim=-1) , theta[..., None], phi[..., None], self.btens[..., 4:]), dim=-1)
+        del theta, phi
+    
+    def btens_drop_b_eta(self):
+        self.btens = self.btens[..., :-1]
+        
 def read_nii(file_path):
     # always pass list as file_path, even when only one file
     # eventually list content of dir or so
@@ -277,9 +300,9 @@ def read_xps_mat(file_path):
             container = sio.loadmat(path)
             for key in ['b', 'u', 'b_delta', 'b_eta']:
                 tmp = container['xps'][key][0,0]
-                # some hard scaling, for now:
-                if key == 'b':
-                    tmp *= 5e-10
+                # # some hard scaling, for now:
+                # if key == 'b':
+                #     tmp *= 5e-10
                 tmp_size = tmp.shape[-1]
                 if tmp_size > 1:
                     for ind in range(tmp_size):

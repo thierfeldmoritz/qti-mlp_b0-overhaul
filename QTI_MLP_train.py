@@ -125,6 +125,7 @@ ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar
 #-------------------------------------------------------------------------------------
 # perform preparations/transformations:
 # signal input:
+#--------------------------------------------------------
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.mask_zero_vals(); ds_test.mask_zero_vals()
 ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
@@ -132,10 +133,15 @@ ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 
 # btens:
+#--------------------------------------------------------
 # ds_train.zscore_norm_btens; ds_test.zscore_norm_btens()
 # ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens()
-# only use scaling for btens, not derived measures 
-ds_train.scale_btens(5e-10); ds_test.scale_btens(5e-10)
+
+# ds_train.scale_btens(5e-10); ds_test.scale_btens(5e-10)
+
+ds_train.scale_bval(5e-10); ds_test.scale_bval(5e-10)
+ds_train.bvec_cart2sph(); ds_test.bvec_cart2sph()
+ds_train.btens_drop_b_eta(); ds_test.btens_drop_b_eta()
 # plot_hist(ds_train.X, file_index=[0,2,4], last_index=range(0,54, 2))
 # plot_hist(ds_train.bt100ens, file_index=range(6), last_index=range(6), flip=True)
 # hist(torch.flatten(ds_train.btens[0, ...]), bins = 1000, alpha = 0.3)
