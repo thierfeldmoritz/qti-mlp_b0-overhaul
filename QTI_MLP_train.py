@@ -10,9 +10,7 @@ from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
 
 from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, train_loop, test_loop, plot_hist
-from matplotlib.pyplot import hist
-import matplotlib.pyplot as plt
-import matplotlib
+
 #-------------------------------------------------------------------------------------
 # paths
 nii_path = [\
@@ -72,7 +70,6 @@ mask_path = [\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P7/manual_mask.nii.gz',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/manual_mask.nii.gz'\
             ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/manual_mask.nii.gz'
-
 xps_path = [\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/xps_sub_min_pp.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P2/xps_sub_min_pp.mat',\
@@ -96,19 +93,20 @@ xps_path = [\
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large'
+identifier = 'QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large_der_test_cart'
 learning_rate = 5e-4
-batch_size = 256
+batch_size = 512
 epochs = 50
 final_sigmoid = True
 # xps_path = None
-
+#--------------------------------------------------------
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # device = ("mps")
 # Initialize the loss function (squared L2-loss)
 loss_fn = nn.MSELoss()# nn.L1Loss()
-
+#--------------------------------------------------------
+# top & bottom slice exclusion:
 slice_ind_t = [[0, 23], [0, 23], [1, 23], [1, 23],\
               [0, 22], [0, 23], [0, 23], [0, 22], [0, 22],\
                 [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 3:
@@ -119,8 +117,8 @@ slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
 # slice_ind_v = [[2, 23], [0, 23]] # :2
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t, xps_path[3:])
-ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v, xps_path[:3])
+ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t, xps_path[3:], btens_der=True)
+ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v, xps_path[:3], btens_der=True)
 
 #-------------------------------------------------------------------------------------
 # perform preparations/transformations:
@@ -137,28 +135,29 @@ ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 # ds_train.zscore_norm_btens; ds_test.zscore_norm_btens()
 # ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens()
 
-# ds_train.scale_btens(5e-10); ds_test.scale_btens(5e-10)
+# ds_train.scale_btens(1e-10); ds_test.scale_btens(1e-10)
 
+# btens derived quantities:
+#--------------------------------------------------------
 ds_train.scale_bval(5e-10); ds_test.scale_bval(5e-10)
-ds_train.bvec_cart2sph(); ds_test.bvec_cart2sph()
-ds_train.btens_drop_b_eta(); ds_test.btens_drop_b_eta()
+# ds_train.bvec_cart2sph(); ds_test.bvec_cart2sph()
+# ds_train.btens_drop_b_eta(); ds_test.btens_drop_b_eta()
 # plot_hist(ds_train.X, file_index=[0,2,4], last_index=range(0,54, 2))
-# plot_hist(ds_train.bt100ens, file_index=range(6), last_index=range(6), flip=True)
+# plot_hist(ds_train.btens, file_index=range(6), last_index=range(6), flip=True)
 # hist(torch.flatten(ds_train.btens[0, ...]), bins = 1000, alpha = 0.3)
+
 ds_train.cat_inputs(); ds_test.cat_inputs()
 
 # lables:
+#--------------------------------------------------------
 # pass list of invar keys that should be normalized here
 ds_train.zscore_norm_lables(); ds_test.zscore_norm_lables()
 # ds_train.min_max_norm_lables(invar_keys); ds_test.min_max_norm_lables(invar_keys)
 
-# # mask and flatten:
-# ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
-# ds_train.apply_mask(); ds_test.apply_mask()
-
-# mask and flatten btens:
+# mask and flatten:
+#--------------------------------------------------------
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
-ds_train.apply_mask_btens(); ds_test.apply_mask_btens()
+ds_train.apply_mask(); ds_test.apply_mask()
 
 #-------------------------------------------------------------------------------------
 # create DataLoader
@@ -196,7 +195,7 @@ for epoch in range(epochs):
 
     print('Epoch loss/voxel train {} valid {}'.format(avg_loss, avg_vloss))
 
-    # Log the running loss averaged per batch
+    # Log the running loss averaged per epoch per voxel
     # for both training and validation
     writer.add_scalars('Training vs. Validation Loss',
                     { 'Training' : avg_loss, 'Validation' : avg_vloss },

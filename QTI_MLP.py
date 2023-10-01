@@ -31,15 +31,15 @@ matplotlib.rc('legend', markerscale=SMALL_SIZE)
 
 #-------------------------------------------------------------------------------------
 # QTI_Dataset class
+#-------------------------------------------------------------------------------------
+# prepare QTI data and fit results for regression
 class QTI_Dataset(Dataset):
-    '''
-    prepare QTI data and fit results for regression
-    '''
-    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_MD'], slice_ind = None, xps_path = None): #, slice_ind = None): , 'uFA', 'C_MD' ,   'uFA', 'C_MD' ,  transform=None, target_transform=None):
+
+    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind = None, xps_path = None, btens_der = False):
         self.invar_keys = invar_keys
+
         self.X, self.nii_affines = read_nii(nii_path)
         self.y, self.y_headers = read_mat(scalar_invars_path, invar_keys)
-
         self.mask = read_mask_nii(mask_path)
 
         if slice_ind == None:
@@ -51,11 +51,12 @@ class QTI_Dataset(Dataset):
 
         if xps_path is not None:
             # select between direct btens input or derived measures here:
-            self.btens = read_bt_mat(xps_path)
-            # self.btens = read_xps_mat(xps_path)
+            if not btens_der:
+                self.btens = read_bt_mat(xps_path)
+            else:
+                self.btens = read_xps_mat(xps_path)
         else:
             self.btens = None
-
 
     def __len__(self):
         return len(self.X)
@@ -65,26 +66,17 @@ class QTI_Dataset(Dataset):
 
     def sel_slices(self):
         # adapted to allow flexible exclusion of lower/upper slices per brain
-        # ind[0]: 1st included slice, ind[1]: last included slice (0 based)
+        # ind[0]: 1st included slice, ind[1]: last included slice (0-based)
         for i, ind in enumerate(self.slice_ind):
             self.mask[i, :ind[0], ...] = False
             self.mask[i, (ind[1] + 1) :, ...] = False
 
     def apply_masked_tensor(self):
-        # self.X = torch.masked_select(self.X, self.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1]))
-        # self.y = torch.masked_select(self.y, self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1]))
         self.X = masked_tensor(self.X, self.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1]))
         self.y = masked_tensor(self.y, self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1]))
 
     def apply_mask(self):
         self.X = self.X[self.mask]
-        self.y = self.y[self.mask]
-        # nan = float ('nan')
-        # self.X = self.X.to_tensor(nan)
-        # self.y = self.y.to_tensor(nan) # dropna would prob. also work
-    
-    def apply_mask_btens(self):
-        self.X = self.X[self.mask, :]
         self.y = self.y[self.mask]
     
     def flatten_slice_dim(self, stop = -2):
@@ -98,30 +90,21 @@ class QTI_Dataset(Dataset):
 
         # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
         nan = float ('nan')   # use nans to track masked values
-
-        print('\ns_mean =\n {} \nS_std =\n {}\n'.format(torch.squeeze(S_mean.to_tensor(nan)), torch.squeeze(S_std.to_tensor(nan))))
+        # print('\ns_mean =\n {} \nS_std =\n {}\n'.format(torch.squeeze(S_mean.to_tensor(nan)), torch.squeeze(S_std.to_tensor(nan))))
 
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
         # self.X = masked_tensor(self.X, ~self.X.isnan())   # convert back to MaskedTensor - removed!
-
-        # self.X = (self.X - S_mean[:, None, None,]) / STD[:, None, None]
-        # self.X = (self.X - S_mean) / S_std
-        # norm = transforms.Normalize(S_mean, S_std)
-        # normX = norm(self.X)
-        # print(self.X.size())
-        # self.X = norm(self.X)
         
     def zscore_norm_lables(self, norm_keys = ['None']):
         norm_y = []
         nan = float ('nan')    # use nans to track masked values
-        for invar, name in enumerate(self.invar_keys): # , 'FA'
+        for invar, name in enumerate(self.invar_keys):
             if name in norm_keys:
                 invar_mean = torch.mean(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True, dtype=torch.float32)
                 invar_std = torch.std(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True)
                 if name == 's0':
                     print('\ns0_mean =\n {} \nS0_std =\n {}\n'.format(torch.squeeze(invar_mean.to_tensor(nan)), torch.squeeze(invar_std.to_tensor(nan))))
-            # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
-
+                # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
                 norm_y.append((self.y[..., invar].to_tensor(nan) - invar_mean.to_tensor(nan)) / invar_std.to_tensor(nan))   # regular Tensors will broadcast
             else:
                 norm_y.append(self.y[..., invar].to_tensor(nan))
@@ -249,7 +232,10 @@ class QTI_Dataset(Dataset):
     
     def btens_drop_b_eta(self):
         self.btens = self.btens[..., :-1]
-        
+
+#-------------------------------------------------------------------------------------
+# file reading functions:
+
 def read_nii(file_path):
     # always pass list as file_path, even when only one file
     # eventually list content of dir or so
@@ -291,8 +277,7 @@ def read_mat(file_path, invar_keys):
     return torch.permute(torch.from_numpy(data), (0, 4, 2, 3, 1)), nii_headers
 
 def read_xps_mat(file_path):
-    # soll alt. vars to btens laden..
-    # was ist mit extra dim, für file? welche pos?
+    # load btens derived vars
     if isinstance(file_path, list):
         data = []
         for path in file_path:
@@ -300,9 +285,6 @@ def read_xps_mat(file_path):
             container = sio.loadmat(path)
             for key in ['b', 'u', 'b_delta', 'b_eta']:
                 tmp = container['xps'][key][0,0]
-                # # some hard scaling, for now:
-                # if key == 'b':
-                #     tmp *= 5e-10
                 tmp_size = tmp.shape[-1]
                 if tmp_size > 1:
                     for ind in range(tmp_size):
@@ -333,24 +315,18 @@ def read_bt_mat(file_path):
 
 def read_mask_nii(file_path):
     # always pass list as file_path, even when only one file
-    # eventually list content of dir or so
     if isinstance(file_path, list):
         data = []
         for path in file_path:
             img = nib.load(path)
             data.append(img.get_fdata())
-        data = np.asarray(data, dtype=bool) # check if this preserves dimensions!
-    # else:
-    #     img = nib.load(path)
-    #     data.append(img.get_fdata())
-    # dim order: (file/head, slice z, x, y)
+        data = np.asarray(data, dtype=bool)
     else:
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
 
-# def sel_slices(data, start, end):
-#     data = data[:, start:end, ...]
-#     return data
+#-------------------------------------------------------------------------------------
+# histogram plotting:
 
 def plot_hist(data, file_index, last_index, flip=False):
     if len(data.size()) > 5:
@@ -380,6 +356,7 @@ def plot_hist(data, file_index, last_index, flip=False):
 
 #-------------------------------------------------------------------------------------
 # QTI_MLP class
+#-------------------------------------------------------------------------------------
 class QTI_MLP(nn.Module):
     def __init__(self, n_scans, n_invars, final_sigmoid = False):
         super().__init__()
@@ -399,6 +376,9 @@ class QTI_MLP(nn.Module):
         if self.final_sigmoid:
             self.layers.append(nn.Sigmoid())
 
+       # old architecture:
+        # self.layers = nn.Sequential(nn.Linear(self.n_scans, 108), nn.ReLU(), nn.Linear(108, 216), nn.ReLU(), nn.Linear(216, 108), nn.ReLU(), nn.Linear(108, n_invars))
+
     def forward(self, x):
         pred = self.layers(x)
         # # must adequately scale logits after sigmoid activation, needs to be custom tailored
@@ -409,7 +389,7 @@ class QTI_MLP(nn.Module):
 
 #-------------------------------------------------------------------------------------
 # QTIb_MLP class (eats btens, too)
-
+#-------------------------------------------------------------------------------------
 class QTIb_MLP(nn.Module):
     def __init__(self, n_scans, n_invars, final_sigmoid = False):
         super().__init__()
@@ -430,9 +410,6 @@ class QTIb_MLP(nn.Module):
             nn.Linear(32, n_invars))
         if self.final_sigmoid:
             self.layers.append(nn.Sigmoid())
-        
-        # old architecture:
-        # self.layers = nn.Sequential(nn.Linear(self.n_scans, 108), nn.ReLU(), nn.Linear(108, 216), nn.ReLU(), nn.Linear(216, 108), nn.ReLU(), nn.Linear(108, n_invars))
 
     def forward(self, x):
         pred = self.layers(x)
@@ -444,53 +421,42 @@ class QTIb_MLP(nn.Module):
     
 #-------------------------------------------------------------------------------------
 # define training loop:
-def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , epoch_index, tb_writer
+#-------------------------------------------------------------------------------------
+def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size):
 
-    # running_loss = 0.
-    # last_loss = 0.
     epoch_loss = 0.
     size = len(dataloader.dataset)
     # Set the model to training mode - important for batch normalization and dropout layers
-    # sigmoid = nn.Sigmoid()
     model.train()
     
     for batch, (X, y) in enumerate(dataloader):
 
         X = X.to(device)
         y = y.to(device)
-        # Compute prediction and loss
-        # Perform forward pass
+        # Compute prediction and loss: Perform forward pass
         pred = model(X)
         # Compute loss
         loss = loss_fn(pred, y) # , sigmoid(y))
 
-        # Backpropagation
-        # Perform backward pass
+        # Backpropagation: Perform backward pass
         loss.backward()
         # Perform optimization
         optimizer.step()
         # Zero the gradients
         optimizer.zero_grad()
             
-        # Gather data and report
-        # running_loss += loss.item()
+        # Epoch loss for TB
         epoch_loss += loss.item()
-        # if batch*batch_size % 3000 == 0:
-        #     last_loss = running_loss / 3000 # loss per sample
-        #     # print('  sample {} loss: {}'.format((batch + 1)*batch_size, last_loss))
-        #     # tb_x = epoch_index * len(dataloader) + batch + 1
-        #     # tb_writer.add_scalar('Loss/train', last_loss, tb_x)
-        #     running_loss = 0.
             
     return epoch_loss/((batch + 1)*batch_size)
 
 #-------------------------------------------------------------------------------------
-# define test loop:
+# test loop:
+#-------------------------------------------------------------------------------------
 def test_loop(dataloader, model, loss_fn, device, batch_size):
     # Set the model to evaluation mode - important for batch normalization and dropout layers
     model.eval()
     running_vloss = 0.0
-    # sigmoid = nn.Sigmoid()
 
     # Evaluating the model with torch.no_grad() ensures that no gradients are computed during test mode
     # also serves to reduce unnecessary gradient computations and memory usage for tensors with requires_grad=True
@@ -502,8 +468,5 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
             vloss = loss_fn(pred, y) # , sigmoid(y))
             running_vloss += vloss.item()
 
-
-            # test_loss += loss_fn(pred, y).item()
-    # print(batch)
     avg_vloss = running_vloss / ((batch + 1)*batch_size)
     return avg_vloss

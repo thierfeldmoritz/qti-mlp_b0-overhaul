@@ -13,7 +13,7 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP,plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large_20230929_16_50_LR5e-04_bs512'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large_der_test_cart_20231001_09_50_LR5e-04_bs512'
 # test
 nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
 scalar_invars_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/dps3_nan_clmpd_clmpd.mat']
@@ -22,7 +22,7 @@ xps_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/
 #-------------------------------------------------------------------------------------
 # params:
 invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large'
+identifier = 'QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large_der_test_cart'
 final_sigmoid = True
 # thus far, cpu was faster than mps:
 device = ("cpu")
@@ -32,10 +32,12 @@ loss_fn = nn.MSELoss()# nn.L1Loss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys, [[0, 23]], xps_path)
+ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys, [[0, 23]], xps_path, btens_der=True)
 
 #-------------------------------------------------------------------------------------
 # perform preparations/transformations
+# signal input:
+#--------------------------------------------------------
 ds_pred.thresh_neg_vals()
 # ds_pred.mask_zero_vals()
 ds_pred.mask_nan_vals()
@@ -43,9 +45,17 @@ ds_pred.apply_masked_tensor()
 ds_pred.zscore_norm_input()
 
 # btens:
+#--------------------------------------------------------
 # ds_pred.zscore_norm_btens
 # ds_pred.min_max_norm_btens()
-ds_pred.scale_btens(5e-10)
+# ds_pred.scale_btens(1e-10)
+
+# btens derived quantities:
+#--------------------------------------------------------
+ds_pred.scale_bval(5e-10)
+# ds_pred.bvec_cart2sph()
+# ds_pred.btens_drop_b_eta()
+
 ds_pred.cat_inputs()
 
 # pass list of invar keys that should be normalized here
@@ -71,8 +81,10 @@ y = ds_pred.y.to(device)
 pred = model(X)
 
 # remove nan, if desired
+#--------------------------------------------------------
 pred = torch.nan_to_num(pred, nan=0.0)
 y = torch.nan_to_num(y, nan=0.0)
+#--------------------------------------------------------
 # calculate loss per sample/voxel:
 # pred_loss = loss_fn(pred, y)/torch.count_nonzero(y[..., 0])
 pred_loss = loss_fn(pred, y)/torch.count_nonzero(ds_pred.mask)
@@ -83,11 +95,15 @@ print('\nTest loss per voxel =\n {} \n\n'.format(pred_loss))
 # reorder dimensions to x,y,z
 pred = torch.permute(torch.reshape(pred, output_shape[1:]), (1,2,0,3)).detach().cpu().numpy()
 # drag affine from the y input along, write .nii with all outputs:
+# no need for single .nii with all quantities:
+#--------------------------------------------------------
 # affine = ds_pred.nii_affines[0] # not built to handle multiple files (yet?)
 # output_img = nib.Nifti1Image(pred, affine)
 # nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/' +\
 #          identifier + '_prediction.nii')
 
+# write .nii for each quantity:
+#--------------------------------------------------------
 dps_dict = {}
 for ind, invar in enumerate(ds_pred.invar_keys):
     affine = ds_pred.nii_affines[0]
@@ -98,5 +114,6 @@ for ind, invar in enumerate(ds_pred.invar_keys):
     dps_dict[invar] = pred[:,:,:, ind]
 
 # write dps.mat:
+#--------------------------------------------------------
 # sio.savemat(('/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/' +\
 #          identifier + '_' + 'dps_pred.mat'), {'dps': dps_dict})
