@@ -3,6 +3,8 @@
 #-------------------------------------------------------------------------------------
 # imports
 import torch
+import os.path
+from datetime import datetime
 
 import nibabel as nib
 import numpy as np
@@ -32,6 +34,7 @@ class QTI_Fit_Dataset():
     def __init__(self, pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind = None, brain_wise = True, slice_wise = False):
         # inputs
         #---------------------------------------------------------
+        self.out_path = os.path.join(os.path.split(os.path.commonpath(target_path))[0], 'Performance_eval_', datetime.now().strftime('%Y%m%d'))
         self.invar_keys = invar_keys
         self.y_pred = read_mat(pred_path, self.invar_keys)
         self.y_target = read_mat(target_path, self.invar_keys)
@@ -81,7 +84,7 @@ class QTI_Fit_Dataset():
         elif not (self.brain_wise or self.slice_wise):
             self.__voxel_wise__ = True        
 
-    def self_expand_mask(self):
+    def expand_mask(self):
         self.mask = self.mask[...,None].expand(-1,-1,-1,-1, self.y_pred.size()[-1])
 
     def apply_mask(self):
@@ -112,7 +115,7 @@ class QTI_Fit_Dataset():
             self.compute_abs_diff()
         self.rel_diff = torch.divide(self.abs_diff, torch.abs(self.y_target))
 
-    def compute_nRMSE(self):
+    def compute_nRMSE(self, save = False):
         nRSE = torch.square(self.rel_diff)
         nRSE[~self.mask] = 0.0
         if self.slice_wise:
@@ -129,7 +132,7 @@ class QTI_Fit_Dataset():
         self.nRMSE = torch.sqrt(torch.sum(nRSE, dim=dim))
         del nRSE
 
-    def compute_pSNR(self):
+    def compute_pSNR(self, save = False):
         RSE = torch.square(self.abs_diff)
         RSE[~self.mask] = 0.0
         if self.slice_wise:
@@ -143,12 +146,11 @@ class QTI_Fit_Dataset():
         max_y_target = torch.amax(self.y_target, dim=dim)
         self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target,MSE)))
 
-
-
-    def compute_SSIM(self):
+    def compute_SSIM(self, save = False):
         pass
 
     def plot_abs_diff(self, save = False):
+        # imshow? save to .nii?
         pass
 
     def plot_rel_diff(self, save = False):
