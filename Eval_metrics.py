@@ -1,0 +1,178 @@
+#-------------------------------------------------------------------------------------
+# base classes for performance evaluation using standard (image processing) metrics
+#-------------------------------------------------------------------------------------
+# imports
+import torch
+
+import nibabel as nib
+import numpy as np
+import scipy.io as sio
+import matplotlib.pyplot as plt
+import matplotlib
+from matplotlib.pyplot import hist
+
+#-------------------------------------------------------------------------------------
+# plot settings:
+SMALL_SIZE = 8
+
+matplotlib.rc('font', size=SMALL_SIZE)          # controls default text sizes
+matplotlib.rc('axes', titlesize=SMALL_SIZE)     # fontsize of the axes title
+matplotlib.rc('axes', labelsize=SMALL_SIZE)    # fontsize of the x and y labels
+matplotlib.rc('xtick', labelsize=SMALL_SIZE)    # fontsize of the tick labels
+matplotlib.rc('ytick', labelsize=SMALL_SIZE)    # fontsize of the tick labels
+matplotlib.rc('legend', fontsize=SMALL_SIZE)    # legend fontsize
+matplotlib.rc('legend', markerscale=SMALL_SIZE)
+
+
+#-------------------------------------------------------------------------------------
+# QTI_Fit_Dataset class
+#-------------------------------------------------------------------------------------
+# prepare QTI data and fit results for regression
+class QTI_Fit_Dataset():
+    def __init__(self, pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind = None, brain_wise = True, slice_wise = False):
+        # inputs
+        #---------------------------------------------------------
+        self.invar_keys = invar_keys
+        self.y_pred = read_mat(pred_path, self.invar_keys)
+        self.y_target = read_mat(target_path, self.invar_keys)
+        self.mask = read_mask_nii(mask_path)
+
+        self.brain_wise = brain_wise
+        self.slice_wise = slice_wise
+        self.set_voxel_wise()
+
+
+        # metrics
+        #---------------------------------------------------------
+        self.abs_diff = None
+        self.rel_diff = None
+        self.abs_diff = None
+
+        self.nRMSE = None
+        self.pSNR = None
+        self.SSIM = None
+
+
+        if slice_ind == None:
+            self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
+        else:
+            self.slice_ind = slice_ind
+        self.sel_slices()
+
+    def set_brain_wise(self, value):
+        if type(value) != bool:
+            raise Exception("Input has to be of type 'bool'.")
+        else:
+            self.brain_wise = value
+            self.set_voxel_wise()
+    
+    def set_slice_wise(self, value):
+        if type(value) != bool:
+            raise Exception("Input has to be of type 'bool'.")
+        else:
+            self.slice_wise = value
+            self.set_voxel_wise()
+
+    def set_voxel_wise(self):
+        if self.brain_wise and self.slice_wise:
+            raise Exception("Choose for either brain- or slice-wise.")
+        elif self.brain_wise or self.slice_wise:
+            self.voxel_wise = False
+        elif not (self.brain_wise or self.slice_wise):
+            self.__voxel_wise__ = True        
+
+    def self_expand_mask(self):
+        self.mask = self.mask[...,None].expand(-1,-1,-1,-1, self.y_pred.size()[-1])
+
+    def apply_mask(self):
+        self.y_pred = self.y_pred[self.mask]
+        self.y_target = self.y_target[self.mask]
+
+
+    # mask undesirable values: thus far, one mask for all metrics
+    #------------------------------------------------------------
+    def mask_nan_vals(self):
+        # method to remove nan values (absorb into mask)
+        mask_y_target = torch.isnan(self.y_target)
+        mask = torch.logical_and(~torch.isnan(self.y_pred), ~torch.isnan(self.y_target))
+        self.mask = torch.logical_and(self.mask, mask)
+
+    def mask_zero_vals(self):
+        # method to remove zero values, which would yield RMSE = inf
+        # only if no normalization is used, since it introduces neg. values inevitably
+        mask = self.y_target != 0
+        self.mask = torch.logical_and(self.mask, mask)
+
+    def compute_abs_diff(self, save = False):
+        self.abs_diff = torch.abs(torch.subtract(self.y_target-self.y_pred))
+
+    def compute_rel_diff(self, save = False):
+        if self.abs_diff is None:
+            self.compute_abs_diff()
+        self.rel_diff = torch.divide(self.abs_diff, torch.abs(self.y_target))
+
+    def compute_nRMSE(self):
+        if self.slice_wise:
+            # Summe über (x,y), nRMSE output hat dim (file, z, invar)
+            # ggf. flatten file, z?
+            pass
+        elif self.brain_wise:
+            # Summe über (z,x,y), nRMSE output hat dim (file, invar)
+            pass
+        elif self.voxel_wise:
+            # Summe über (file,z,x,y), nRMSE output hat dim (invar)
+            pass
+
+
+    def compute_pSNR(self):
+        if self.slice_wise:
+            pass
+        elif self.brain_wise:
+            pass
+        elif self.voxel_wise:
+            pass
+
+    def compute_SSIM(self):
+        pass
+
+    def plot_abs_diff(self, save = False):
+        pass
+
+    def plot_rel_diff(self, save = False):
+        pass
+
+    def nRMSE_boxplot(self, save = False):
+        pass
+
+def read_mat(file_path, invar_keys):
+    # always pass list as file_path, even when only one file
+    # eventually list content of dir or so
+    if isinstance(file_path, list):
+        data = []
+        nii_headers = []
+        for path in file_path:
+            values = []
+            container = sio.loadmat(path)
+            for key in invar_keys:
+                values.append(container['dps'][key][0,0])
+            data.append(values)
+            nii_headers.append(container['dps']['nii_h'])
+            # print(len(data))
+            # print(np.shape(values[0]))
+        data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
+        # dim order: (file/head, slice z, x, y, n_invar)
+    else:
+        raise Exception("file_path argument has to be of type list.")
+    return torch.permute(torch.from_numpy(data), (0, 4, 2, 3, 1)), nii_headers
+
+def read_mask_nii(file_path):
+    # always pass list as file_path, even when only one file
+    if isinstance(file_path, list):
+        data = []
+        for path in file_path:
+            img = nib.load(path)
+            data.append(img.get_fdata())
+        data = np.asarray(data, dtype=bool)
+    else:
+        raise Exception("file_path argument has to be of type list.")
+    return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
