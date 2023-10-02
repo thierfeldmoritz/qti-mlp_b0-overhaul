@@ -114,20 +114,45 @@ class QTI_Fit_Dataset():
         mask = self.y_target != 0
         self.mask = torch.logical_and(self.mask, mask)
 
-    def compute_abs_diff(self, save = False):
+    def compute_abs_diff(self):
         self.abs_diff = torch.abs(torch.subtract(self.y_target,self.y_pred))
 
-    def compute_rel_diff(self, save = False):
+    def save_abs_diff(self, sep_files = False, out_dir = None):
+        if out_dir is not None:
+            out_pn = os.path.join(self.out_path, out_dir)
+        else:
+            out_pn = self.out_path
+        if sep_files:
+            for file_ind in range(self.abs_diff.size()[0]):
+                sio.savemat(out_pn + 'abs_diff_f' + str(file_ind+1) + '.mat',\
+                    {'abs_diff': self.abs_diff[file_ind, ...].detach().cpu().numpy()})
+        else:
+            sio.savemat(out_pn + 'abs_diff' + '.mat',\
+                {'abs_diff': self.abs_diff.detach().cpu().numpy()})
+
+    def compute_rel_diff(self):
         if self.abs_diff is None:
             self.compute_abs_diff()
         self.rel_diff = torch.divide(self.abs_diff, torch.abs(self.y_target))
 
-    def compute_nRMSE(self, save = False):
+    def save_rel_diff(self, sep_files = False, out_dir = None):
+        if out_dir is not None:
+            out_pn = os.path.join(self.out_path, out_dir)
+        else:
+            out_pn = self.out_path
+        if sep_files:
+            for file_ind in range(self.rel_diff.size()[0]):
+                sio.savemat(out_pn + 'rel_diff_f' + str(file_ind+1) + '.mat',\
+                    {'rel_diff': self.rel_diff[file_ind, ...].detach().cpu().numpy()})
+        else:
+            sio.savemat(out_pn + 'rel_diff' + '.mat',\
+                {'rel_diff': self.rel_diff.detach().cpu().numpy()})  
+
+    def compute_nRMSE(self):
         nRSE = torch.square(self.rel_diff)
         nRSE[~self.mask] = 0.0
         if self.slice_wise:
             # Summe über (x,y), nRMSE output hat dim (file, z, invar)
-            # ggf. flatten file, z?
             # this def of nRMSE scales with n...?
             dim=(2,3)
         elif self.brain_wise:
@@ -139,7 +164,21 @@ class QTI_Fit_Dataset():
         self.nRMSE = torch.sqrt(torch.sum(nRSE, dim=dim))
         del nRSE
 
-    def compute_pSNR(self, save = False):
+    def save_nRMSE(self, out_dir = None):
+            if out_dir is not None:
+                out_pn = os.path.join(self.out_path, out_dir)
+            else:
+                out_pn = self.out_path
+            if self.slice_wise:
+                identifier = 'sw'
+            elif self.brain_wise:
+                identifier = 'bw'
+            elif self.voxel_wise:
+                identifier = 'vw'
+            sio.savemat(out_pn + 'nRMSE_' + identifier + '.mat',\
+            {'nRMSE': self.nRMSE.detach().cpu().numpy()})
+
+    def compute_pSNR(self):
         RSE = torch.square(self.abs_diff)
         RSE[~self.mask] = 0.0
         if self.slice_wise:
@@ -150,14 +189,30 @@ class QTI_Fit_Dataset():
             dim=(0,1,2,3)
         MSE = torch.sqrt(torch.sum(RSE, dim=dim))
         n = torch.count_nonzero(self.mask,  dim=dim)
-        max_y_target = torch.amax(self.y_target, dim=dim)
-        self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target,MSE)))
+        max_y_target_sq = torch.square(torch.amax(self.y_target, dim=dim))
+        self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target_sq,MSE)))
+        del RSE, MSE, n, max_y_target_sq
+
+    def save_pSNR(self, out_dir = None):
+            if out_dir is not None:
+                out_pn = os.path.join(self.out_path, out_dir)
+            else:
+                out_pn = self.out_path
+            if self.slice_wise:
+                identifier = 'sw'
+            elif self.brain_wise:
+                identifier = 'bw'
+            elif self.voxel_wise:
+                identifier = 'vw'
+            sio.savemat(out_pn + 'pSNR_' + identifier + '.mat',\
+            {'pSNR': self.pSNR.detach().cpu().numpy()})
 
     def compute_SSIM(self, save = False):
         pass
 
     def plot_abs_diff(self, save = False):
         # imshow? save to .nii?
+        # sliders to toggle file and slice?
         pass
 
     def plot_rel_diff(self, save = False):
