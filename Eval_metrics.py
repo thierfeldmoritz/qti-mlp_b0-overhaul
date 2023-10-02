@@ -85,6 +85,7 @@ class QTI_Fit_Dataset():
         self.mask = self.mask[...,None].expand(-1,-1,-1,-1, self.y_pred.size()[-1])
 
     def apply_mask(self):
+        # geht eig. nur nach flatten(), sonst incons. dims
         self.y_pred = self.y_pred[self.mask]
         self.y_target = self.y_target[self.mask]
 
@@ -112,25 +113,37 @@ class QTI_Fit_Dataset():
         self.rel_diff = torch.divide(self.abs_diff, torch.abs(self.y_target))
 
     def compute_nRMSE(self):
+        nRSE = torch.square(self.rel_diff)
+        nRSE[~self.mask] = 0.0
         if self.slice_wise:
             # Summe über (x,y), nRMSE output hat dim (file, z, invar)
             # ggf. flatten file, z?
-            pass
+            # this def of nRMSE scales with n...?
+            dim=(2,3)
         elif self.brain_wise:
             # Summe über (z,x,y), nRMSE output hat dim (file, invar)
-            pass
+            dim=(1,2,3)
         elif self.voxel_wise:
             # Summe über (file,z,x,y), nRMSE output hat dim (invar)
-            pass
-
+            dim=(0,1,2,3)
+        self.nRMSE = torch.sqrt(torch.sum(nRSE, dim=dim))
+        del nRSE
 
     def compute_pSNR(self):
+        RSE = torch.square(self.abs_diff)
+        RSE[~self.mask] = 0.0
         if self.slice_wise:
-            pass
+            dim=(2,3)
         elif self.brain_wise:
-            pass
+            dim=(1,2,3)
         elif self.voxel_wise:
-            pass
+            dim=(0,1,2,3)
+        MSE = torch.sqrt(torch.sum(RSE, dim=dim))
+        n = torch.count_nonzero(self.mask,  dim=dim)
+        max_y_target = torch.amax(self.y_target, dim=dim)
+        self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target,MSE)))
+
+
 
     def compute_SSIM(self):
         pass
