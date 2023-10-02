@@ -36,8 +36,8 @@ class QTI_Fit_Dataset():
         #---------------------------------------------------------
         self.out_path = os.path.join(os.path.split(os.path.commonpath(target_path))[0], 'Performance_eval_', datetime.now().strftime('%Y%m%d'))
         self.invar_keys = invar_keys
-        self.y_pred = read_mat(pred_path, self.invar_keys)
-        self.y_target = read_mat(target_path, self.invar_keys)
+        self.y_pred, self.y_headers_pred = read_mat(pred_path, self.invar_keys)
+        self.y_target, self.y_headers_target = read_mat(target_path, self.invar_keys)
         self.mask = read_mask_nii(mask_path)
 
         self.brain_wise = brain_wise
@@ -82,7 +82,14 @@ class QTI_Fit_Dataset():
         elif self.brain_wise or self.slice_wise:
             self.voxel_wise = False
         elif not (self.brain_wise or self.slice_wise):
-            self.__voxel_wise__ = True        
+            self.voxel_wise = True
+
+    def sel_slices(self):
+        # adapted to allow flexible exclusion of lower/upper slices per brain
+        # ind[0]: 1st included slice, ind[1]: last included slice (0-based)
+        for i, ind in enumerate(self.slice_ind):
+            self.mask[i, :ind[0], ...] = False
+            self.mask[i, (ind[1] + 1) :, ...] = False
 
     def expand_mask(self):
         self.mask = self.mask[...,None].expand(-1,-1,-1,-1, self.y_pred.size()[-1])
@@ -108,7 +115,7 @@ class QTI_Fit_Dataset():
         self.mask = torch.logical_and(self.mask, mask)
 
     def compute_abs_diff(self, save = False):
-        self.abs_diff = torch.abs(torch.subtract(self.y_target-self.y_pred))
+        self.abs_diff = torch.abs(torch.subtract(self.y_target,self.y_pred))
 
     def compute_rel_diff(self, save = False):
         if self.abs_diff is None:

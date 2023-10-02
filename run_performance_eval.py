@@ -43,3 +43,15 @@ ds_eval.compute_abs_diff()
 ds_eval.compute_rel_diff()
 ds_eval.compute_nRMSE()
 ds_eval.compute_pSNR()
+
+ds_eval.set_brain_wise(False)
+ds_eval.set_slice_wise(True)
+ds_eval.compute_nRMSE()
+ds_eval.compute_pSNR()
+
+ds_eval.set_slice_wise(False)
+ds_eval.compute_nRMSE()
+ds_eval.compute_pSNR()
+
+#-------------------------------------------------------------------------------------
+# plotting:
