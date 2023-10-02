@@ -4,6 +4,7 @@
 # imports
 import torch
 import os.path
+from os import makedirs
 from datetime import datetime
 
 import nibabel as nib
@@ -34,7 +35,9 @@ class QTI_Fit_Dataset():
     def __init__(self, pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind = None, brain_wise = True, slice_wise = False):
         # inputs
         #---------------------------------------------------------
-        self.out_path = os.path.join(os.path.split(os.path.commonpath(target_path))[0], 'Performance_eval_', datetime.now().strftime('%Y%m%d'))
+        self.out_path = os.path.join(os.path.split(os.path.commonpath(target_path))[0], 'Performance_eval_' + datetime.now().strftime('%Y%m%d'))
+        if not os.path.exists(self.out_path):
+            makedirs(self.out_path)
         self.invar_keys = invar_keys
         self.y_pred, self.y_headers_pred = read_mat(pred_path, self.invar_keys)
         self.y_target, self.y_headers_target = read_mat(target_path, self.invar_keys)
@@ -121,6 +124,8 @@ class QTI_Fit_Dataset():
     def save_diff(self, sep_files = False, out_dir = None):
         if out_dir is not None:
             out_pn = os.path.join(self.out_path, out_dir)
+            if not os.path.exists(out_pn):
+                makedirs(out_pn)
         else:
             out_pn = self.out_path
         if sep_files:
@@ -128,8 +133,8 @@ class QTI_Fit_Dataset():
                 sio.savemat(out_pn + 'diff_f' + str(file_ind+1) + '.mat',\
                     {'diff': self.diff[file_ind, ...].detach().cpu().numpy()})
         else:
-            sio.savemat(out_pn + 'diff' + '.mat',\
-                {'diff': self.diff.detach().cpu().numpy()})        
+            sio.savemat(os.path.join(out_pn + 'diff' + '.mat'),\
+                {'diff': self.diff.detach().cpu().numpy()})      
 
     def compute_abs_diff(self):
         if self.diff is None:
@@ -139,6 +144,8 @@ class QTI_Fit_Dataset():
     def save_abs_diff(self, sep_files = False, out_dir = None):
         if out_dir is not None:
             out_pn = os.path.join(self.out_path, out_dir)
+            if not os.path.exists(out_pn):
+                makedirs(out_pn)
         else:
             out_pn = self.out_path
         if sep_files:
@@ -146,8 +153,8 @@ class QTI_Fit_Dataset():
                 sio.savemat(out_pn + 'abs_diff_f' + str(file_ind+1) + '.mat',\
                     {'abs_diff': self.abs_diff[file_ind, ...].detach().cpu().numpy()})
         else:
-            sio.savemat(out_pn + 'abs_diff' + '.mat',\
-                {'abs_diff': self.abs_diff.detach().cpu().numpy()})
+            sio.savemat(os.path.join(out_pn + 'abs_diff' + '.mat'),\
+                {'abs_diff': self.abs_diff.detach().cpu().numpy()}) 
 
     def compute_rel_diff(self):
         if self.abs_diff is None:
@@ -157,6 +164,8 @@ class QTI_Fit_Dataset():
     def save_rel_diff(self, sep_files = False, out_dir = None):
         if out_dir is not None:
             out_pn = os.path.join(self.out_path, out_dir)
+            if not os.path.exists(out_pn):
+                makedirs(out_pn)
         else:
             out_pn = self.out_path
         if sep_files:
@@ -164,7 +173,7 @@ class QTI_Fit_Dataset():
                 sio.savemat(out_pn + 'rel_diff_f' + str(file_ind+1) + '.mat',\
                     {'rel_diff': self.rel_diff[file_ind, ...].detach().cpu().numpy()})
         else:
-            sio.savemat(out_pn + 'rel_diff' + '.mat',\
+            sio.savemat(os.path.join(out_pn + 'rel_diff' + '.mat'),\
                 {'rel_diff': self.rel_diff.detach().cpu().numpy()})  
 
     def compute_nRMSE(self):
@@ -186,6 +195,8 @@ class QTI_Fit_Dataset():
     def save_nRMSE(self, out_dir = None):
             if out_dir is not None:
                 out_pn = os.path.join(self.out_path, out_dir)
+                if not os.path.exists(out_pn):
+                    makedirs(out_pn)
             else:
                 out_pn = self.out_path
             if self.slice_wise:
@@ -194,7 +205,7 @@ class QTI_Fit_Dataset():
                 identifier = 'bw'
             elif self.voxel_wise:
                 identifier = 'vw'
-            sio.savemat(out_pn + 'nRMSE_' + identifier + '.mat',\
+            sio.savemat(os.path.join(out_pn,'nRMSE_' + identifier + '.mat'),\
             {'nRMSE': self.nRMSE.detach().cpu().numpy()})
 
     def compute_pSNR(self):
@@ -215,15 +226,15 @@ class QTI_Fit_Dataset():
     def save_pSNR(self, out_dir = None):
             if out_dir is not None:
                 out_pn = os.path.join(self.out_path, out_dir)
-            else:
-                out_pn = self.out_path
+                if not os.path.exists(out_pn):
+                    makedirs(out_pn)
             if self.slice_wise:
                 identifier = 'sw'
             elif self.brain_wise:
                 identifier = 'bw'
             elif self.voxel_wise:
                 identifier = 'vw'
-            sio.savemat(out_pn + 'pSNR_' + identifier + '.mat',\
+            sio.savemat(os.path.join(out_pn + 'pSNR_' + identifier + '.mat'),\
             {'pSNR': self.pSNR.detach().cpu().numpy()})
 
     def compute_SSIM(self, save = False):
@@ -244,6 +255,7 @@ class QTI_Fit_Dataset():
             ax.bar([i for i in range(len(self.nRMSE))], self.nRMSE)
             return
         elif self.brain_wise:
+            # first dim in boxplot is label index, second is data
             data = torch.permute(self.nRMSE, (1,0))
         elif self.slice_wise:
             data = torch.permute(torch.flatten(self.nRMSE, end_dim=1), (1,0))
