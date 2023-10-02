@@ -29,7 +29,7 @@ slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
 
 #-------------------------------------------------------------------------------------
 # create QTI_Fit_Dataset instance:
-ds_eval = QTI_Fit_Dataset(pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind=slice_ind_v)
+ds_eval = QTI_Fit_Dataset(pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c'], slice_ind=slice_ind_v)
 
 #-------------------------------------------------------------------------------------
 # perform preparations:
@@ -53,5 +53,7 @@ ds_eval.set_slice_wise(False)
 ds_eval.compute_nRMSE()
 ds_eval.compute_pSNR()
 
+ds_eval.nRMSE_boxplot()
+print('piss')
 #-------------------------------------------------------------------------------------
 # plotting:

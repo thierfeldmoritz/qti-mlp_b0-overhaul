@@ -47,6 +47,7 @@ class QTI_Fit_Dataset():
 
         # metrics
         #---------------------------------------------------------
+        self.diff = None
         self.abs_diff = None
         self.rel_diff = None
         self.abs_diff = None
@@ -114,8 +115,26 @@ class QTI_Fit_Dataset():
         mask = self.y_target != 0
         self.mask = torch.logical_and(self.mask, mask)
 
+    def compute_diff(self):
+        self.diff = torch.subtract(self.y_target,self.y_pred)
+
+    def save_diff(self, sep_files = False, out_dir = None):
+        if out_dir is not None:
+            out_pn = os.path.join(self.out_path, out_dir)
+        else:
+            out_pn = self.out_path
+        if sep_files:
+            for file_ind in range(self.diff.size()[0]):
+                sio.savemat(out_pn + 'diff_f' + str(file_ind+1) + '.mat',\
+                    {'diff': self.diff[file_ind, ...].detach().cpu().numpy()})
+        else:
+            sio.savemat(out_pn + 'diff' + '.mat',\
+                {'diff': self.diff.detach().cpu().numpy()})        
+
     def compute_abs_diff(self):
-        self.abs_diff = torch.abs(torch.subtract(self.y_target,self.y_pred))
+        if self.diff is None:
+            self.compute_diff()
+        self.abs_diff = torch.abs(self.diff)
 
     def save_abs_diff(self, sep_files = False, out_dir = None):
         if out_dir is not None:
@@ -219,7 +238,16 @@ class QTI_Fit_Dataset():
         pass
 
     def nRMSE_boxplot(self, save = False):
-        pass
+        fig = plt.figure(figsize =(10, 7))
+        ax = fig.add_subplot(111)
+        if self.voxel_wise:
+            ax.bar([i for i in range(len(self.nRMSE))], self.nRMSE)
+            return
+        elif self.brain_wise:
+            data = torch.permute(self.nRMSE, (1,0))
+        elif self.slice_wise:
+            data = torch.permute(torch.flatten(self.nRMSE, end_dim=1), (1,0))
+        bp = ax.boxplot(data, patch_artist = True)
 
 def read_mat(file_path, invar_keys):
     # always pass list as file_path, even when only one file
