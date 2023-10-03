@@ -300,7 +300,6 @@ class QTI_Fit_Dataset():
                 invar_ind = self.invar_keys.index(key)
             except:
                 print('Invar_key unknown.')
-
             #---------------------------------------------------------
             # save figures:
             # option to pass window and store in filename here:
@@ -318,8 +317,8 @@ class QTI_Fit_Dataset():
                 figs.append(plt.figure(figsize =(10, 7)))
                 axs.append(figs[ind].add_subplot(111))
                 lines.append(\
-                    axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'turbo'\
-                            ))
+                    axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'turbo',\
+                            vmax = vmax , vmin = vmin))
                 axs[ind].axis('off')
                 axs[ind].set_title(diff + ' diff ' + key)
                 figs[ind].colorbar(lines[ind])
@@ -345,7 +344,7 @@ class QTI_Fit_Dataset():
                 # plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
 
 
-            return sldrs_file, sldrs_slice
+        return sldrs_file, sldrs_slice
 
     def nRMSE_boxplot(self, save = False, out_dir = None):
         fig = plt.figure(figsize =(10, 7))
