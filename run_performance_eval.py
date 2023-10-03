@@ -53,10 +53,10 @@ ds_eval.compute_rel_diff()
 ds_eval.compute_nRMSE()
 ds_eval.compute_pSNR()
 
-ds_eval.nRMSE_boxplot(save=True, out_dir='nRMSE_plots')
-# ds_eval.pSNR_boxplot()
-print('piss')
 
+# ds_eval.nRMSE_boxplot(save=True, out_dir='nRMSE_plots')
+ds_eval.pSNR_boxplot(save=True, out_dir='nRMSE_plots')
+print('piss')
 # ds_eval.save_nRMSE(out_dir='nRMSE')
 
 ds_eval.set_brain_wise(False)
@@ -67,5 +67,6 @@ ds_eval.compute_pSNR()
 ds_eval.set_slice_wise(False)
 ds_eval.compute_nRMSE()
 ds_eval.compute_pSNR()
+
 #-------------------------------------------------------------------------------------
 # plotting:

@@ -267,12 +267,12 @@ class QTI_Fit_Dataset():
             title_str = 'Slice-wise nRMSE'; identifier = 'nRMSE_sw'
         if not self.voxel_wise:
             bp = ax.boxplot(data, patch_artist = True)
+            ax.set_xticklabels(self.invar_keys)
         else:
-            ax.bar([i for i in range(len(self.nRMSE))], self.nRMSE)
+            ax.bar(self.invar_keys, self.nRMSE)
             title_str = 'Voxel-wise nRMSE'; identifier = 'nRMSE_vw'
         #---------------------------------------------------------
-        # plot options:            
-        ax.set_xticklabels(self.invar_keys)
+        # plot options:
         plt.title(title_str)
         #---------------------------------------------------------
         # save figure:                   
@@ -302,14 +302,13 @@ class QTI_Fit_Dataset():
             title_str = 'Slice-wise pSNR'; identifier = 'pSNR_sw'
         if not self.voxel_wise:
             bp = ax.boxplot(data, patch_artist = True)
+            ax.set_xticklabels(self.invar_keys)            
         else:
-            ax.bar([i for i in range(len(self.pSNR))], self.pSNR)
+            ax.bar(self.invar_keys, self.pSNR, label = self.invar_keys)
             title_str = 'Voxel-wise pSNR'; identifier = 'pSNR_vw'
         #---------------------------------------------------------
-        # plot options:    
-        ax.set_xticklabels(self.invar_keys)
+        # plot options:
         plt.title(title_str)
-        plt.show()
         #---------------------------------------------------------
         # save figure:
         if save:
@@ -319,7 +318,8 @@ class QTI_Fit_Dataset():
                     makedirs(out_pn)
             else:
                 out_pn = self.out_path          
-            plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')      
+            plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
+        plt.show()
 
 def read_mat(file_path, invar_keys):
     # always pass list as file_path, even when only one file
