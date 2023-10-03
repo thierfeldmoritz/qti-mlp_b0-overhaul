@@ -250,7 +250,7 @@ class QTI_Fit_Dataset():
         pass
 
     def plot_diffs(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False,\
-                    vmax = None, vmin = None, out_dir = None):
+                    vmax = None, vmin = None, out_dir = None, skip_plot = False):
         # reference of sliders must be handed thru/returned.. dirty, many fig, ax, line instances..?
         # return them as well, how to better manage?
         # save to .nii?
@@ -303,6 +303,7 @@ class QTI_Fit_Dataset():
 
             #---------------------------------------------------------
             # save figures:
+            # option to pass window and store in filename here:
             if save:
                 if vmax and vmin is not None:
                     w_str = ('w_{:.2f}_{:.2f}_'.format(vmax, vmin)).replace('.','_')
@@ -311,38 +312,40 @@ class QTI_Fit_Dataset():
                 plt.imsave(os.path.join(out_pn, 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key),\
                             data[file_ind, slice_ind, ..., invar_ind], vmax = vmax , vmin = vmin,\
                                 cmap = 'turbo')
+            if skip_plot:
+                return None, None
+            else:
+                figs.append(plt.figure(figsize =(10, 7)))
+                axs.append(figs[ind].add_subplot(111))
+                lines.append(\
+                    axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'turbo'\
+                            ))
+                axs[ind].axis('off')
+                axs[ind].set_title(diff + ' diff ' + key)
+                figs[ind].colorbar(lines[ind])
 
-            figs.append(plt.figure(figsize =(10, 7)))
-            axs.append(figs[ind].add_subplot(111))
-            lines.append(\
-                axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'turbo'\
-                        ))
-            axs[ind].axis('off')
-            axs[ind].set_title(diff + ' diff ' + key)
-            figs[ind].colorbar(lines[ind])
+                #---------------------------------------------------------
+                # sliders:    
+                ax_file = figs[ind].add_axes([0.05, 0.15, 0.0225, 0.63])
+                ax_slice = figs[ind].add_axes([0.15, 0.15, 0.0225, 0.63])
+                sldrs_file.append(Slider(ax_file, key + ' file index', 0, self.abs_diff.size(0), valinit=file_ind, orientation='vertical', valfmt='%d'))
+                sldrs_slice.append(Slider(ax_slice, ' slice index', 0, self.abs_diff.size(1), valinit=slice_ind, orientation='vertical', valfmt='%d'))
 
-            #---------------------------------------------------------
-            # sliders:    
-            ax_file = figs[ind].add_axes([0.05, 0.15, 0.0225, 0.63])
-            ax_slice = figs[ind].add_axes([0.15, 0.15, 0.0225, 0.63])
-            sldrs_file.append(Slider(ax_file, key + ' file index', 0, self.abs_diff.size(0), valinit=file_ind, orientation='vertical', valfmt='%d'))
-            sldrs_slice.append(Slider(ax_slice, ' slice index', 0, self.abs_diff.size(1), valinit=slice_ind, orientation='vertical', valfmt='%d'))
+                def update(val):
+                    for n, (line, fig) in enumerate(zip(lines, figs)):
+                        line.set_data(data[int(sldrs_file[n].val), int(sldrs_slice[n].val), ..., n])
+                        fig.canvas.draw_idle()
 
-            def update(val):
-                for n, (line, fig) in enumerate(zip(lines, figs)):
-                    line.set_data(data[int(sldrs_file[n].val), int(sldrs_slice[n].val), ..., n])
-                    fig.canvas.draw_idle()
+                sldrs_file[ind].on_changed(update)
+                sldrs_slice[ind].on_changed(update)
 
-            sldrs_file[ind].on_changed(update)
-            sldrs_slice[ind].on_changed(update)
+            # reference must be returned, otherwise slider unresponsive
 
-        # reference must be returned, otherwise slider unresponsive
-
-        
-            # plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
+            
+                # plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
 
 
-        return sldrs_file, sldrs_slice
+            return sldrs_file, sldrs_slice
 
     def nRMSE_boxplot(self, save = False, out_dir = None):
         fig = plt.figure(figsize =(10, 7))
