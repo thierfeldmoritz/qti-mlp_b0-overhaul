@@ -1,4 +1,11 @@
+#-------------------------------------------------------------------------------------
+# script to run performance evaluation for QTI fits/prediction
+# might be better in a jupyter notebook..
+#-------------------------------------------------------------------------------------
+# imports
+
 from Eval_metrics import QTI_Fit_Dataset
+import matplotlib.pyplot as plt
 
 #-------------------------------------------------------------------------------------
 # paths
@@ -55,7 +62,10 @@ ds_eval.compute_pSNR()
 
 
 # ds_eval.nRMSE_boxplot(save=True, out_dir='nRMSE_plots')
-ds_eval.pSNR_boxplot(save=True, out_dir='nRMSE_plots')
+# ds_eval.pSNR_boxplot(save=True, out_dir='nRMSE_plots')
+
+# toggle options: diff = 'rel', 'abs' (default = '' for diff)
+sldrs_file, sldrs_slice = ds_eval.plot_diffs()
 print('piss')
 # ds_eval.save_nRMSE(out_dir='nRMSE')
 

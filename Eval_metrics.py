@@ -12,7 +12,7 @@ import numpy as np
 import scipy.io as sio
 import matplotlib.pyplot as plt
 import matplotlib
-from matplotlib.pyplot import hist
+from matplotlib.widgets import Slider
 
 #-------------------------------------------------------------------------------------
 # plot settings:
@@ -29,6 +29,10 @@ matplotlib.rc('legend', fontsize=MEDIUM_SIZE)    # legend fontsize
 matplotlib.rc('figure', titlesize=BIGGER_SIZE)
 matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
 
+colors = ['darkred', 'indianred', 'salmon', 'goldenrod', 'y', 'lightgreen', 'mediumaquamarine', 'lightsteelblue', 'steelblue', 'midnightblue', 'indigo']
+colors2 = ['lightgreen', 'mediumaquamarine', 'skyblue', 'steelblue', 'mediumblue' ,'midnightblue', 'indigo']
+# colors = ['darkred', 'indianred', 'salmon', 'tan', 'darkkhaki', 'lightgreen', 'mediumaquamarine', 'c', 'lightsteelblue', 'steelblue', 'midnightblue']
+# colors2 = ['lightgreen', 'mediumaquamarine', 'c', 'cadetblue', 'steelblue', 'slateblue', 'blue', 'darkslateblue','navy', 'indigo']
 
 #-------------------------------------------------------------------------------------
 # QTI_Fit_Dataset class
@@ -245,13 +249,62 @@ class QTI_Fit_Dataset():
     def compute_SSIM(self, save = False):
         pass
 
-    def plot_abs_diff(self, save = False):
-        # imshow? save to .nii?
-        # sliders to toggle file and slice?
-        pass
+    def plot_diffs(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False, out_dir = None):
+        # reference of sliders must be handed thru/returned.. dirty, many fig, ax, line instances..?
+        # return them as well, how to better manage?
+        # save to .nii?
+        #---------------------------------------------------------
+        # prepare options and inputs:
+        if diff == '':
+            if self.abs_diff is None:
+                self.compute_diff()
+            data = self.diff
+        elif diff == 'abs':
+            if self.abs_diff is None:
+                self.compute_abs_diff()
+            data = self.abs_diff
+        elif diff == 'rel':
+            if self.rel_diff is None:
+                self.compute_rel_diff()
+        else:
+            raise('Invalid option for diff.')
+        #---------------------------------------------------------
+        if slice_ind is None:
+            slice_ind = self.abs_diff.size(1)//2
+        if invar_key is None:
+            invar_key = self.invar_keys
+        elif ~isinstance(invar_key, list):
+            invar_key = [invar_key]
+        #---------------------------------------------------------
+        # plot:
+        # for now, list of slider objects created, such that each
+        # figure can be toggled individually, to sync up, only create one set of sliders
+        figs = []; axs = []; lines = []; sldrs_file = []; sldrs_slice = []; 
+        for ind, key in enumerate(invar_key):
+            try:
+                invar_ind = self.invar_keys.index(key)
+            except:
+                print('Invar_key unknown.')
+            figs.append(plt.figure(figsize =(10, 7)))
+            axs.append(figs[ind].add_subplot(111))
+            lines.append(\
+                axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'turbo'\
+                        ))
+            ax_file = figs[ind].add_axes([0.05, 0.15, 0.0225, 0.63])
+            ax_slice = figs[ind].add_axes([0.15, 0.15, 0.0225, 0.63])
+            sldrs_file.append(Slider(ax_file, key + ' file index', 0, self.abs_diff.size(0), valinit=file_ind, orientation='vertical', valfmt='%d'))
+            sldrs_slice.append(Slider(ax_slice, ' slice index', 0, self.abs_diff.size(1), valinit=slice_ind, orientation='vertical', valfmt='%d'))
 
-    def plot_rel_diff(self, save = False):
-        pass
+            def update(val):
+                for n, (line, fig) in enumerate(zip(lines, figs)):
+                    line.set_data(data[int(sldrs_file[n].val), int(sldrs_slice[n].val), ..., n])
+                    fig.canvas.draw_idle()
+
+            sldrs_file[ind].on_changed(update)
+            sldrs_slice[ind].on_changed(update)
+
+        # reference must be returned, otherwise slider unresponsive
+        return sldrs_file, sldrs_slice
 
     def nRMSE_boxplot(self, save = False, out_dir = None):
         fig = plt.figure(figsize =(10, 7))
