@@ -309,8 +309,8 @@ class QTI_Fit_Dataset():
                     w_str = ('w_{:.2f}_{:.2f}_'.format(vmax, vmin)).replace('.','_')
                 else:
                     w_str = ''                
-                plt.imsave(os.path.join(out_pn, 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key),\
-                            data[file_ind, slice_ind, ..., invar_ind], vmax = vmax , vmin = vmin,\
+                plt.imsave(os.path.join(out_pn, 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.pdf'),\
+                            data[file_ind, slice_ind, ..., invar_ind], format='pdf', dpi=1200, vmax = vmax , vmin = vmin,\
                                 cmap = 'turbo')
             if skip_plot:
                 return None, None
