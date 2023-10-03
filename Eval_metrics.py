@@ -53,12 +53,10 @@ class QTI_Fit_Dataset():
         self.diff = None
         self.abs_diff = None
         self.rel_diff = None
-        self.abs_diff = None
 
         self.nRMSE = None
         self.pSNR = None
         self.SSIM = None
-
 
         if slice_ind == None:
             self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
@@ -139,7 +137,7 @@ class QTI_Fit_Dataset():
     def compute_abs_diff(self):
         if self.diff is None:
             self.compute_diff()
-        self.abs_diff = torch.abs(self.diff)
+        self.abs_diff = torch.abs(self.diff)   
 
     def save_abs_diff(self, sep_files = False, out_dir = None):
         if out_dir is not None:
@@ -177,11 +175,11 @@ class QTI_Fit_Dataset():
                 {'rel_diff': self.rel_diff.detach().cpu().numpy()})  
 
     def compute_nRMSE(self):
+        # changed calc. to not scale with n, analogous to pSNR
         nRSE = torch.square(self.rel_diff)
         nRSE[~self.mask] = 0.0
         if self.slice_wise:
             # Summe über (x,y), nRMSE output hat dim (file, z, invar)
-            # this def of nRMSE scales with n...?
             dim=(2,3)
         elif self.brain_wise:
             # Summe über (z,x,y), nRMSE output hat dim (file, invar)
@@ -189,8 +187,9 @@ class QTI_Fit_Dataset():
         elif self.voxel_wise:
             # Summe über (file,z,x,y), nRMSE output hat dim (invar)
             dim=(0,1,2,3)
-        self.nRMSE = torch.sqrt(torch.sum(nRSE, dim=dim))
-        del nRSE
+        n = torch.count_nonzero(self.mask,  dim=dim)
+        self.nRMSE = torch.sqrt(torch.multiply(n,torch.sum(nRSE, dim=dim)))
+        del nRSE, n
 
     def save_nRMSE(self, out_dir = None):
             if out_dir is not None:
@@ -221,6 +220,9 @@ class QTI_Fit_Dataset():
         n = torch.count_nonzero(self.mask,  dim=dim)
         max_y_target_sq = torch.square(torch.amax(self.y_target, dim=dim))
         self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target_sq,MSE)))
+        # # fix for excluded slices (MSE = 0 everywhere) and slice_wise:
+        # if self.slice_wise:
+        #     self.pSNR= self.pSNR[:,torch.sum(MSE, dim=(2)) != 0, ...]
         del RSE, MSE, n, max_y_target_sq
 
     def save_pSNR(self, out_dir = None):
@@ -257,9 +259,34 @@ class QTI_Fit_Dataset():
         elif self.brain_wise:
             # first dim in boxplot is label index, second is data
             data = torch.permute(self.nRMSE, (1,0))
+            title_str = 'Brain-wise nRMSE'
         elif self.slice_wise:
             data = torch.permute(torch.flatten(self.nRMSE, end_dim=1), (1,0))
+            title_str = 'Slice-wise nRMSE'
         bp = ax.boxplot(data, patch_artist = True)
+        ax.set_xticklabels(self.invar_keys)
+        plt.title(title_str)
+        plt.show()
+
+    def pSNR_boxplot(self, save = False):
+        fig = plt.figure(figsize =(10, 7))
+        ax = fig.add_subplot(111)
+        if self.voxel_wise:
+            ax.bar([i for i in range(len(self.pSNR))], self.pSNR)
+            return
+        elif self.brain_wise:
+            # first dim in boxplot is label index, second is data
+            data = torch.permute(self.pSNR, (1,0))
+            title_str = 'Brain-wise pSNR'
+        elif self.slice_wise:
+            data = torch.permute(torch.flatten(self.pSNR, end_dim=1), (1,0))
+            # fix for excluded slices (MSE = 0 everywhere) and slice_wise:
+            data = data[:,~torch.isnan(torch.sum(data,dim=0))]
+            title_str = 'Slice-wise pSNR'
+        bp = ax.boxplot(data, patch_artist = True)
+        ax.set_xticklabels(self.invar_keys)
+        plt.title(title_str)
+        plt.show()
 
 def read_mat(file_path, invar_keys):
     # always pass list as file_path, even when only one file
