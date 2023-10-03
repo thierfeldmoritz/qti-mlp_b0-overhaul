@@ -6,16 +6,25 @@ from Eval_metrics import QTI_Fit_Dataset
 pred_path = [\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/qtip_sub_min_pp_pipe_2/dps3.mat',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/qtip_sub_min_pp_pipe_2/dps3.mat',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/qtip_sub_min_pp_pipe_2/dps3.mat',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/qtip_sub_min_pp_pipe_2/dps3.mat',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/qtip_sub_min_pp_pipe_2/dps3.mat',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/qtip_sub_min_pp_pipe_2/dps3.mat',\
             ]
 target_path = [\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/qtip_full_pipe_2/dps3.mat',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/qtip_full_pipe_2/dps3.mat',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/qtip_full_pipe_2/dps3.mat',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/qtip_full_pipe_2/dps3.mat',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/qtip_full_pipe_2/dps3.mat',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/qtip_full_pipe_2/dps3.mat',\
             ]
 mask_path = [\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/manual_mask.nii.gz',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/manual_mask.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/manual_mask.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/manual_mask.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/manual_mask.nii.gz',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/manual_mask.nii.gz',\
             ]
 
@@ -41,19 +50,19 @@ ds_eval.mask_zero_vals()
 # perform calculations:
 ds_eval.compute_abs_diff()
 ds_eval.compute_rel_diff()
-# ds_eval.compute_nRMSE()
-# ds_eval.compute_pSNR()
+ds_eval.compute_nRMSE()
+ds_eval.compute_pSNR()
+
+ds_eval.nRMSE_boxplot(save=True, out_dir='nRMSE_plots')
+# ds_eval.pSNR_boxplot()
+print('piss')
+
 # ds_eval.save_nRMSE(out_dir='nRMSE')
 
 ds_eval.set_brain_wise(False)
 ds_eval.set_slice_wise(True)
 ds_eval.compute_nRMSE()
 ds_eval.compute_pSNR()
-
-
-# ds_eval.nRMSE_boxplot()
-ds_eval.pSNR_boxplot()
-print('piss')
 
 ds_eval.set_slice_wise(False)
 ds_eval.compute_nRMSE()

@@ -17,14 +17,17 @@ from matplotlib.pyplot import hist
 #-------------------------------------------------------------------------------------
 # plot settings:
 SMALL_SIZE = 8
+MEDIUM_SIZE = 10
+BIGGER_SIZE = 12
 
-matplotlib.rc('font', size=SMALL_SIZE)          # controls default text sizes
-matplotlib.rc('axes', titlesize=SMALL_SIZE)     # fontsize of the axes title
-matplotlib.rc('axes', labelsize=SMALL_SIZE)    # fontsize of the x and y labels
-matplotlib.rc('xtick', labelsize=SMALL_SIZE)    # fontsize of the tick labels
-matplotlib.rc('ytick', labelsize=SMALL_SIZE)    # fontsize of the tick labels
-matplotlib.rc('legend', fontsize=SMALL_SIZE)    # legend fontsize
-matplotlib.rc('legend', markerscale=SMALL_SIZE)
+matplotlib.rc('font', size=MEDIUM_SIZE)          # controls default text sizes
+matplotlib.rc('axes', titlesize=BIGGER_SIZE)     # fontsize of the axes title
+matplotlib.rc('axes', labelsize=MEDIUM_SIZE)    # fontsize of the x and y labels
+matplotlib.rc('xtick', labelsize=MEDIUM_SIZE)    # fontsize of the tick labels
+matplotlib.rc('ytick', labelsize=MEDIUM_SIZE)    # fontsize of the tick labels
+matplotlib.rc('legend', fontsize=MEDIUM_SIZE)    # legend fontsize
+matplotlib.rc('figure', titlesize=BIGGER_SIZE)
+matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
 
 
 #-------------------------------------------------------------------------------------
@@ -250,43 +253,73 @@ class QTI_Fit_Dataset():
     def plot_rel_diff(self, save = False):
         pass
 
-    def nRMSE_boxplot(self, save = False):
+    def nRMSE_boxplot(self, save = False, out_dir = None):
         fig = plt.figure(figsize =(10, 7))
         ax = fig.add_subplot(111)
-        if self.voxel_wise:
-            ax.bar([i for i in range(len(self.nRMSE))], self.nRMSE)
-            return
-        elif self.brain_wise:
+        #---------------------------------------------------------
+        # different cases:        
+        if self.brain_wise:
             # first dim in boxplot is label index, second is data
             data = torch.permute(self.nRMSE, (1,0))
-            title_str = 'Brain-wise nRMSE'
+            title_str = 'Brain-wise nRMSE'; identifier = 'nRMSE_bw'
         elif self.slice_wise:
             data = torch.permute(torch.flatten(self.nRMSE, end_dim=1), (1,0))
-            title_str = 'Slice-wise nRMSE'
-        bp = ax.boxplot(data, patch_artist = True)
+            title_str = 'Slice-wise nRMSE'; identifier = 'nRMSE_sw'
+        if not self.voxel_wise:
+            bp = ax.boxplot(data, patch_artist = True)
+        else:
+            ax.bar([i for i in range(len(self.nRMSE))], self.nRMSE)
+            title_str = 'Voxel-wise nRMSE'; identifier = 'nRMSE_vw'
+        #---------------------------------------------------------
+        # plot options:            
         ax.set_xticklabels(self.invar_keys)
         plt.title(title_str)
-        plt.show()
+        #---------------------------------------------------------
+        # save figure:                   
+        if save:
+            if out_dir is not None:
+                out_pn = os.path.join(self.out_path, out_dir)
+                if not os.path.exists(out_pn):
+                    makedirs(out_pn)
+            else:
+                out_pn = self.out_path          
+            plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
+        plt.show()  
 
-    def pSNR_boxplot(self, save = False):
+    def pSNR_boxplot(self, save = False, out_dir = None):
         fig = plt.figure(figsize =(10, 7))
         ax = fig.add_subplot(111)
-        if self.voxel_wise:
-            ax.bar([i for i in range(len(self.pSNR))], self.pSNR)
-            return
-        elif self.brain_wise:
+        #---------------------------------------------------------
+        # different cases:
+        if self.brain_wise:
             # first dim in boxplot is label index, second is data
             data = torch.permute(self.pSNR, (1,0))
-            title_str = 'Brain-wise pSNR'
+            title_str = 'Brain-wise pSNR'; identifier = 'pSNR_bw'
         elif self.slice_wise:
             data = torch.permute(torch.flatten(self.pSNR, end_dim=1), (1,0))
             # fix for excluded slices (MSE = 0 everywhere) and slice_wise:
             data = data[:,~torch.isnan(torch.sum(data,dim=0))]
-            title_str = 'Slice-wise pSNR'
-        bp = ax.boxplot(data, patch_artist = True)
+            title_str = 'Slice-wise pSNR'; identifier = 'pSNR_sw'
+        if not self.voxel_wise:
+            bp = ax.boxplot(data, patch_artist = True)
+        else:
+            ax.bar([i for i in range(len(self.pSNR))], self.pSNR)
+            title_str = 'Voxel-wise pSNR'; identifier = 'pSNR_vw'
+        #---------------------------------------------------------
+        # plot options:    
         ax.set_xticklabels(self.invar_keys)
         plt.title(title_str)
         plt.show()
+        #---------------------------------------------------------
+        # save figure:
+        if save:
+            if out_dir is not None:
+                out_pn = os.path.join(self.out_path, out_dir)
+                if not os.path.exists(out_pn):
+                    makedirs(out_pn)
+            else:
+                out_pn = self.out_path          
+            plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')      
 
 def read_mat(file_path, invar_keys):
     # always pass list as file_path, even when only one file
