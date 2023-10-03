@@ -29,8 +29,8 @@ matplotlib.rc('legend', fontsize=MEDIUM_SIZE)    # legend fontsize
 matplotlib.rc('figure', titlesize=BIGGER_SIZE)
 matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
 
-colors = ['darkred', 'indianred', 'salmon', 'goldenrod', 'y', 'lightgreen', 'mediumaquamarine', 'lightsteelblue', 'steelblue', 'midnightblue', 'indigo']
-colors2 = ['lightgreen', 'mediumaquamarine', 'skyblue', 'steelblue', 'mediumblue' ,'midnightblue', 'indigo']
+# colors = ['darkred', 'indianred', 'salmon', 'goldenrod', 'y', 'lightgreen', 'mediumaquamarine', 'lightsteelblue', 'steelblue', 'midnightblue', 'indigo']
+# colors2 = ['lightgreen', 'mediumaquamarine', 'skyblue', 'steelblue', 'mediumblue' ,'midnightblue', 'indigo']
 # colors = ['darkred', 'indianred', 'salmon', 'tan', 'darkkhaki', 'lightgreen', 'mediumaquamarine', 'c', 'lightsteelblue', 'steelblue', 'midnightblue']
 # colors2 = ['lightgreen', 'mediumaquamarine', 'c', 'cadetblue', 'steelblue', 'slateblue', 'blue', 'darkslateblue','navy', 'indigo']
 
@@ -124,62 +124,53 @@ class QTI_Fit_Dataset():
         self.mask = torch.logical_and(self.mask, mask)
 
     def compute_diff(self):
-        self.diff = torch.subtract(self.y_target,self.y_pred)
-
-    def save_diff(self, sep_files = False, out_dir = None):
-        if out_dir is not None:
-            out_pn = os.path.join(self.out_path, out_dir)
-            if not os.path.exists(out_pn):
-                makedirs(out_pn)
-        else:
-            out_pn = self.out_path
-        if sep_files:
-            for file_ind in range(self.diff.size()[0]):
-                sio.savemat(out_pn + 'diff_f' + str(file_ind+1) + '.mat',\
-                    {'diff': self.diff[file_ind, ...].detach().cpu().numpy()})
-        else:
-            sio.savemat(os.path.join(out_pn + 'diff' + '.mat'),\
-                {'diff': self.diff.detach().cpu().numpy()})      
+        self.diff = torch.subtract(self.y_target,self.y_pred)    
 
     def compute_abs_diff(self):
         if self.diff is None:
             self.compute_diff()
         self.abs_diff = torch.abs(self.diff)   
-
-    def save_abs_diff(self, sep_files = False, out_dir = None):
+ 
+    def save_diff_2_mat(self, diff='', sep_files = False, sep_invars = False, out_dir = None):
         if out_dir is not None:
             out_pn = os.path.join(self.out_path, out_dir)
             if not os.path.exists(out_pn):
                 makedirs(out_pn)
         else:
             out_pn = self.out_path
-        if sep_files:
-            for file_ind in range(self.abs_diff.size()[0]):
-                sio.savemat(out_pn + 'abs_diff_f' + str(file_ind+1) + '.mat',\
-                    {'abs_diff': self.abs_diff[file_ind, ...].detach().cpu().numpy()})
+        #---------------------------------------------------------
+        # prepare options and inputs:
+        if diff == '':
+            if self.abs_diff is None:
+                self.compute_diff()
+            data = self.diff
+        elif diff == 'abs':
+            if self.abs_diff is None:
+                self.compute_abs_diff()
+            data = self.abs_diff
+        elif diff == 'rel':
+            if self.rel_diff is None:
+                self.compute_rel_diff()
         else:
-            sio.savemat(os.path.join(out_pn + 'abs_diff' + '.mat'),\
-                {'abs_diff': self.abs_diff.detach().cpu().numpy()}) 
+            raise('Invalid option for diff.')
+        #---------------------------------------------------------
+        if sep_files:
+            for file_ind in range(self.abs_diff.size(0)):
+                if sep_invars:
+                    for invar_ind, invar in enumerate(self.invar_keys):
+                        sio.savemat(os.path.join(out_pn, diff + 'diff' + 'f{}_'.format(file_ind+1) + invar + '.mat'),\
+                            {'abs_diff': self.abs_diff[file_ind, ..., invar_ind].detach().cpu().numpy()})
+                else:
+                    sio.savemat(os.path.join(out_pn, diff + 'diff' + 'f{}_'.format(file_ind+1) + '.mat'),\
+                        {'abs_diff': self.abs_diff[file_ind, ...].detach().cpu().numpy()})
+        else:
+            sio.savemat(os.path.join(out_pn, diff + 'diff' + '.mat'),\
+                {'abs_diff': self.abs_diff.detach().cpu().numpy()})
 
     def compute_rel_diff(self):
         if self.abs_diff is None:
             self.compute_abs_diff()
         self.rel_diff = torch.divide(self.abs_diff, torch.abs(self.y_target))
-
-    def save_rel_diff(self, sep_files = False, out_dir = None):
-        if out_dir is not None:
-            out_pn = os.path.join(self.out_path, out_dir)
-            if not os.path.exists(out_pn):
-                makedirs(out_pn)
-        else:
-            out_pn = self.out_path
-        if sep_files:
-            for file_ind in range(self.rel_diff.size()[0]):
-                sio.savemat(out_pn + 'rel_diff_f' + str(file_ind+1) + '.mat',\
-                    {'rel_diff': self.rel_diff[file_ind, ...].detach().cpu().numpy()})
-        else:
-            sio.savemat(os.path.join(out_pn + 'rel_diff' + '.mat'),\
-                {'rel_diff': self.rel_diff.detach().cpu().numpy()})  
 
     def compute_nRMSE(self):
         # changed calc. to not scale with n, analogous to pSNR
@@ -307,9 +298,10 @@ class QTI_Fit_Dataset():
                 if vmax and vmin is not None:
                     w_str = ('w_{:.2f}_{:.2f}_'.format(vmax, vmin)).replace('.','_')
                 else:
-                    w_str = ''                
+                    w_str = ''
+                # imsave and pdf do not seem to work
                 plt.imsave(os.path.join(out_pn, diff + 'diff ' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.pdf'),\
-                            data[file_ind, slice_ind, ..., invar_ind], format='pdf', dpi=1200, vmax = vmax , vmin = vmin,\
+                            data[file_ind, slice_ind, ..., invar_ind], format='pdf', dpi=300, vmax = vmax , vmin = vmin,\
                                 cmap = 'turbo')
             if skip_plot:
                 return None, None
@@ -327,8 +319,8 @@ class QTI_Fit_Dataset():
                 # sliders:    
                 ax_file = figs[ind].add_axes([0.05, 0.15, 0.0225, 0.63])
                 ax_slice = figs[ind].add_axes([0.15, 0.15, 0.0225, 0.63])
-                sldrs_file.append(Slider(ax_file, key + ' file index', 0, self.abs_diff.size(0), valinit=file_ind, orientation='vertical', valfmt='%d'))
-                sldrs_slice.append(Slider(ax_slice, ' slice index', 0, self.abs_diff.size(1), valinit=slice_ind, orientation='vertical', valfmt='%d'))
+                sldrs_file.append(Slider(ax_file, key + ' file index', 0, self.abs_diff.size(0)-1, valinit=file_ind, orientation='vertical', valfmt='%d'))
+                sldrs_slice.append(Slider(ax_slice, ' slice index', 0, self.abs_diff.size(1)-1, valinit=slice_ind, orientation='vertical', valfmt='%d'))
 
                 def update(val):
                     for n, (line, fig) in enumerate(zip(lines, figs)):
@@ -369,11 +361,12 @@ class QTI_Fit_Dataset():
         else:
             raise('Invalid option for diff.')
         #---------------------------------------------------------
-        for file_ind in data.size(0):
+        for file_ind in range(data.size(0)):
             affine = self.affines_target[file_ind]
             for invar_ind, invar in enumerate(self.invar_keys):
-                output_img = nib.Nifti1Image(data[file_ind, ..., invar_ind], affine)
-                nib.save(output_img, os.path.join(out_pn, diff + 'diff ' + 'f{}_'.format(file_ind) + invar + '.nii'))
+                output_img = nib.Nifti1Image(data[file_ind, ..., invar_ind].detach().cpu().numpy(), affine)
+                nib.save(output_img, os.path.join(out_pn, diff + 'diff' + 'f{}_'.format(file_ind) + invar + '.nii'))
+        del data
 
     def nRMSE_boxplot(self, save = False, out_dir = None):
         # how to manage multiple figures better?
@@ -457,7 +450,7 @@ def read_mat(file_path, invar_keys):
                 values.append(container['dps'][key][0,0])
             data.append(values)
             nii_h = container['dps']['nii_h'][0,0][0,0]
-            affines.append(np.transpose(np.concatenate((nii_h['srow_x'], nii_h['srow_y'], nii_h['srow_z']), axis=-1)))
+            affines.append(np.transpose(np.concatenate((nii_h['srow_x'], nii_h['srow_y'], nii_h['srow_z'], np.array([0, 0, 0, 1])[:, None]), axis=-1)))
         data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
         # dim order: (file/head, slice z, x, y, n_invar)
     else:
@@ -475,3 +468,54 @@ def read_mask_nii(file_path):
     else:
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
+
+'''
+obsolete:
+    def save_diff(self, sep_files = False, out_dir = None):
+        if out_dir is not None:
+            out_pn = os.path.join(self.out_path, out_dir)
+            if not os.path.exists(out_pn):
+                makedirs(out_pn)
+        else:
+            out_pn = self.out_path
+        if sep_files:
+            for file_ind in range(self.diff.size()[0]):
+                sio.savemat(out_pn + 'diff_f' + str(file_ind+1) + '.mat',\
+                    {'diff': self.diff[file_ind, ...].detach().cpu().numpy()})
+        else:
+            sio.savemat(os.path.join(out_pn + 'diff' + '.mat'),\
+                {'diff': self.diff.detach().cpu().numpy()})
+
+    def save_abs_diff(self, sep_files = False, out_dir = None):
+        if out_dir is not None:
+            out_pn = os.path.join(self.out_path, out_dir)
+            if not os.path.exists(out_pn):
+                makedirs(out_pn)
+        else:
+            out_pn = self.out_path
+        if sep_files:
+            for file_ind in range(self.abs_diff.size(0)):
+                sio.savemat(os.path.join(out_pn, 'abs_diff_f' + str(file_ind+1) + '.mat'),\
+                    {'abs_diff': self.abs_diff[file_ind, ...].detach().cpu().numpy()})
+        else:
+            sio.savemat(os.path.join(out_pn, 'abs_diff' + '.mat'),\
+                {'abs_diff': self.abs_diff.detach().cpu().numpy()})
+            
+    def save_rel_diff(self, sep_files = False, out_dir = None):
+        if out_dir is not None:
+            out_pn = os.path.join(self.out_path, out_dir)
+            if not os.path.exists(out_pn):
+                makedirs(out_pn)
+        else:
+            out_pn = self.out_path
+        if sep_files:
+            for file_ind in range(self.rel_diff.size()[0]):
+                sio.savemat(out_pn + 'rel_diff_f' + str(file_ind+1) + '.mat',\
+                    {'rel_diff': self.rel_diff[file_ind, ...].detach().cpu().numpy()})
+        else:
+            sio.savemat(os.path.join(out_pn + 'rel_diff' + '.mat'),\
+                {'rel_diff': self.rel_diff.detach().cpu().numpy()})
+
+'''
+
+   
