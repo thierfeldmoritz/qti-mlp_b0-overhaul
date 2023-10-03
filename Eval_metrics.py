@@ -249,7 +249,8 @@ class QTI_Fit_Dataset():
     def compute_SSIM(self, save = False):
         pass
 
-    def plot_diffs(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False, out_dir = None):
+    def plot_diffs(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False,\
+                    vmax = None, vmin = None, out_dir = None):
         # reference of sliders must be handed thru/returned.. dirty, many fig, ax, line instances..?
         # return them as well, how to better manage?
         # save to .nii?
@@ -268,6 +269,15 @@ class QTI_Fit_Dataset():
                 self.compute_rel_diff()
         else:
             raise('Invalid option for diff.')
+        #---------------------------------------------------------
+        # save figures:
+        if save:
+            if out_dir is not None:
+                out_pn = os.path.join(self.out_path, out_dir)
+                if not os.path.exists(out_pn):
+                    makedirs(out_pn)
+            else:
+                out_pn = self.out_path  
         #---------------------------------------------------------
         # for some reason, physical x,y are interchanged here..
         data = torch.flip(torch.permute(data, dims=(0, 1, 3, 2, 4)), dims=[2])
@@ -290,6 +300,18 @@ class QTI_Fit_Dataset():
                 invar_ind = self.invar_keys.index(key)
             except:
                 print('Invar_key unknown.')
+
+            #---------------------------------------------------------
+            # save figures:
+            if save:
+                if vmax and vmin is not None:
+                    w_str = ('w_{:.2f}_{:.2f}_'.format(vmax, vmin)).replace('.','_')
+                else:
+                    w_str = ''                
+                plt.imsave(os.path.join(out_pn, 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key),\
+                            data[file_ind, slice_ind, ..., invar_ind], vmax = vmax , vmin = vmin,\
+                                cmap = 'turbo')
+
             figs.append(plt.figure(figsize =(10, 7)))
             axs.append(figs[ind].add_subplot(111))
             lines.append(\
@@ -298,6 +320,7 @@ class QTI_Fit_Dataset():
             axs[ind].axis('off')
             axs[ind].set_title(diff + ' diff ' + key)
             figs[ind].colorbar(lines[ind])
+
             #---------------------------------------------------------
             # sliders:    
             ax_file = figs[ind].add_axes([0.05, 0.15, 0.0225, 0.63])
@@ -314,6 +337,11 @@ class QTI_Fit_Dataset():
             sldrs_slice[ind].on_changed(update)
 
         # reference must be returned, otherwise slider unresponsive
+
+        
+            # plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
+
+
         return sldrs_file, sldrs_slice
 
     def nRMSE_boxplot(self, save = False, out_dir = None):
