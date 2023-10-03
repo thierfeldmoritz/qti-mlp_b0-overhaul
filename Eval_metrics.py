@@ -308,7 +308,7 @@ class QTI_Fit_Dataset():
                     w_str = ('w_{:.2f}_{:.2f}_'.format(vmax, vmin)).replace('.','_')
                 else:
                     w_str = ''                
-                plt.imsave(os.path.join(out_pn, 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.pdf'),\
+                plt.imsave(os.path.join(out_pn, diff + 'diff ' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.pdf'),\
                             data[file_ind, slice_ind, ..., invar_ind], format='pdf', dpi=1200, vmax = vmax , vmin = vmin,\
                                 cmap = 'turbo')
             if skip_plot:
@@ -353,7 +353,27 @@ class QTI_Fit_Dataset():
                 makedirs(out_pn)
         else:
             out_pn = self.out_path
-                
+        #---------------------------------------------------------
+        # prepare options and inputs:
+        if diff == '':
+            if self.abs_diff is None:
+                self.compute_diff()
+            data = self.diff
+        elif diff == 'abs':
+            if self.abs_diff is None:
+                self.compute_abs_diff()
+            data = self.abs_diff
+        elif diff == 'rel':
+            if self.rel_diff is None:
+                self.compute_rel_diff()
+        else:
+            raise('Invalid option for diff.')
+        #---------------------------------------------------------
+        for file_ind in data.size(0):
+            affine = self.affines_target[file_ind]
+            for invar_ind, invar in enumerate(self.invar_keys):
+                output_img = nib.Nifti1Image(data[file_ind, ..., invar_ind], affine)
+                nib.save(output_img, os.path.join(out_pn, diff + 'diff ' + 'f{}_'.format(file_ind) + invar + '.nii'))
 
     def nRMSE_boxplot(self, save = False, out_dir = None):
         # how to manage multiple figures better?
