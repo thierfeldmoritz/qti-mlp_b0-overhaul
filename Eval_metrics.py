@@ -269,6 +269,9 @@ class QTI_Fit_Dataset():
         else:
             raise('Invalid option for diff.')
         #---------------------------------------------------------
+        # for some reason, physical x,y are interchanged here..
+        data = torch.flip(torch.permute(data, dims=(0, 1, 3, 2, 4)), dims=[2])
+        #---------------------------------------------------------  
         if slice_ind is None:
             slice_ind = self.abs_diff.size(1)//2
         if invar_key is None:
@@ -279,6 +282,8 @@ class QTI_Fit_Dataset():
         # plot:
         # for now, list of slider objects created, such that each
         # figure can be toggled individually, to sync up, only create one set of sliders
+        #---------------------------------------------------------
+        # loop over invars, all relevant objects placed into lists:  
         figs = []; axs = []; lines = []; sldrs_file = []; sldrs_slice = []; 
         for ind, key in enumerate(invar_key):
             try:
@@ -290,6 +295,11 @@ class QTI_Fit_Dataset():
             lines.append(\
                 axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'turbo'\
                         ))
+            axs[ind].axis('off')
+            axs[ind].set_title(diff + ' diff ' + key)
+            figs[ind].colorbar(lines[ind])
+            #---------------------------------------------------------
+            # sliders:    
             ax_file = figs[ind].add_axes([0.05, 0.15, 0.0225, 0.63])
             ax_slice = figs[ind].add_axes([0.15, 0.15, 0.0225, 0.63])
             sldrs_file.append(Slider(ax_file, key + ' file index', 0, self.abs_diff.size(0), valinit=file_ind, orientation='vertical', valfmt='%d'))
