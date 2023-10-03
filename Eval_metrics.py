@@ -300,9 +300,9 @@ class QTI_Fit_Dataset():
                 else:
                     w_str = ''
                 # imsave and pdf do not seem to work
-                plt.imsave(os.path.join(out_pn, diff + 'diff ' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.pdf'),\
-                            data[file_ind, slice_ind, ..., invar_ind], format='pdf', dpi=300, vmax = vmax , vmin = vmin,\
-                                cmap = 'turbo')
+                plt.imsave(os.path.join(out_pn, diff + 'diff' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.png'),\
+                            data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), format='png', dpi=1200,\
+                                vmax = vmax , vmin = vmin, cmap = 'turbo')
             if skip_plot:
                 return None, None
             else:
