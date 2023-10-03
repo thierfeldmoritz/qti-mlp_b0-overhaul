@@ -46,8 +46,8 @@ class QTI_Fit_Dataset():
         if not os.path.exists(self.out_path):
             makedirs(self.out_path)
         self.invar_keys = invar_keys
-        self.y_pred, self.y_headers_pred = read_mat(pred_path, self.invar_keys)
-        self.y_target, self.y_headers_target = read_mat(target_path, self.invar_keys)
+        self.y_pred, self.affines_pred = read_mat(pred_path, self.invar_keys)
+        self.y_target, self.affines_target = read_mat(target_path, self.invar_keys)
         self.mask = read_mask_nii(mask_path)
 
         self.brain_wise = brain_wise
@@ -249,7 +249,7 @@ class QTI_Fit_Dataset():
     def compute_SSIM(self, save = False):
         pass
 
-    def plot_diffs(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False,\
+    def plot_diff(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False,\
                     vmax = None, vmin = None, out_dir = None, skip_plot = False):
         # reference of sliders must be handed thru/returned.. dirty, many fig, ax, line instances..?
         # return them as well, how to better manage?
@@ -346,7 +346,17 @@ class QTI_Fit_Dataset():
 
         return sldrs_file, sldrs_slice
 
+    def save_diff_2_nii(self, diff='', out_dir = None):
+        if out_dir is not None:
+            out_pn = os.path.join(self.out_path, out_dir)
+            if not os.path.exists(out_pn):
+                makedirs(out_pn)
+        else:
+            out_pn = self.out_path
+                
+
     def nRMSE_boxplot(self, save = False, out_dir = None):
+        # how to manage multiple figures better?
         fig = plt.figure(figsize =(10, 7))
         ax = fig.add_subplot(111)
         #---------------------------------------------------------
@@ -419,21 +429,20 @@ def read_mat(file_path, invar_keys):
     # eventually list content of dir or so
     if isinstance(file_path, list):
         data = []
-        nii_headers = []
+        affines = []
         for path in file_path:
             values = []
             container = sio.loadmat(path)
             for key in invar_keys:
                 values.append(container['dps'][key][0,0])
             data.append(values)
-            nii_headers.append(container['dps']['nii_h'])
-            # print(len(data))
-            # print(np.shape(values[0]))
+            nii_h = container['dps']['nii_h'][0,0][0,0]
+            affines.append(np.transpose(np.concatenate((nii_h['srow_x'], nii_h['srow_y'], nii_h['srow_z']), axis=-1)))
         data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
         # dim order: (file/head, slice z, x, y, n_invar)
     else:
         raise Exception("file_path argument has to be of type list.")
-    return torch.permute(torch.from_numpy(data), (0, 4, 2, 3, 1)), nii_headers
+    return torch.permute(torch.from_numpy(data), (0, 4, 2, 3, 1)), affines
 
 def read_mask_nii(file_path):
     # always pass list as file_path, even when only one file
