@@ -201,7 +201,8 @@ class QTI_Fit_Dataset():
             # Summe über (file,z,x,y), nRMSE output hat dim (invar)
             dim=(0,1,2,3)
         n = torch.count_nonzero(self.mask,  dim=dim)
-        self.nRMSE = torch.sqrt(torch.multiply(n,torch.sum(RSE, dim=dim)))
+        # carefull, 1/n introduces nan here, when entire slice is excluded in mask!
+        self.nRMSE = torch.sqrt(torch.multiply(1/n,torch.sum(RSE, dim=dim)))
         del RSE, n
 
     def save_nRMSE(self, out_dir = None):
@@ -404,6 +405,8 @@ class QTI_Fit_Dataset():
             title_str = 'Brain-wise nRMSE'; identifier = 'nRMSE_bw'
         elif self.slice_wise:
             data = torch.permute(torch.flatten(self.nRMSE, end_dim=1), (1,0))
+            # fix for excluded slices (n = 0, 1/n = nan) and slice_wise:
+            data = data[:,~torch.isnan(torch.sum(data,dim=0))]
             title_str = 'Slice-wise nRMSE'; identifier = 'nRMSE_sw'
         if not self.voxel_wise:
             bp = ax.boxplot(data, patch_artist = True)
