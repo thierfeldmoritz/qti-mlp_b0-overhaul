@@ -214,7 +214,7 @@ class QTI_Fit_Dataset():
             dim=(1,2,3)
         elif self.voxel_wise:
             dim=(0,1,2,3)
-        MSE = torch.sqrt(torch.sum(RSE, dim=dim))
+        MSE = torch.sum(RSE, dim=dim)
         n = torch.count_nonzero(self.mask,  dim=dim)
         max_y_target_sq = torch.square(torch.amax(self.y_target, dim=dim))
         self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target_sq,MSE)))
