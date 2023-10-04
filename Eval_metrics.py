@@ -40,10 +40,17 @@ matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
 #-------------------------------------------------------------------------------------
 # prepare QTI data and fit results for regression
 class QTI_Fit_Dataset():
-    def __init__(self, pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind = None, brain_wise = True, slice_wise = False):
+    def __init__(self, pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], out_path = None, out_dir = None, slice_ind = None, brain_wise = True, slice_wise = False):
         # inputs
         #---------------------------------------------------------
-        self.out_path = os.path.join(os.path.split(os.path.commonpath(target_path))[0], 'Performance_eval_' + datetime.now().strftime('%Y%m%d'))
+        if out_dir is None:
+            out_dir = 'Performance_eval_'
+        elif ~isinstance(out_dir, str):
+            raise Exception('Invalid input for out_dir.')
+        if out_path is None:
+            self.out_path = os.path.join(os.path.split(os.path.commonpath(target_path))[0], out_dir + datetime.now().strftime('%Y%m%d'))
+        else:
+            self.out_path = out_path
         if not os.path.exists(self.out_path):
             makedirs(self.out_path)
         self.invar_keys = invar_keys
@@ -124,6 +131,12 @@ class QTI_Fit_Dataset():
         mask = self.y_target != 0
         self.mask = torch.logical_and(self.mask, mask)
 
+    def mask_near_zero_vals(self, eps=1e-4):
+        # method to mask very small values, which can increase RMSE a lot
+        # only if no normalization is used, since it introduces neg. values inevitably
+        mask = self.y_target > eps
+        self.mask = torch.logical_and(self.mask, mask)
+
     def compute_diff(self):
         self.diff = torch.subtract(self.y_target,self.y_pred)    
 
@@ -175,8 +188,9 @@ class QTI_Fit_Dataset():
 
     def compute_nRMSE(self):
         # changed calc. to not scale with n, analogous to pSNR
-        nRSE = torch.square(self.rel_diff)
-        nRSE[~self.mask] = 0.0
+        # still seems to scale with n..
+        RSE = torch.square(self.rel_diff)
+        RSE[~self.mask] = 0.0
         if self.slice_wise:
             # Summe über (x,y), nRMSE output hat dim (file, z, invar)
             dim=(2,3)
@@ -187,8 +201,8 @@ class QTI_Fit_Dataset():
             # Summe über (file,z,x,y), nRMSE output hat dim (invar)
             dim=(0,1,2,3)
         n = torch.count_nonzero(self.mask,  dim=dim)
-        self.nRMSE = torch.sqrt(torch.multiply(n,torch.sum(nRSE, dim=dim)))
-        del nRSE, n
+        self.nRMSE = torch.sqrt(torch.multiply(n,torch.sum(RSE, dim=dim)))
+        del RSE, n
 
     def save_nRMSE(self, out_dir = None):
             if out_dir is not None:
@@ -259,6 +273,7 @@ class QTI_Fit_Dataset():
         elif diff == 'rel':
             if self.rel_diff is None:
                 self.compute_rel_diff()
+            data = self.rel_diff
         else:
             raise('Invalid option for diff.')
         #---------------------------------------------------------

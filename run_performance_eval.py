@@ -85,7 +85,7 @@ slice_ind = [[2, 23], [0, 23], [0, 22], [0, 23], [0, 23], [1, 23], [1, 23],\
 
 #-------------------------------------------------------------------------------------
 # create QTI_Fit_Dataset instance:
-ds_eval = QTI_Fit_Dataset(pred_path, target_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_c'], slice_ind=slice_ind)
+ds_eval = QTI_Fit_Dataset(pred_path, target_path, mask_path, invar_keys = ['C_MD'], slice_ind=slice_ind) # 's0', 'MD', 'FA', 'uFA', 'C_c'
 
 #-------------------------------------------------------------------------------------
 # perform preparations:
