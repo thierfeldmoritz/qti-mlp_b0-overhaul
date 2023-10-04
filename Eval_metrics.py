@@ -45,7 +45,7 @@ class QTI_Fit_Dataset():
         #---------------------------------------------------------
         if out_dir is None:
             out_dir = 'Performance_eval_'
-        elif ~isinstance(out_dir, str):
+        elif not isinstance(out_dir, str):
             raise Exception('Invalid input for out_dir.')
         if out_path is None:
             self.out_path = os.path.join(os.path.split(os.path.commonpath(target_path))[0], out_dir + datetime.now().strftime('%Y%m%d'))
@@ -186,11 +186,32 @@ class QTI_Fit_Dataset():
             self.compute_abs_diff()
         self.rel_diff = torch.divide(self.abs_diff, torch.abs(self.y_target))
 
+    # def compute_nRMSE(self):
+    #     # changed calc. to not scale with n, analogous to pSNR
+    #     # still seems to scale with n..
+    #     RSE = torch.square(self.rel_diff)
+    #     RSE[~self.mask] = 0.0
+    #     if self.slice_wise:
+    #         # Summe über (x,y), nRMSE output hat dim (file, z, invar)
+    #         dim=(2,3)
+    #     elif self.brain_wise:
+    #         # Summe über (z,x,y), nRMSE output hat dim (file, invar)
+    #         dim=(1,2,3)
+    #     elif self.voxel_wise:
+    #         # Summe über (file,z,x,y), nRMSE output hat dim (invar)
+    #         dim=(0,1,2,3)
+    #     n = torch.count_nonzero(self.mask,  dim=dim)
+    #     # carefull, 1/n introduces nan here, when entire slice is excluded in mask!
+    #     self.nRMSE = torch.sqrt(torch.multiply(1/n,torch.sum(RSE, dim=dim)))
+    #     del RSE, n
+
     def compute_nRMSE(self):
         # changed calc. to not scale with n, analogous to pSNR
         # still seems to scale with n..
-        RSE = torch.square(self.rel_diff)
-        RSE[~self.mask] = 0.0
+        ASE = torch.square(self.abs_diff)
+        ASE[~self.mask] = 0
+        y = self.y_target.clone().detach()
+        y[~self.mask] = 0 # should maybe properly apply mask..
         if self.slice_wise:
             # Summe über (x,y), nRMSE output hat dim (file, z, invar)
             dim=(2,3)
@@ -201,9 +222,11 @@ class QTI_Fit_Dataset():
             # Summe über (file,z,x,y), nRMSE output hat dim (invar)
             dim=(0,1,2,3)
         n = torch.count_nonzero(self.mask,  dim=dim)
+        RMSE = torch.sqrt(torch.divide(n, torch.sum(ASE, dim=dim)))
+        mean_y_target = torch.divide(torch.sum(y, dim=dim), n)
         # carefull, 1/n introduces nan here, when entire slice is excluded in mask!
-        self.nRMSE = torch.sqrt(torch.multiply(1/n,torch.sum(RSE, dim=dim)))
-        del RSE, n
+        self.nRMSE = torch.divide(RMSE, mean_y_target)
+        del ASE, y, n, RMSE, mean_y_target
 
     def save_nRMSE(self, out_dir = None):
             if out_dir is not None:
@@ -222,22 +245,24 @@ class QTI_Fit_Dataset():
             {'nRMSE': self.nRMSE.detach().cpu().numpy()})
 
     def compute_pSNR(self):
-        RSE = torch.square(self.abs_diff)
-        RSE[~self.mask] = 0.0
+        ASE = torch.square(self.abs_diff)
+        ASE[~self.mask] = 0
+        y = self.y_target.clone().detach()
+        y[~self.mask] = 0 # should maybe properly apply mask..
         if self.slice_wise:
             dim=(2,3)
         elif self.brain_wise:
             dim=(1,2,3)
         elif self.voxel_wise:
             dim=(0,1,2,3)
-        MSE = torch.sum(RSE, dim=dim)
+        MSE = torch.sum(ASE, dim=dim)
         n = torch.count_nonzero(self.mask,  dim=dim)
-        max_y_target_sq = torch.square(torch.amax(self.y_target, dim=dim))
+        max_y_target_sq = torch.square(torch.amax(y, dim=dim))
         self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target_sq,MSE)))
         # # fix for excluded slices (MSE = 0 everywhere) and slice_wise:
         # if self.slice_wise:
         #     self.pSNR= self.pSNR[:,torch.sum(MSE, dim=(2)) != 0, ...]
-        del RSE, MSE, n, max_y_target_sq
+        del ASE, y, MSE, n, max_y_target_sq
 
     def save_pSNR(self, out_dir = None):
             if out_dir is not None:
