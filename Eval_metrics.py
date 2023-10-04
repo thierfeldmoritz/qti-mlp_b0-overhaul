@@ -13,6 +13,7 @@ import scipy.io as sio
 import matplotlib.pyplot as plt
 import matplotlib
 from matplotlib.widgets import Slider
+from matplotlib.pyplot import text
 
 #-------------------------------------------------------------------------------------
 # plot settings:
@@ -371,7 +372,7 @@ class QTI_Fit_Dataset():
                 nib.save(output_img, os.path.join(out_pn, diff + 'diff_' + 'f{}_'.format(file_ind) + invar + '.nii'))
         del data
 
-    def nRMSE_boxplot(self, save = False, out_dir = None, fig = None, ax = None):
+    def nRMSE_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
         # how to manage multiple figures better?
         if fig is None and ax is None:
             fig = plt.figure(figsize =(10, 7))
@@ -392,8 +393,19 @@ class QTI_Fit_Dataset():
         if not self.voxel_wise:
             bp = ax.boxplot(data, patch_artist = True)
             ax.set_xticklabels(self.invar_keys)
+        #---------------------------------------------------------
+        # annotate median to boxplot, if desired:
+            if annotate:
+                for line in bp['medians']:
+                    # get position data for median line
+                    x, y = line.get_xydata()[1] # top of median line
+                    # overlay median value
+                    text(x+0.25, y, '%.1f' % y, fontsize = 6.0,
+                        horizontalalignment='right', verticalalignment='top') # draw above, right            
         else:
-            ax.bar(self.invar_keys, self.nRMSE)
+            bar = ax.bar(self.invar_keys, self.nRMSE)
+            if annotate:
+                ax.bar_label(bar, label_type='edge')            
             title_str = 'Voxel-wise nRMSE'; identifier = 'nRMSE_vw'
         #---------------------------------------------------------
         # plot options:
@@ -410,7 +422,7 @@ class QTI_Fit_Dataset():
             plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
         return fig, ax
 
-    def pSNR_boxplot(self, save = False, out_dir = None, fig = None, ax = None):
+    def pSNR_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
         if fig is None and ax is None:
             fig = plt.figure(figsize =(10, 7))
             ax = fig.add_subplot(111)
@@ -431,9 +443,20 @@ class QTI_Fit_Dataset():
             title_str = 'Slice-wise pSNR'; identifier = 'pSNR_sw'
         if not self.voxel_wise:
             bp = ax.boxplot(data, patch_artist = True)
-            ax.set_xticklabels(self.invar_keys)            
+            ax.set_xticklabels(self.invar_keys)
+        #---------------------------------------------------------
+        # annotate median to boxplot, if desired:
+            if annotate:
+                for line in bp['medians']:
+                    # get position data for median line
+                    x, y = line.get_xydata()[1] # top of median line
+                    # overlay median value
+                    text(x+0.25, y, '%.1f' % y, fontsize = 6.0,
+                        horizontalalignment='right', verticalalignment='top') # draw above, right
         else:
-            ax.bar(self.invar_keys, self.pSNR, label = self.invar_keys)
+            bar = ax.bar(self.invar_keys, self.pSNR, label = self.invar_keys)
+            if annotate:
+                ax.bar_label(bar, label_type='edge')
             title_str = 'Voxel-wise pSNR'; identifier = 'pSNR_vw'
         #---------------------------------------------------------
         # plot options:
