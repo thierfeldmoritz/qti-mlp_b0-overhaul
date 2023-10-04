@@ -85,7 +85,7 @@ slice_ind = [[2, 23], [0, 23], [0, 22], [0, 23], [0, 23], [1, 23], [1, 23],\
 
 #-------------------------------------------------------------------------------------
 # create QTI_Fit_Dataset instance:
-ds_eval = QTI_Fit_Dataset(pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c'], slice_ind=slice_ind)
+ds_eval = QTI_Fit_Dataset(pred_path, target_path, mask_path, invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_c'], slice_ind=slice_ind)
 
 #-------------------------------------------------------------------------------------
 # perform preparations:
@@ -100,6 +100,8 @@ ds_eval.compute_rel_diff()
 ds_eval.compute_nRMSE()
 ds_eval.compute_pSNR()
 
+#-------------------------------------------------------------------------------------
+# plotting:
 fig1, ax1 = ds_eval.nRMSE_boxplot(save=True, out_dir='nRMSE_plots')
 fig2, ax2 = ds_eval.pSNR_boxplot(save=True, out_dir='nRMSE_plots')
 
@@ -118,6 +120,3 @@ ds_eval.compute_pSNR()
 ds_eval.set_slice_wise(False)
 ds_eval.compute_nRMSE()
 ds_eval.compute_pSNR()
-
-#-------------------------------------------------------------------------------------
-# plotting:
