@@ -304,7 +304,7 @@ class QTI_Fit_Dataset():
                             data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), format='png', dpi=1200,\
                                 vmax = vmax , vmin = vmin, cmap = 'turbo')
             if skip_plot:
-                return None, None
+                return None, None, None, None
             else:
                 figs.append(plt.figure(figsize =(10, 7)))
                 axs.append(figs[ind].add_subplot(111))
@@ -336,7 +336,7 @@ class QTI_Fit_Dataset():
                 # plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
 
 
-        return sldrs_file, sldrs_slice
+        return figs, axs, sldrs_file, sldrs_slice
 
     def save_diff_2_nii(self, diff='', out_dir = None):
         if out_dir is not None:
