@@ -152,7 +152,7 @@ class QTI_Fit_Dataset():
             if self.rel_diff is None:
                 self.compute_rel_diff()
         else:
-            raise('Invalid option for diff.')
+            raise Exception('Invalid option for diff.')
         #---------------------------------------------------------
         if sep_files:
             for file_ind in range(self.abs_diff.size(0)):
@@ -371,10 +371,15 @@ class QTI_Fit_Dataset():
                 nib.save(output_img, os.path.join(out_pn, diff + 'diff_' + 'f{}_'.format(file_ind) + invar + '.nii'))
         del data
 
-    def nRMSE_boxplot(self, save = False, out_dir = None):
+    def nRMSE_boxplot(self, save = False, out_dir = None, fig = None, ax = None):
         # how to manage multiple figures better?
-        fig = plt.figure(figsize =(10, 7))
-        ax = fig.add_subplot(111)
+        if fig is None and ax is None:
+            fig = plt.figure(figsize =(10, 7))
+            ax = fig.add_subplot(111)
+        elif ax is None and fig is not None:
+            ax = fig.add_subplot(111)
+        else:
+            raise Exception('Unexpected input of Matplotlib containers.')
         #---------------------------------------------------------
         # different cases:        
         if self.brain_wise:
@@ -403,11 +408,16 @@ class QTI_Fit_Dataset():
             else:
                 out_pn = self.out_path          
             plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
-        plt.show()  
+        return fig, ax
 
-    def pSNR_boxplot(self, save = False, out_dir = None):
-        fig = plt.figure(figsize =(10, 7))
-        ax = fig.add_subplot(111)
+    def pSNR_boxplot(self, save = False, out_dir = None, fig = None, ax = None):
+        if fig is None and ax is None:
+            fig = plt.figure(figsize =(10, 7))
+            ax = fig.add_subplot(111)
+        elif ax is None and fig is not None:
+            ax = fig.add_subplot(122)
+        else:
+            raise('Unexpected input of Matplotlib containers.')
         #---------------------------------------------------------
         # different cases:
         if self.brain_wise:
@@ -438,7 +448,7 @@ class QTI_Fit_Dataset():
             else:
                 out_pn = self.out_path          
             plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
-        plt.show()
+        return fig, ax
 
 def read_mat(file_path, invar_keys):
     # always pass list as file_path, even when only one file
