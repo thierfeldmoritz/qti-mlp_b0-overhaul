@@ -158,10 +158,10 @@ class QTI_Fit_Dataset():
             for file_ind in range(self.abs_diff.size(0)):
                 if sep_invars:
                     for invar_ind, invar in enumerate(self.invar_keys):
-                        sio.savemat(os.path.join(out_pn, diff + 'diff' + 'f{}_'.format(file_ind+1) + invar + '.mat'),\
+                        sio.savemat(os.path.join(out_pn, diff + 'diff_' + 'f{}_'.format(file_ind+1) + invar + '.mat'),\
                             {'abs_diff': self.abs_diff[file_ind, ..., invar_ind].detach().cpu().numpy()})
                 else:
-                    sio.savemat(os.path.join(out_pn, diff + 'diff' + 'f{}_'.format(file_ind+1) + '.mat'),\
+                    sio.savemat(os.path.join(out_pn, diff + 'diff_' + 'f{}_'.format(file_ind+1) + '.mat'),\
                         {'abs_diff': self.abs_diff[file_ind, ...].detach().cpu().numpy()})
         else:
             sio.savemat(os.path.join(out_pn, diff + 'diff' + '.mat'),\
@@ -300,7 +300,7 @@ class QTI_Fit_Dataset():
                 else:
                     w_str = ''
                 # imsave and pdf do not seem to work
-                plt.imsave(os.path.join(out_pn, diff + 'diff' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.png'),\
+                plt.imsave(os.path.join(out_pn, diff + 'diff_' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.png'),\
                             data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), format='png', dpi=1200,\
                                 vmax = vmax , vmin = vmin, cmap = 'turbo')
             if skip_plot:
@@ -358,14 +358,17 @@ class QTI_Fit_Dataset():
         elif diff == 'rel':
             if self.rel_diff is None:
                 self.compute_rel_diff()
+            data = self.rel_diff
         else:
             raise('Invalid option for diff.')
         #---------------------------------------------------------
-        for file_ind in range(data.size(0)):
+        data = torch.permute(data, (0, 2, 3, 1, 4)).detach().cpu().numpy()
+        #---------------------------------------------------------
+        for file_ind in range(np.shape(data)[0]):
             affine = self.affines_target[file_ind]
             for invar_ind, invar in enumerate(self.invar_keys):
-                output_img = nib.Nifti1Image(data[file_ind, ..., invar_ind].detach().cpu().numpy(), affine)
-                nib.save(output_img, os.path.join(out_pn, diff + 'diff' + 'f{}_'.format(file_ind) + invar + '.nii'))
+                output_img = nib.Nifti1Image(data[file_ind, ..., invar_ind], affine)
+                nib.save(output_img, os.path.join(out_pn, diff + 'diff_' + 'f{}_'.format(file_ind) + invar + '.nii'))
         del data
 
     def nRMSE_boxplot(self, save = False, out_dir = None):

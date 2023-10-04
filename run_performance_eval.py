@@ -66,8 +66,8 @@ ds_eval.compute_pSNR()
 
 # toggle options: diff = 'rel', 'abs' (default = '' for diff)
 # ds_eval.save_diff_2_mat(out_dir='Diff', diff='abs', sep_files=True, sep_invars=False)
-# ds_eval.save_diff_2_nii(diff='abs', out_dir='Diff_nii')
-sldrs_file, sldrs_slice = ds_eval.plot_diff(diff='abs', save=True, out_dir='Diff_plots')
+ds_eval.save_diff_2_nii(diff='abs', out_dir='Diff_nii')
+# sldrs_file, sldrs_slice = ds_eval.plot_diff(diff='abs', save=True, out_dir='Diff_plots')
 print('piss')
 # ds_eval.save_nRMSE(out_dir='nRMSE')
 
