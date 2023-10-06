@@ -35,12 +35,15 @@ matplotlib.rc('legend', markerscale=SMALL_SIZE)
 # prepare QTI data and fit results for regression
 class QTI_Dataset(Dataset):
 
-    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind = None, xps_path = None, btens_der = False):
+    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind = None, xps_path = None, btens_der = False, zscore_output = False):
         self.invar_keys = invar_keys
 
         self.X, self.nii_affines = read_nii(nii_path)
         self.y, self.y_headers = read_mat(scalar_invars_path, invar_keys)
         self.mask = read_mask_nii(mask_path)
+        
+        self.zscore_output = zscore_output
+        self.zscore = None
 
         if slice_ind == None:
             self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
@@ -95,19 +98,30 @@ class QTI_Dataset(Dataset):
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
         # self.X = masked_tensor(self.X, ~self.X.isnan())   # convert back to MaskedTensor - removed!
         
-    def zscore_norm_lables(self, norm_keys = ['None']):
+    def zscore_norm_labels(self, norm_keys = ['None']):
         norm_y = []
         nan = float ('nan')    # use nans to track masked values
+        if self.zscore_output:
+            start_dim = 0
+            self.zscore = torch.cat((torch.zeros(len(self.invar_keys))[None,...], torch.ones(len(self.invar_keys))[None,...]), dim = 0)
+        else:
+            start_dim = 1
         for invar, name in enumerate(self.invar_keys):
+            dim = start_dim
             if name in norm_keys:
-                invar_mean = torch.mean(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True, dtype=torch.float32)
-                invar_std = torch.std(self.y[..., invar], dim=tuple(range(1, len(self.y.size()) - 1)), keepdim = True)
                 if name == 's0':
-                    print('\ns0_mean =\n {} \nS0_std =\n {}\n'.format(torch.squeeze(invar_mean.to_tensor(nan)), torch.squeeze(invar_std.to_tensor(nan))))
+                    dim = 1 # always z-score norm every brain individually for s0
+                    # print('\ns0_mean =\n {} \nS0_std =\n {}\n'.format(torch.squeeze(invar_mean.to_tensor(nan)), torch.squeeze(invar_std.to_tensor(nan))))
+
+                invar_mean = torch.mean(self.y[..., invar], dim=tuple(range(dim, len(self.y.size()) - 1)), keepdim = True, dtype=torch.float32)
+                invar_std = torch.std(self.y[..., invar], dim=tuple(range(dim, len(self.y.size()) - 1)), keepdim = True)
                 # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
                 norm_y.append((self.y[..., invar].to_tensor(nan) - invar_mean.to_tensor(nan)) / invar_std.to_tensor(nan))   # regular Tensors will broadcast
             else:
                 norm_y.append(self.y[..., invar].to_tensor(nan))
+            if self.zscore_output and name != 's0':
+                self.zscore[0,invar] = torch.squeeze(invar_mean.to_tensor(nan))
+                self.zscore[1,invar] = torch.squeeze(invar_std.to_tensor(nan))
 
         norm_y = torch.from_numpy(np.asarray(norm_y, dtype=np.float32))
         norm_y = torch.permute(norm_y, (1, 2, 3, 4, 0))
@@ -115,7 +129,7 @@ class QTI_Dataset(Dataset):
         # self.y = masked_tensor(norm_y, ~norm_y.isnan()) # removed!
         del norm_y
 
-    def min_max_norm_lables(self, norm_keys = ['None']):
+    def min_max_norm_labels(self, norm_keys = ['None']):
         norm_y = []
         nan = float ('nan')    # use nans to track masked values
         for invar, name in enumerate(self.invar_keys): # , 'FA'
@@ -200,7 +214,7 @@ class QTI_Dataset(Dataset):
 
     def min_max_norm_btens(self):
         if self.btens is not None:
-            # analogous to min_max_norm_lables(), btens not masked_tensor
+            # analogous to min_max_norm_labels(), btens not masked_tensor
             # should work both before and after expansion of btens, since copy dims in middle
             btens_min = torch.amin(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
             btens_max = torch.amax(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)

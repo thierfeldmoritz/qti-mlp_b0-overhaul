@@ -8,6 +8,7 @@ from torch.utils.data import DataLoader
 
 from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
+from torch.optim import lr_scheduler
 
 from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, train_loop, test_loop, plot_hist
 
@@ -91,14 +92,75 @@ xps_path = [\
             ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/xps_sub_min_pp.mat'
 
 #-------------------------------------------------------------------------------------
+# paths hard copy on HD
+nii_path = [\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'\
+            ]#'/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'
+scalar_invars_path = [\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat'\
+            ]#'/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat'
+mask_path = [\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/manual_mask.nii.gz'\
+            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/manual_mask.nii.gz'
+
+#-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTIb_MLP_14P_q_FA_uFA_C_c_C_MD_5e-10_large_der_test_cart'
+identifier = 'QTI_MLP_14P_bm_case_b_hard_copy_lr_sched'
 learning_rate = 5e-4
 batch_size = 512
-epochs = 50
+epochs = 85
 final_sigmoid = True
-# xps_path = None
+xps_path = None # must be None, when QTI_MLP is used
+# adjust MLP type and preparations below!
 #--------------------------------------------------------
 # thus far, cpu was faster than mps:
 device = ("cpu")
@@ -117,8 +179,8 @@ slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
 # slice_ind_v = [[2, 23], [0, 23]] # :2
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t, xps_path[3:], btens_der=True)
-ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v, xps_path[:3], btens_der=True)
+ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t) # xps_path, btens_der=True)
+ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v) # xps_path, btens_der=True)
 
 #-------------------------------------------------------------------------------------
 # perform preparations/transformations:
@@ -134,25 +196,24 @@ ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 #--------------------------------------------------------
 # ds_train.zscore_norm_btens; ds_test.zscore_norm_btens()
 # ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens()
-
 # ds_train.scale_btens(1e-10); ds_test.scale_btens(1e-10)
 
 # btens derived quantities:
 #--------------------------------------------------------
-ds_train.scale_bval(5e-10); ds_test.scale_bval(5e-10)
+# ds_train.scale_bval(5e-10); ds_test.scale_bval(5e-10)
 # ds_train.bvec_cart2sph(); ds_test.bvec_cart2sph()
 # ds_train.btens_drop_b_eta(); ds_test.btens_drop_b_eta()
 # plot_hist(ds_train.X, file_index=[0,2,4], last_index=range(0,54, 2))
 # plot_hist(ds_train.btens, file_index=range(6), last_index=range(6), flip=True)
 # hist(torch.flatten(ds_train.btens[0, ...]), bins = 1000, alpha = 0.3)
 
-ds_train.cat_inputs(); ds_test.cat_inputs()
+# ds_train.cat_inputs(); ds_test.cat_inputs()
 
-# lables:
+# labels:
 #--------------------------------------------------------
 # pass list of invar keys that should be normalized here
-ds_train.zscore_norm_lables(); ds_test.zscore_norm_lables()
-# ds_train.min_max_norm_lables(invar_keys); ds_test.min_max_norm_lables(invar_keys)
+ds_train.zscore_norm_labels(); ds_test.zscore_norm_labels()
+# ds_train.min_max_norm_labels(invar_keys); ds_test.min_max_norm_labels(invar_keys)
 
 # mask and flatten:
 #--------------------------------------------------------
@@ -169,10 +230,12 @@ test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_m
 n_scans = ds_train.X.size()[-1]
 n_invars = ds_train.y.size()[-1]
 
-mlp = QTIb_MLP(n_scans, n_invars, final_sigmoid).to(device)
+mlp = QTI_MLP(n_scans, n_invars, final_sigmoid).to(device)
 
 # optimizer
 optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
+# lr scheduler
+scheduler = lr_scheduler.ExponentialLR(optimizer, gamma=0.95)
 
 #-------------------------------------------------------------------------------------
 # PyTorch TensorBoard support
@@ -193,12 +256,15 @@ for epoch in range(epochs):
     # test
     avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size)
 
+    scheduler.step()
+
+    print('Current learning rate: {:.0e}'.format(optimizer.param_groups[0]["lr"]))
     print('Epoch loss/voxel train {} valid {}'.format(avg_loss, avg_vloss))
 
     # Log the running loss averaged per epoch per voxel
     # for both training and validation
     writer.add_scalars('Training vs. Validation Loss',
-                    { 'Training' : avg_loss, 'Validation' : avg_vloss },
+                    { 'Training' : avg_loss, 'Validation' : avg_vloss, 'LR' : optimizer.param_groups[0]["lr"]},
                     epoch_number + 1)
     writer.flush()
 
@@ -210,6 +276,9 @@ for epoch in range(epochs):
     #         torch.save(mlp.state_dict(), model_path)
 
     epoch_number += 1
+
+if ds_train.zscore_output:
+    print(ds_train.zscore)
 
 model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
 + identifier + '_{}_{}_LR{:.0e}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
