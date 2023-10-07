@@ -9,30 +9,40 @@ import nibabel as nib
 import numpy as np
 import scipy.io as sio
 
-from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP,plot_hist
+from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, rev_zscore, plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_14P_bm_case_b_hard_copy_lr_sched_20231006_15_85_LR5e-04_bs512'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_14P_output_norm_test_s0_MD_20231007_09_50_LR1e-04_bs512'
 # test
 nii_pred_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
 scalar_invars_pred_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
 mask_pred_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/manual_mask.nii.gz']
-# xps_path = ['']
 #-------------------------------------------------------------------------------------
+# xps_path = ['']
 # params:
-invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_bm_case_b_hard_copy_lr_sched'
-final_sigmoid = True
+invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
+identifier = 'QTI_MLP_14P_output_norm_test_invars'
+final_sigmoid = False
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # device = ("mps")
-loss_fn = nn.MSELoss()# nn.L1Loss() 
+loss_fn = nn.MSELoss()# nn.L1Loss()
 xps_path = None
+
+zscore_output = True
+# zscore = torch.tensor([[0.2311, 0.5602, 0.1812, 0.1158],
+#         [0.1864, 0.2180, 0.1884, 0.0539]]) # invars
+
+# zscore = torch.tensor([[1.1520, 0.2311, 0.5603, 0.1809, 0.1158],
+#         [0.5107, 0.1865, 0.2180, 0.1878, 0.0539]]) # MD invars
+
+zscore = torch.tensor([[0.0000, 1.1520, 0.2311, 0.5603, 0.1809, 0.1158],
+        [1.0000, 0.5107, 0.1865, 0.2180, 0.1878, 0.0539]]) # s0, MD, invars
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys, [[0, 23]]) # , xps_path, btens_der=True)
+ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys, [[0, 23]], zscore_output=False) # , xps_path, btens_der=True)
 
 #-------------------------------------------------------------------------------------
 # perform preparations/transformations
@@ -59,7 +69,7 @@ ds_pred.zscore_norm_input()
 # ds_pred.cat_inputs()
 
 # pass list of invar keys that should be normalized here
-ds_pred.zscore_norm_labels() # ['s0', 'MD', 'FA', 'uFA', 'C_MD']
+ds_pred.zscore_norm_labels(invar_keys) # ['s0', 'MD', 'FA', 'uFA', 'C_MD']
 output_shape = ds_pred.y.size()
 
 # do not apply the mask in order to retain num of elems to allow for reshaping into orig 4D shape
@@ -79,6 +89,8 @@ X = ds_pred.X.to(device)
 y = ds_pred.y.to(device)
 
 pred = model(X)
+if zscore_output:
+    pred = rev_zscore(pred, zscore)
 
 # remove nan, if desired
 #--------------------------------------------------------

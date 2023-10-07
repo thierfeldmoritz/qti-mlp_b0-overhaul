@@ -153,14 +153,15 @@ mask_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_bm_case_b_hard_copy_lr_sched'
-learning_rate = 5e-4
+invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
+identifier = 'QTI_MLP_14P_output_norm_test_s0_MD'
+learning_rate = 1e-4
 batch_size = 512
-epochs = 85
-final_sigmoid = True
+epochs = 50
+final_sigmoid = False
 xps_path = None # must be None, when QTI_MLP is used
 # adjust MLP type and preparations below!
+schedule = False
 #--------------------------------------------------------
 # thus far, cpu was faster than mps:
 device = ("cpu")
@@ -179,8 +180,8 @@ slice_ind_v = [[2, 23], [0, 23], [0, 22]] # :3
 # slice_ind_v = [[2, 23], [0, 23]] # :2
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t) # xps_path, btens_der=True)
-ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v) # xps_path, btens_der=True)
+ds_train = QTI_Dataset(nii_path[3:], scalar_invars_path[3:], mask_path[3:], invar_keys, slice_ind_t, zscore_output=True) # xps_path, btens_der=True)
+ds_test = QTI_Dataset(nii_path[:3], scalar_invars_path[:3], mask_path[:3], invar_keys, slice_ind_v, zscore_output=True)# xps_path, btens_der=True)
 
 #-------------------------------------------------------------------------------------
 # perform preparations/transformations:
@@ -212,7 +213,7 @@ ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 # labels:
 #--------------------------------------------------------
 # pass list of invar keys that should be normalized here
-ds_train.zscore_norm_labels(); ds_test.zscore_norm_labels()
+ds_train.zscore_norm_labels(invar_keys); ds_test.zscore_norm_labels(invar_keys)
 # ds_train.min_max_norm_labels(invar_keys); ds_test.min_max_norm_labels(invar_keys)
 
 # mask and flatten:
@@ -235,7 +236,8 @@ mlp = QTI_MLP(n_scans, n_invars, final_sigmoid).to(device)
 # optimizer
 optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
 # lr scheduler
-scheduler = lr_scheduler.ExponentialLR(optimizer, gamma=0.95)
+if schedule:
+  scheduler = lr_scheduler.ExponentialLR(optimizer, gamma=0.95)
 
 #-------------------------------------------------------------------------------------
 # PyTorch TensorBoard support
@@ -256,7 +258,8 @@ for epoch in range(epochs):
     # test
     avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size)
 
-    scheduler.step()
+    if schedule:
+      scheduler.step()
 
     print('Current learning rate: {:.0e}'.format(optimizer.param_groups[0]["lr"]))
     print('Epoch loss/voxel train {} valid {}'.format(avg_loss, avg_vloss))

@@ -117,6 +117,9 @@ class QTI_Dataset(Dataset):
                 invar_std = torch.std(self.y[..., invar], dim=tuple(range(dim, len(self.y.size()) - 1)), keepdim = True)
                 # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
                 norm_y.append((self.y[..., invar].to_tensor(nan) - invar_mean.to_tensor(nan)) / invar_std.to_tensor(nan))   # regular Tensors will broadcast
+
+                print('\n' + name + ' mean =\n {} \n'.format(torch.squeeze(invar_mean.to_tensor(nan))) + name + ' std =\n {}\n'.format(torch.squeeze(torch.squeeze(invar_std.to_tensor(nan)))))
+
             else:
                 norm_y.append(self.y[..., invar].to_tensor(nan))
             if self.zscore_output and name != 's0':
@@ -484,3 +487,9 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
 
     avg_vloss = running_vloss / ((batch + 1)*batch_size)
     return avg_vloss
+
+def rev_zscore(pred, zscore):
+    invar_mean = torch.unsqueeze(zscore[0, :], 0).expand(pred.size(0), -1)
+    invar_std = torch.unsqueeze(zscore[1, :], 0).expand(pred.size(0), -1)
+
+    return torch.add(torch.multiply(pred, invar_std), invar_mean)
