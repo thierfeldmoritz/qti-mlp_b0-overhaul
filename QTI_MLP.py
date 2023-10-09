@@ -118,7 +118,7 @@ class QTI_Dataset(Dataset):
                 # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
                 norm_y.append((self.y[..., invar].to_tensor(nan) - invar_mean.to_tensor(nan)) / invar_std.to_tensor(nan))   # regular Tensors will broadcast
 
-                print('\n' + name + ' mean =\n {} \n'.format(torch.squeeze(invar_mean.to_tensor(nan))) + name + ' std =\n {}\n'.format(torch.squeeze(torch.squeeze(invar_std.to_tensor(nan)))))
+                # print('\n' + name + ' mean =\n {} \n'.format(torch.squeeze(invar_mean.to_tensor(nan))) + name + ' std =\n {}\n'.format(torch.squeeze(torch.squeeze(invar_std.to_tensor(nan)))))
 
             else:
                 norm_y.append(self.y[..., invar].to_tensor(nan))

@@ -10,6 +10,8 @@ from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
 from torch.optim import lr_scheduler
 
+import pandas as pd
+
 from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, train_loop, test_loop, plot_hist
 
 #-------------------------------------------------------------------------------------
@@ -153,11 +155,11 @@ mask_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-invar_keys = ['s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_output_norm_test_s0_MD'
+invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
+identifier = 'QTI_MLP_14P_output_norm_bm_MD'
 learning_rate = 1e-4
 batch_size = 512
-epochs = 50
+epochs = 75
 final_sigmoid = False
 xps_path = None # must be None, when QTI_MLP is used
 # adjust MLP type and preparations below!
@@ -280,9 +282,17 @@ for epoch in range(epochs):
 
     epoch_number += 1
 
-if ds_train.zscore_output:
-    print(ds_train.zscore)
-
+#-------------------------------------------------------------------------------------
+# save the model:
 model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
 + identifier + '_{}_{}_LR{:.0e}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
 torch.save(mlp.state_dict(), model_path)
+
+#-------------------------------------------------------------------------------------
+# write output zscore to .csv, if used:
+if ds_train.zscore_output:
+    out = ds_train.zscore.numpy()
+    df = pd.DataFrame(out, index=['mean', 'std'])
+    out_pn = model_path + '_zscore'
+    df.to_csv(out_pn,index=True) #save to file
+    print(ds_train.zscore)

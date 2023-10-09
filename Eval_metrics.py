@@ -208,7 +208,7 @@ class QTI_Fit_Dataset():
     def compute_nRMSE(self):
         # changed calc. to not scale with n, analogous to pSNR
         # still seems to scale with n..
-        ASE = torch.square(self.abs_diff)
+        ASE = torch.square(self.abs_diff) # eig egal ob abs oder nicht
         ASE[~self.mask] = 0
         y = self.y_target.clone().detach()
         y[~self.mask] = 0 # should maybe properly apply mask..
@@ -222,7 +222,7 @@ class QTI_Fit_Dataset():
             # Summe über (file,z,x,y), nRMSE output hat dim (invar)
             dim=(0,1,2,3)
         n = torch.count_nonzero(self.mask,  dim=dim)
-        RMSE = torch.sqrt(torch.divide(n, torch.sum(ASE, dim=dim)))
+        RMSE = torch.sqrt(torch.divide(torch.sum(ASE, dim=dim), n)) # das war falschrum!!!
         mean_y_target = torch.divide(torch.sum(y, dim=dim), n)
         # carefull, 1/n introduces nan here, when entire slice is excluded in mask!
         self.nRMSE = torch.divide(RMSE, mean_y_target)
