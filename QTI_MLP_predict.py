@@ -13,16 +13,17 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, rev_zscore, plot_hist
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_14P_output_norm_bm_MD_20231009_11_75_LR1e-04_bs512'
+model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP_14P_output_norm_bm_MD_sub_naive_min_3_pp_20231010_13_75_LR1e-04_bs512'
 # test
-nii_pred_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
+# nii_pred_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
+nii_pred_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz']
 scalar_invars_pred_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
 mask_pred_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/manual_mask.nii.gz']
 #-------------------------------------------------------------------------------------
 # xps_path = ['']
 # params:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_output_norm_bm_MD'
+identifier = 'QTI_MLP_14P_output_norm_bm_MD_sub_naive_min_3_pp'
 final_sigmoid = False
 # thus far, cpu was faster than mps:
 device = ("cpu")

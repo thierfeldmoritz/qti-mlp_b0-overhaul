@@ -111,12 +111,6 @@ class QTI_Fit_Dataset():
     def expand_mask(self):
         self.mask = self.mask[...,None].expand(-1,-1,-1,-1, self.y_pred.size()[-1])
 
-    def apply_mask(self):
-        # geht eig. nur nach flatten(), sonst incons. dims
-        self.y_pred = self.y_pred[self.mask]
-        self.y_target = self.y_target[self.mask]
-
-
     # mask undesirable values: thus far, one mask for all metrics
     #------------------------------------------------------------
     def mask_nan_vals(self):
@@ -255,14 +249,14 @@ class QTI_Fit_Dataset():
             dim=(1,2,3)
         elif self.voxel_wise:
             dim=(0,1,2,3)
-        MSE = torch.sum(ASE, dim=dim)
+        SE = torch.sum(ASE, dim=dim)
         n = torch.count_nonzero(self.mask,  dim=dim)
         max_y_target_sq = torch.square(torch.amax(y, dim=dim))
-        self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target_sq,MSE)))
+        self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target_sq,SE)))
         # # fix for excluded slices (MSE = 0 everywhere) and slice_wise:
         # if self.slice_wise:
         #     self.pSNR= self.pSNR[:,torch.sum(MSE, dim=(2)) != 0, ...]
-        del ASE, y, MSE, n, max_y_target_sq
+        del ASE, y, SE, n, max_y_target_sq
 
     def save_pSNR(self, out_dir = None):
             if out_dir is not None:
@@ -443,7 +437,7 @@ class QTI_Fit_Dataset():
                     # get position data for median line
                     x, y = line.get_xydata()[1] # top of median line
                     # overlay median value
-                    text(x+0.25, y, '%.1f' % y, fontsize = 6.0,
+                    text(x+0.23, y, '%.2f' % y, fontsize = 6.0,
                         horizontalalignment='right', verticalalignment='top') # draw above, right            
         else:
             bar = ax.bar(self.invar_keys, self.nRMSE)
@@ -494,7 +488,7 @@ class QTI_Fit_Dataset():
                     # get position data for median line
                     x, y = line.get_xydata()[1] # top of median line
                     # overlay median value
-                    text(x+0.25, y, '%.1f' % y, fontsize = 6.0,
+                    text(x+0.23, y, '%.1f' % y, fontsize = 6.0,
                         horizontalalignment='right', verticalalignment='top') # draw above, right
         else:
             bar = ax.bar(self.invar_keys, self.pSNR, label = self.invar_keys)
@@ -519,6 +513,8 @@ class QTI_Fit_Dataset():
 def read_mat(file_path, invar_keys):
     # always pass list as file_path, even when only one file
     # eventually list content of dir or so
+    # affines for .nii saving are taken from y_target, y_pred, when fitted by MLP
+    # has no field 'nii_h', so affines set to None
     if isinstance(file_path, list):
         data = []
         affines = []
@@ -528,8 +524,11 @@ def read_mat(file_path, invar_keys):
             for key in invar_keys:
                 values.append(container['dps'][key][0,0])
             data.append(values)
-            nii_h = container['dps']['nii_h'][0,0][0,0]
-            affines.append(np.transpose(np.concatenate((nii_h['srow_x'], nii_h['srow_y'], nii_h['srow_z'], np.array([0, 0, 0, 1])[:, None]), axis=-1)))
+            try:
+                nii_h = container['dps']['nii_h'][0,0][0,0]
+                affines.append(np.transpose(np.concatenate((nii_h['srow_x'], nii_h['srow_y'], nii_h['srow_z'], np.array([0, 0, 0, 1])[:, None]), axis=-1)))
+            except:
+                affines = None
         data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
         # dim order: (file/head, slice z, x, y, n_invar)
     else:
