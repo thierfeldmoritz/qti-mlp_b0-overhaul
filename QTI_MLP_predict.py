@@ -135,19 +135,20 @@ pred = torch.permute(torch.reshape(pred, output_shape), (0,2,3,1,4)).detach().cp
 if output_shape[0] != len(p_names):
     raise Exception('Dim and number of input files disagree.')
 
+#-------------------------------------------------------------------------------------
 # write output:
 for file_ind, name in enumerate(p_names):
     out_path = join(results_path, name)
     if not exists(out_path):
         makedirs(out_path)
 
-    # no need for single .nii with all quantities:
+    # single .nii with all quantities:
     #--------------------------------------------------------
     # drag affine from the y input along, write .nii with all outputs:
-    # affine = ds_pred.nii_affines[0] # not built to handle multiple files (yet?)
-    # output_img = nib.Nifti1Image(pred, affine)
-    # nib.save(output_img, '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/' +\
-    #          identifier + '_prediction.nii')
+    # affine = ds_pred.nii_affines[file_ind]
+    # output_img = nib.Nifti1Image(pred[file_ind, ...], affine)
+    # nib.save(output_img, (join(out_path,\
+    #          identifier + '_prediction.nii')))
 
     # write .nii for each quantity:
     #--------------------------------------------------------
