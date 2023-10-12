@@ -442,7 +442,7 @@ class QTI_Fit_Dataset():
         else:
             bar = ax.bar(self.invar_keys, self.nRMSE)
             if annotate:
-                ax.bar_label(bar, label_type='edge')            
+                ax.bar_label(bar, label_type='edge', fmt='%.4f')           
             title_str = 'Voxel-wise nRMSE'; identifier = 'nRMSE_vw'
         #---------------------------------------------------------
         # plot options:
@@ -493,7 +493,7 @@ class QTI_Fit_Dataset():
         else:
             bar = ax.bar(self.invar_keys, self.pSNR, label = self.invar_keys)
             if annotate:
-                ax.bar_label(bar, label_type='edge')
+                ax.bar_label(bar, label_type='edge', fmt='%.2f')
             title_str = 'Voxel-wise pSNR'; identifier = 'pSNR_vw'
         #---------------------------------------------------------
         # plot options:
