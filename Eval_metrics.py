@@ -115,7 +115,6 @@ class QTI_Fit_Dataset():
     #------------------------------------------------------------
     def mask_nan_vals(self):
         # method to remove nan values (absorb into mask)
-        mask_y_target = torch.isnan(self.y_target)
         mask = torch.logical_and(~torch.isnan(self.y_pred), ~torch.isnan(self.y_target))
         self.mask = torch.logical_and(self.mask, mask)
 
@@ -231,12 +230,16 @@ class QTI_Fit_Dataset():
                 out_pn = self.out_path
             if self.slice_wise:
                 identifier = 'sw'
+                data = torch.flatten(self.nRMSE, end_dim=1)
+                data = data[~torch.isnan(torch.sum(data,dim=1)), :].detach().cpu().numpy()
             elif self.brain_wise:
                 identifier = 'bw'
+                data = self.nRMSE.detach().cpu().numpy()
             elif self.voxel_wise:
                 identifier = 'vw'
+                data = self.nRMSE.detach().cpu().numpy()
             sio.savemat(os.path.join(out_pn,'nRMSE_' + identifier + '.mat'),\
-            {'nRMSE': self.nRMSE.detach().cpu().numpy()})
+            {'nRMSE': data})
 
     def compute_pSNR(self):
         ASE = torch.square(self.abs_diff)
@@ -263,14 +266,20 @@ class QTI_Fit_Dataset():
                 out_pn = os.path.join(self.out_path, out_dir)
                 if not os.path.exists(out_pn):
                     makedirs(out_pn)
+            else:
+                out_pn = self.out_path
             if self.slice_wise:
                 identifier = 'sw'
+                data = torch.flatten(self.pSNR, end_dim=1)
+                data = data[~torch.isnan(torch.sum(data,dim=1)), :].detach().cpu().numpy()
             elif self.brain_wise:
                 identifier = 'bw'
+                data = self.pSNR.detach().cpu().numpy()
             elif self.voxel_wise:
                 identifier = 'vw'
-            sio.savemat(os.path.join(out_pn + 'pSNR_' + identifier + '.mat'),\
-            {'pSNR': self.pSNR.detach().cpu().numpy()})
+                data = self.pSNR.detach().cpu().numpy()
+            sio.savemat(os.path.join(out_pn, 'pSNR_' + identifier + '.mat'),\
+            {'pSNR': data})
 
     def compute_SSIM(self, save = False):
         pass
