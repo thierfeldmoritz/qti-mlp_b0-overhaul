@@ -446,7 +446,7 @@ class QTI_Fit_Dataset():
                     # get position data for median line
                     x, y = line.get_xydata()[1] # top of median line
                     # overlay median value
-                    text(x+0.23, y, '%.2f' % y, fontsize = 6.0,
+                    text(x+0.23, y, '%.3f' % y, fontsize = 7.0,
                         horizontalalignment='right', verticalalignment='top') # draw above, right            
         else:
             bar = ax.bar(self.invar_keys, self.nRMSE)
@@ -497,7 +497,7 @@ class QTI_Fit_Dataset():
                     # get position data for median line
                     x, y = line.get_xydata()[1] # top of median line
                     # overlay median value
-                    text(x+0.23, y, '%.1f' % y, fontsize = 6.0,
+                    text(x+0.23, y, '%.1f' % y, fontsize = 7.0,
                         horizontalalignment='right', verticalalignment='top') # draw above, right
         else:
             bar = ax.bar(self.invar_keys, self.pSNR, label = self.invar_keys)

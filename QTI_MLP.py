@@ -407,7 +407,7 @@ class QTI_MLP(nn.Module):
         self.layer_norm = layer_norm
         self.layers = nn.Sequential()
         if self.layer_norm:
-            self.layers.append(nn.LayerNorm(self.n_scans, elementwise_affine=True))
+            self.layers.append(nn.LayerNorm(self.n_scans, elementwise_affine=False))
         linear_ReLU_stack = [
             nn.Linear(self.n_scans, 128),
             nn.ReLU(),
