@@ -212,9 +212,15 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 # Ensemble Loop
 #-------------------------------------------------------------------------------------
 # Settings:
-ens_factor = 3
-# ens_factor determines test set size for protocol comparison
-ts_size = len(nii_path)//ens_factor
+ens_factor = 0
+# test set ensembling for protocol statistics
+# code should be adapted for training set ensembling
+# hard fix for case ensemble factor = 0 (one run)
+try: 
+   ts_size = len(nii_path)//ens_factor
+except:
+   ts_size = 1
+   ens_factor = 1
 vs_size = 3
 
 for current_step in range(ens_factor):
