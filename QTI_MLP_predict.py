@@ -74,7 +74,7 @@ slice_ind_t = [[0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 3:
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, invar_keys, slice_ind = [[0, 23]], zscore_output=zscore_output) # , xps_path, btens_der=True)
+ds_pred = QTI_Dataset(nii_pred_path, scalar_invars_pred_path, mask_pred_path, [[0, 23]], invar_keys, zscore_output=zscore_output) # , xps_path, btens_der=True)
 
 #-------------------------------------------------------------------------------------
 # perform preparations/transformations

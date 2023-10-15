@@ -10,6 +10,10 @@ from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
 from torch.optim import lr_scheduler
 
+from os.path import split, join, exists
+from os import makedirs
+
+import numpy as np
 import pandas as pd
 
 from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, train_loop, test_loop, plot_hist
@@ -157,6 +161,8 @@ mask_path = [\
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
 identifier = 'QTI_MLP_11P_layer_norm_test_affine'
+model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
+out_dir = 'Ensemble_test'
 #--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 512
@@ -196,120 +202,163 @@ slice_ind_v = [[2, 23], [0, 22]] # :2
 
 # slice_ind_t = [[0, 22], [0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # -6:
 # slice_ind_v = [[2, 23], [0, 23]] # :2
-#-------------------------------------------------------------------------------------
-# create QTI_Dataset instance:
-ds_train = QTI_Dataset(nii_path[2:-4], scalar_invars_path[2:-4], mask_path[2:-4], invar_keys, slice_ind_t, zscore_output = zscore_output) # xps_path, btens_der=True)
-ds_test = QTI_Dataset(nii_path[:2], scalar_invars_path[:2], mask_path[:2], invar_keys, slice_ind_v, zscore_output = zscore_output)# xps_path, btens_der=True)
+
+slice_ind = [[2, 21] for _ in range(len(nii_path))]
 
 #-------------------------------------------------------------------------------------
-# perform preparations/transformations:
-# signal input:
-#--------------------------------------------------------
-ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
-ds_train.mask_zero_vals(); ds_test.mask_zero_vals()
-ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
-# input normalization:
-#--------------------------------------------------------
-ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
-ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
-
-# btens:
-#--------------------------------------------------------
-# ds_train.zscore_norm_btens; ds_test.zscore_norm_btens()
-# ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens()
-# ds_train.scale_btens(1e-10); ds_test.scale_btens(1e-10)
-
-# btens derived quantities:
-#--------------------------------------------------------
-# ds_train.scale_bval(5e-10); ds_test.scale_bval(5e-10)
-# ds_train.bvec_cart2sph(); ds_test.bvec_cart2sph()
-# ds_train.btens_drop_b_eta(); ds_test.btens_drop_b_eta()
-
-# ds_train.cat_inputs(); ds_test.cat_inputs()
-
-# labels:
-#--------------------------------------------------------
-# pass list of invar keys that should be normalized here
-ds_train.zscore_norm_labels(norm_keys); ds_test.zscore_norm_labels(norm_keys)
-# ds_train.min_max_norm_labels(invar_keys); ds_test.min_max_norm_labels(invar_keys)
-
-# mask and flatten:
-#--------------------------------------------------------
-ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
-ds_train.apply_mask(); ds_test.apply_mask()
-
+# Ensemble Loop
 #-------------------------------------------------------------------------------------
-# create DataLoader
-train_dataloader = DataLoader(ds_train, batch_size=batch_size , shuffle=True, pin_memory=True)
-test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_memory=True)
+# Settings:
+ens_factor = 3
+ts_size = len(nii_path)//ens_factor
+vs_size = 3
 
-#-------------------------------------------------------------------------------------
-# create QTI_MLP instance
-n_scans = ds_train.X.size()[-1]; n_invars = ds_train.y.size()[-1]
+for current_step in range(ens_factor):
 
-mlp = QTI_MLP(n_scans, n_invars, layer_norm, final_sigmoid).to(device)
+  #-------------------------------------------------------------------------------------
+  # index selection
+  current_ind = [i for i in range(len(nii_path))]
+  current_ind = np.roll(current_ind, shift=-current_step*ts_size)
+  ts_ind = current_ind[0:ts_size]; vs_ind = current_ind[ts_size:ts_size+vs_size]
+  tr_ind = current_ind[ts_size+vs_size:]  
+  
+  ts_path = [nii_path[ind] for ind in ts_ind]
+  #-------------------------------------------------------------------------------------
+  # create QTI_Dataset instance:
+  ds_train = QTI_Dataset([nii_path[ind] for ind in tr_ind],
+                         [scalar_invars_path[ind] for ind in tr_ind],
+                         [mask_path[ind] for ind in tr_ind],
+                         [slice_ind[ind] for ind in tr_ind],
+                        invar_keys, zscore_output = zscore_output) # xps_path, btens_der=True)
+  ds_val = QTI_Dataset([nii_path[ind] for ind in vs_ind],
+                         [scalar_invars_path[ind] for ind in vs_ind],
+                         [mask_path[ind] for ind in vs_ind],
+                         [slice_ind[ind] for ind in vs_ind],
+                        invar_keys, zscore_output = zscore_output)
 
-# optimizer
-#--------------------------------------------------------
-optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
-# lr scheduler
-#--------------------------------------------------------
-if schedule:
-  scheduler = lr_scheduler.ExponentialLR(optimizer, gamma=0.95)
+  #-------------------------------------------------------------------------------------
+  # perform preparations/transformations:
+  # signal input:
+  #--------------------------------------------------------
+  ds_train.thresh_neg_vals(); ds_val.thresh_neg_vals()
+  ds_train.mask_zero_vals(); ds_val.mask_zero_vals()
+  ds_train.mask_nan_vals(); ds_val.mask_nan_vals()
+  # input normalization:
+  #--------------------------------------------------------
+  ds_train.apply_masked_tensor(); ds_val.apply_masked_tensor()
+  ds_train.zscore_norm_input(); ds_val.zscore_norm_input()
 
-#-------------------------------------------------------------------------------------
-# PyTorch TensorBoard support
-timestamp = datetime.now().strftime('%Y%m%d_%H%M')#_%H%M%S
-writer = SummaryWriter('runs/' + 'QTI_MLP' + identifier + '_{}_LR{}_bs{}'.format(timestamp, learning_rate, batch_size))
-epoch_number = 0
+  # btens:
+  #--------------------------------------------------------
+  # ds_train.zscore_norm_btens; ds_test.zscore_norm_btens()
+  # ds_train.min_max_norm_btens(); ds_test.min_max_norm_btens()
+  # ds_train.scale_btens(1e-10); ds_test.scale_btens(1e-10)
 
-#-------------------------------------------------------------------------------------
-# perform training:
+  # btens derived quantities:
+  #--------------------------------------------------------
+  # ds_train.scale_bval(5e-10); ds_test.scale_bval(5e-10)
+  # ds_train.bvec_cart2sph(); ds_test.bvec_cart2sph()
+  # ds_train.btens_drop_b_eta(); ds_test.btens_drop_b_eta()
 
-best_vloss = 1_000_000.
+  # ds_train.cat_inputs(); ds_test.cat_inputs()
 
-for epoch in range(epochs):
-    print('EPOCH {}:'.format(epoch_number + 1))
-    mlp.to(device)
-    # train
-    avg_loss = train_loop(train_dataloader, mlp, loss_fn, optimizer, device, batch_size) # , epoch_number, writer
-    # test
-    avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size)
+  # labels:
+  #--------------------------------------------------------
+  # pass list of invar keys that should be normalized here
+  ds_train.zscore_norm_labels(norm_keys); ds_val.zscore_norm_labels(norm_keys)
+  # ds_train.min_max_norm_labels(invar_keys); ds_test.min_max_norm_labels(invar_keys)
 
-    if schedule:
-      scheduler.step()
-      print('Current learning rate: {:.0e}'.format(optimizer.param_groups[0]["lr"]))
-    print('Epoch loss/voxel train {} valid {}'.format(avg_loss, avg_vloss))
+  # mask and flatten:
+  #--------------------------------------------------------
+  ds_train.flatten_slice_dim(); ds_val.flatten_slice_dim()
+  ds_train.apply_mask(); ds_val.apply_mask()
 
-    # Log the running loss averaged per epoch per voxel
-    # for both training and validation
-    writer.add_scalars('Training vs. Validation Loss',
-                    { 'Training' : avg_loss, 'Validation' : avg_vloss, 'LR' : optimizer.param_groups[0]["lr"]},
-                    epoch_number + 1)
-    if schedule:
-      writer.add_scalars('Learning Rate',
-                      {'LR' : optimizer.param_groups[0]["lr"]},
-                      epoch_number + 1)    
-    writer.flush()
+  #-------------------------------------------------------------------------------------
+  # create DataLoader
+  train_dataloader = DataLoader(ds_train, batch_size=batch_size , shuffle=True, pin_memory=True)
+  test_dataloader = DataLoader(ds_val, batch_size=batch_size, shuffle=True, pin_memory=True)
 
-    # # Track best performance, and save the model's state
-    # if avg_vloss < best_vloss:
-    #         best_vloss = avg_vloss
-    #         model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
-    #             + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
-    #         torch.save(mlp.state_dict(), model_path)
+  #-------------------------------------------------------------------------------------
+  # create QTI_MLP instance
+  n_scans = ds_train.X.size()[-1]; n_invars = ds_train.y.size()[-1]
 
-    epoch_number += 1
+  mlp = QTI_MLP(n_scans, n_invars, layer_norm, final_sigmoid).to(device)
 
-#-------------------------------------------------------------------------------------
-# save the model:
-model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
-+ identifier + '_{}_{}_LR{:.0e}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
-torch.save(mlp.state_dict(), model_path)
+  # optimizer
+  #--------------------------------------------------------
+  optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
+  # lr scheduler
+  #--------------------------------------------------------
+  if schedule:
+    scheduler = lr_scheduler.ExponentialLR(optimizer, gamma=0.95)
 
-#-------------------------------------------------------------------------------------
-# write output zscore to .csv, if used:
-if ds_train.zscore_output:
+  #-------------------------------------------------------------------------------------
+  # PyTorch TensorBoard support
+  timestamp = datetime.now().strftime('%Y%m%d_%H%M')#_%H%M%S
+  writer = SummaryWriter('runs/' + 'QTI_MLP' + identifier + '_{}_LR{}_bs{}'.format(timestamp, learning_rate, batch_size))
+  epoch_number = 0
+
+  #-------------------------------------------------------------------------------------
+  # perform training:
+
+  best_vloss = 1_000_000.
+
+  for epoch in range(epochs):
+      print('EPOCH {}:'.format(epoch_number + 1))
+      mlp.to(device)
+      # train
+      avg_loss = train_loop(train_dataloader, mlp, loss_fn, optimizer, device, batch_size) # , epoch_number, writer
+      # test
+      avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size)
+
+      if schedule:
+        scheduler.step()
+        print('Current learning rate: {:.0e}'.format(optimizer.param_groups[0]["lr"]))
+      print('Epoch loss/voxel train {} valid {}'.format(avg_loss, avg_vloss))
+
+      # Log the running loss averaged per epoch per voxel
+      # for both training and validation
+      writer.add_scalars('Training vs. Validation Loss',
+                      { 'Training' : avg_loss, 'Validation' : avg_vloss, 'LR' : optimizer.param_groups[0]["lr"]},
+                      epoch_number + 1)
+      if schedule:
+        writer.add_scalars('Learning Rate',
+                        {'LR' : optimizer.param_groups[0]["lr"]},
+                        epoch_number + 1)    
+      writer.flush()
+
+      # # Track best performance, and save the model's state
+      # if avg_vloss < best_vloss:
+      #         best_vloss = avg_vloss
+      #         model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
+      #             + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
+      #         torch.save(mlp.state_dict(), model_path)
+
+      epoch_number += 1
+
+  #-------------------------------------------------------------------------------------
+  # save the model:
+
+  p_names = [split(split(path)[0])[1] for path in ts_path]
+
+  model_path = join(model_dir, out_dir)
+  model_path = join(model_path, identifier + '_ens_f{}_ts_'.format(ens_factor) +
+                    ''.join(p_names) + '_vs_s{}'.format(vs_size)
+                    + '_{}_ep{}_LR{:.0e}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size))
+  if final_sigmoid:
+     model_path += '_sigm'
+  else:
+     model_path += '_outnorm'
+  if layer_norm:
+     model_path += '_lnorm'
+  if schedule:
+     model_path += '_sched'
+
+  torch.save(mlp.state_dict(), model_path)
+
+  #-------------------------------------------------------------------------------------
+  # write output zscore to .csv, if used:
+  if ds_train.zscore_output:
     out = ds_train.zscore.numpy()
     df = pd.DataFrame(out, index=['mean', 'std'])
     out_pn = model_path + '_zscore'

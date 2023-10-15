@@ -35,7 +35,7 @@ matplotlib.rc('legend', markerscale=SMALL_SIZE)
 # prepare QTI data and fit results for regression
 class QTI_Dataset(Dataset):
 
-    def __init__(self, nii_path, scalar_invars_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], slice_ind = None, xps_path = None, btens_der = False, zscore_output = False):
+    def __init__(self, nii_path, scalar_invars_path, mask_path, slice_ind = None, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], xps_path = None, btens_der = False, zscore_output = False):
         self.invar_keys = invar_keys
 
         self.X, self.nii_affines = read_nii(nii_path)
