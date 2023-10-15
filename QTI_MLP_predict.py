@@ -7,6 +7,7 @@ from torch import nn
 
 import nibabel as nib
 import numpy as np
+import pandas as pd
 import scipy.io as sio
 from os.path import split, join, exists
 from os import makedirs
@@ -16,9 +17,9 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, rev_zscore, plot_hist
 #-------------------------------------------------------------------------------------
 # paths hard copy on HD
 model_path = [\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/Ensemble_test/QTI_MLP_11P_layer_norm_test_affine_ens_f3_ts_P1P10P2P11P3P12_vs_P4P13P5_20231015_16h_ep3_LR1e-04_bs512_outnorm_lnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/Ensemble_test/QTI_MLP_11P_layer_norm_test_affine_ens_f3_ts_P4P13P5P14P6P15_vs_P7P16P8_20231015_16h_ep3_LR1e-04_bs512_outnorm_lnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/Ensemble_test/QTI_MLP_11P_layer_norm_test_affine_ens_f3_ts_P7P16P8P17P9P18_vs_P1P10P2_20231015_16h_ep3_LR1e-04_bs512_outnorm_lnorm'
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/Ensemble_test/QTI_MLP_11P_layer_norm_test_affine_ens_f3_ts_P1P10P2P11P3P12_vs_P4P13P5_20231015_17h_ep3_LR1e-04_bs512_outnorm_lnorm',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/Ensemble_test/QTI_MLP_11P_layer_norm_test_affine_ens_f3_ts_P4P13P5P14P6P15_vs_P7P16P8_20231015_17h_ep3_LR1e-04_bs512_outnorm_lnorm',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/Ensemble_test/QTI_MLP_11P_layer_norm_test_affine_ens_f3_ts_P7P16P8P17P9P18_vs_P1P10P2_20231015_17h_ep3_LR1e-04_bs512_outnorm_lnorm'
             ]#
 nii_path = [\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
@@ -119,8 +120,11 @@ xps_path = None
 #--------------------------------------------------------
 # zscore = torch.tensor([[1.1519716,0.23112178,0.56032646,0.18088841,0.11575394],
 #         [0.51073414,0.18647267,0.21798058,0.18778813,0.053884428]]) # MD invars, 14P
-zscore = torch.tensor([[1.1557629,0.22933668,0.557813,0.1785723,0.11590578],
-        [0.5101809,0.18595651,0.21704209,0.185997,0.05374427]]) # 11P
+# zscore = torch.tensor([[1.1557629,0.22933668,0.557813,0.1785723,0.11590578],
+#         [0.5101809,0.18595651,0.21704209,0.185997,0.05374427]]) # 11P
+
+zscore = None
+zscore_path = None
 #--------------------------------------------------------
 # slice_ind = [[0, 23], [1, 22], [0, 22], [1, 23], [0, 22]] # 3:
 slice_ind = [[2, 21] for _ in range(len(nii_path))]
@@ -221,7 +225,18 @@ for current_step in range(ens_factor):
     #--------------------------------------------------------
     # reverse z-score:
     if zscore_output:
-        pred = rev_zscore(pred, zscore)
+        if zscore is None:
+            df = pd.read_csv(model_path[current_step] + '_zscore.csv')
+            zs = torch.tensor(df.values.astype(float)).to(torch.float32)
+            print(zs)
+        elif isinstance(zscore_path, list):
+            df = pd.read_csv(zscore_path[current_step])
+            zs = torch.tensor(df.values.astype(float)).to(torch.float32)
+        elif isinstance(zscore, torch.Tensor):
+            zs = zscore
+        else:
+            raise Exception('Incompatible input for zscore.')
+        pred = rev_zscore(pred, zs)
 
     #--------------------------------------------------------
     # remove nan, if desired

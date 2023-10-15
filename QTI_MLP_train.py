@@ -378,6 +378,6 @@ for current_step in range(ens_factor):
   if ds_train.zscore_output:
     out = ds_train.zscore.numpy()
     df = pd.DataFrame(out, index=['mean', 'std'])
-    out_pn = model_path + '_zscore'
-    df.to_csv(out_pn,index=True) #save to file
+    out_pn = model_path + '_zscore.csv'
+    df.to_csv(out_pn,index=False) #save to file
     print('Output z-score:\nmean =  {}\nstd =  {}\n'.format(ds_train.zscore[0,:], ds_train.zscore[1,:]))
