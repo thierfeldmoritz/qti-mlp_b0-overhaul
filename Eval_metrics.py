@@ -604,5 +604,3 @@ obsolete:
                 {'rel_diff': self.rel_diff.detach().cpu().numpy()})
 
 '''
-
-   

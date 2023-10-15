@@ -87,14 +87,15 @@ class QTI_Dataset(Dataset):
         self.y = torch.flatten(self.y.contiguous(), end_dim=-2)
         self.mask = torch.flatten(self.mask.contiguous())
 
-    def zscore_norm_input(self):
+    def zscore_norm_input(self, disable = False):
+        nan = float ('nan')   # use nans to track masked values
+        if disable:
+            self.X = (self.X.to_tensor(nan))
+            return
         S_mean = torch.mean(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True, dtype=torch.float32)
         S_std = torch.std(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True)
-
         # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
-        nan = float ('nan')   # use nans to track masked values
         # print('\ns_mean =\n {} \nS_std =\n {}\n'.format(torch.squeeze(S_mean.to_tensor(nan)), torch.squeeze(S_std.to_tensor(nan))))
-
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
         # self.X = masked_tensor(self.X, ~self.X.isnan())   # convert back to MaskedTensor - removed!
         
@@ -374,13 +375,36 @@ def plot_hist(data, file_index, last_index, flip=False):
 #-------------------------------------------------------------------------------------
 # QTI_MLP class
 #-------------------------------------------------------------------------------------
+# class QTI_MLP(nn.Module):
+#     def __init__(self, n_scans, n_invars, layer_norm = True, final_sigmoid = False):
+#         super().__init__()
+#         self.n_scans = n_scans
+#         self.n_invars = n_invars
+#         self.final_sigmoid = final_sigmoid
+#         self.layer_norm = layer_norm
+#         self.layers = nn.Sequential(
+#             nn.Linear(self.n_scans, 128),
+#             nn.ReLU(),
+#             nn.Linear(128, 256),
+#             nn.ReLU(),
+#             nn.Linear(256, 128),
+#             nn.ReLU(),
+#             nn.Linear(128, 32),
+#             nn.ReLU(),
+#             nn.Linear(32, n_invars))
+#         if self.final_sigmoid:
+#             self.layers.append(nn.Sigmoid())
 class QTI_MLP(nn.Module):
-    def __init__(self, n_scans, n_invars, final_sigmoid = False):
+    def __init__(self, n_scans, n_invars, layer_norm = True, final_sigmoid = False):
         super().__init__()
         self.n_scans = n_scans
         self.n_invars = n_invars
         self.final_sigmoid = final_sigmoid
-        self.layers = nn.Sequential(
+        self.layer_norm = layer_norm
+        self.layers = nn.Sequential()
+        if self.layer_norm:
+            self.layers.append(nn.LayerNorm(self.n_scans, elementwise_affine=True))
+        linear_ReLU_stack = [
             nn.Linear(self.n_scans, 128),
             nn.ReLU(),
             nn.Linear(128, 256),
@@ -389,7 +413,10 @@ class QTI_MLP(nn.Module):
             nn.ReLU(),
             nn.Linear(128, 32),
             nn.ReLU(),
-            nn.Linear(32, n_invars))
+            nn.Linear(32, n_invars)
+            ]
+        for layer in linear_ReLU_stack:
+            self.layers.append(layer)
         if self.final_sigmoid:
             self.layers.append(nn.Sigmoid())
 

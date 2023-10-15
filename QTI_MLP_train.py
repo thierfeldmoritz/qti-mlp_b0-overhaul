@@ -155,20 +155,29 @@ mask_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_11P_sigm_sub_min_pp'
+invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
+identifier = 'QTI_MLP_11P_layer_norm_test_affine'
+#--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 512
-epochs = 75
-final_sigmoid = True
-zscore_output = False
-xps_path = None # must be None, when QTI_MLP is used
-# adjust MLP type and preparations below!
+epochs = 50
+#--------------------------------------------------------
+final_sigmoid = False
+zscore_output = True
+if zscore_output:
+    norm_keys = invar_keys
+else:
+    norm_keys = ['None']
+#--------------------------------------------------------
 schedule = False
+layer_norm = True
+#--------------------------------------------------------
+# adjust MLP type and preparations below!
+xps_path = None # must be None, when QTI_MLP is used
+
 #--------------------------------------------------------
 # thus far, cpu was faster than mps:
 device = ("cpu")
-# device = ("mps")
 # Initialize the loss function (squared L2-loss)
 loss_fn = nn.MSELoss()# nn.L1Loss()
 #--------------------------------------------------------
@@ -199,6 +208,8 @@ ds_test = QTI_Dataset(nii_path[:2], scalar_invars_path[:2], mask_path[:2], invar
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.mask_zero_vals(); ds_test.mask_zero_vals()
 ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
+# input normalization:
+#--------------------------------------------------------
 ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
 ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 
@@ -213,16 +224,13 @@ ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 # ds_train.scale_bval(5e-10); ds_test.scale_bval(5e-10)
 # ds_train.bvec_cart2sph(); ds_test.bvec_cart2sph()
 # ds_train.btens_drop_b_eta(); ds_test.btens_drop_b_eta()
-# plot_hist(ds_train.X, file_index=[0,2,4], last_index=range(0,54, 2))
-# plot_hist(ds_train.btens, file_index=range(6), last_index=range(6), flip=True)
-# hist(torch.flatten(ds_train.btens[0, ...]), bins = 1000, alpha = 0.3)
 
 # ds_train.cat_inputs(); ds_test.cat_inputs()
 
 # labels:
 #--------------------------------------------------------
 # pass list of invar keys that should be normalized here
-ds_train.zscore_norm_labels(); ds_test.zscore_norm_labels()
+ds_train.zscore_norm_labels(norm_keys); ds_test.zscore_norm_labels(norm_keys)
 # ds_train.min_max_norm_labels(invar_keys); ds_test.min_max_norm_labels(invar_keys)
 
 # mask and flatten:
@@ -237,14 +245,15 @@ test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_m
 
 #-------------------------------------------------------------------------------------
 # create QTI_MLP instance
-n_scans = ds_train.X.size()[-1]
-n_invars = ds_train.y.size()[-1]
+n_scans = ds_train.X.size()[-1]; n_invars = ds_train.y.size()[-1]
 
-mlp = QTI_MLP(n_scans, n_invars, final_sigmoid).to(device)
+mlp = QTI_MLP(n_scans, n_invars, layer_norm, final_sigmoid).to(device)
 
 # optimizer
+#--------------------------------------------------------
 optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
 # lr scheduler
+#--------------------------------------------------------
 if schedule:
   scheduler = lr_scheduler.ExponentialLR(optimizer, gamma=0.95)
 
@@ -269,8 +278,7 @@ for epoch in range(epochs):
 
     if schedule:
       scheduler.step()
-
-    print('Current learning rate: {:.0e}'.format(optimizer.param_groups[0]["lr"]))
+      print('Current learning rate: {:.0e}'.format(optimizer.param_groups[0]["lr"]))
     print('Epoch loss/voxel train {} valid {}'.format(avg_loss, avg_vloss))
 
     # Log the running loss averaged per epoch per voxel
@@ -278,6 +286,10 @@ for epoch in range(epochs):
     writer.add_scalars('Training vs. Validation Loss',
                     { 'Training' : avg_loss, 'Validation' : avg_vloss, 'LR' : optimizer.param_groups[0]["lr"]},
                     epoch_number + 1)
+    if schedule:
+      writer.add_scalars('Learning Rate',
+                      {'LR' : optimizer.param_groups[0]["lr"]},
+                      epoch_number + 1)    
     writer.flush()
 
     # # Track best performance, and save the model's state
