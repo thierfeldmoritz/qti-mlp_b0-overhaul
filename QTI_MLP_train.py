@@ -116,8 +116,9 @@ nii_path = [\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'\
-            ]#'/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'
+            ]#
 scalar_invars_path = [\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
@@ -135,8 +136,9 @@ scalar_invars_path = [\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat'\
-            ]#'/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat'
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat'
+             ]#
 mask_path = [\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/manual_mask.nii.gz',\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/manual_mask.nii.gz',\
@@ -154,8 +156,9 @@ mask_path = [\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/manual_mask.nii.gz',\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/manual_mask.nii.gz',\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/manual_mask.nii.gz',\
-             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/manual_mask.nii.gz'\
-            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/manual_mask.nii.gz'
+             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/manual_mask.nii.gz'
+             ]#
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
@@ -166,7 +169,7 @@ out_dir = 'Ensemble_test'
 #--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 512
-epochs = 50
+epochs = 3
 #--------------------------------------------------------
 final_sigmoid = False
 zscore_output = True
@@ -210,11 +213,13 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 #-------------------------------------------------------------------------------------
 # Settings:
 ens_factor = 3
+# ens_factor determines test set size for protocol comparison
 ts_size = len(nii_path)//ens_factor
 vs_size = 3
 
 for current_step in range(ens_factor):
-
+  if ens_factor > 1:
+    print('Training Ensemble {}:'.format(current_step + 1))
   #-------------------------------------------------------------------------------------
   # index selection
   current_ind = [i for i in range(len(nii_path))]
@@ -222,7 +227,7 @@ for current_step in range(ens_factor):
   ts_ind = current_ind[0:ts_size]; vs_ind = current_ind[ts_size:ts_size+vs_size]
   tr_ind = current_ind[ts_size+vs_size:]  
   
-  ts_path = [nii_path[ind] for ind in ts_ind]
+  ts_path = [nii_path[ind] for ind in ts_ind]; vs_path = [nii_path[ind] for ind in vs_ind]
   #-------------------------------------------------------------------------------------
   # create QTI_Dataset instance:
   ds_train = QTI_Dataset([nii_path[ind] for ind in tr_ind],
@@ -230,7 +235,7 @@ for current_step in range(ens_factor):
                          [mask_path[ind] for ind in tr_ind],
                          [slice_ind[ind] for ind in tr_ind],
                         invar_keys, zscore_output = zscore_output) # xps_path, btens_der=True)
-  ds_val = QTI_Dataset([nii_path[ind] for ind in vs_ind],
+  ds_val = QTI_Dataset(vs_path,
                          [scalar_invars_path[ind] for ind in vs_ind],
                          [mask_path[ind] for ind in vs_ind],
                          [slice_ind[ind] for ind in vs_ind],
@@ -340,11 +345,14 @@ for current_step in range(ens_factor):
   # save the model:
 
   p_names = [split(split(path)[0])[1] for path in ts_path]
+  vs_names = [split(split(path)[0])[1] for path in vs_path]
 
   model_path = join(model_dir, out_dir)
+  if not exists(model_path):
+    makedirs(model_path)
   model_path = join(model_path, identifier + '_ens_f{}_ts_'.format(ens_factor) +
-                    ''.join(p_names) + '_vs_s{}'.format(vs_size)
-                    + '_{}_ep{}_LR{:.0e}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size))
+                    ''.join(p_names) + '_vs_'+ ''.join(vs_names)
+                    + '_{}h_ep{}_LR{:.0e}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size))
   if final_sigmoid:
      model_path += '_sigm'
   else:
