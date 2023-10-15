@@ -10,6 +10,10 @@ from torch import nn
 from torch.utils.data import Dataset
 from torch.masked import masked_tensor
 
+# Disable prototype warnings and such
+import warnings
+warnings.filterwarnings(action='ignore', category=UserWarning)
+
 import nibabel as nib
 import numpy as np
 import scipy.io as sio
