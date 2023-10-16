@@ -102,24 +102,24 @@ xps_path = [\
 # paths hard copy on HD
 
 nii_path = [\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_naive_min_3_pp.nii.gz'
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz'
             ]#
 scalar_invars_path = [\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
@@ -232,9 +232,9 @@ mask_path = [\
 
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_Prot_Vgl_sub_naive_min_3_pp'
+identifier = 'QTI_MLP_14P_Prot_Vgl_sub_min_opt_pp'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
-out_dir = 'ENSEMBLE_Prot_Vgl_sub_naive_min_3_pp'
+out_dir = 'ENSEMBLE_Prot_Vgl_sub_min_opt_pp'
 #--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 512
