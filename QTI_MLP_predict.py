@@ -318,6 +318,14 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 # test set ensembling for protocol statistics
 # code can be adapted for training set ensembling
 #-------------------------------------------------------------------------------------
+# use ensemble of models to return mean prediction for unseen data:
+avg_ens_pred = False
+if avg_ens_pred:
+    ts_size = len(nii_path)
+    vs_size = 0
+    ens_factor = len(model_path)
+    preds = []
+#-------------------------------------------------------------------------------------
 # Settings:
 '''
 # no ensembling (one run): ensemble factor = 0 
@@ -339,11 +347,11 @@ ens_factor = len(nii_path)//(ts_size+vs_size)
 
 if ts_size > len(nii_path):
     raise Exception('Invalid ensembling configuration, training set size is zero.')
-if ens_factor != len(model_path):
+if ens_factor != len(model_path) and not avg_ens_pred:
     raise Exception('Number of models and ensembles does not match.')
 
 for current_step in range(ens_factor):
-    if ens_factor > 1:
+    if len(ens_factor) > 1:
         print('\nFitting Ensemble {}:'.format(current_step + 1))
     #-------------------------------------------------------------------------------------
     # index selection
@@ -448,6 +456,16 @@ for current_step in range(ens_factor):
     pred = torch.permute(torch.reshape(pred, output_shape), (0,2,3,1,4)).detach().cpu().numpy()
 
     #-------------------------------------------------------------------------------------
+    # save for average ensemble prediction:
+    if avg_ens_pred and (current_step == ens_factor - 1):
+        preds.append(pred)
+        # average prediction:
+        pred = np.mean(pred, axis=0)        
+    elif avg_ens_pred:
+        preds.append(pred)
+        continue
+    #-------------------------------------------------------------------------------------
+
     ts_names = [split(split(path)[0])[1] for path in ts_path]
     identifier = split(model_path[current_step])[1]
 
@@ -471,7 +489,7 @@ for current_step in range(ens_factor):
         affine = ds_pred.nii_affines[file_ind]
         output_img = nib.Nifti1Image(pred[file_ind, ...], affine)
         nib.save(output_img, (join(out_path,\
-                 identifier + '_prediction.nii')))
+                identifier + '_prediction.nii')))
         '''
 
         # write .nii for each quantity:
@@ -490,6 +508,6 @@ for current_step in range(ens_factor):
         sio.savemat((join(out_path,\
                 identifier + '_' + 'dps_pred.mat')), {'dps': dps_dict})
         
- 
+
 #-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
