@@ -41,11 +41,6 @@ model_path = [\
             ]#
 
 model_path = [\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P1P10P2P11P3P12_vs_P4P13_20231018_10h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P4P13P5P14P6P15_vs_P7P16_20231018_10h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P7P16P8P17P9P18_vs_P1P10_20231018_10h_ep50_LR1e-04_bs512_outnorm'
-            ]#
-model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f6_ts_P1P10P2_vs_P11P3_20231018_10h_ep50_LR1e-04_bs512_outnorm',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f6_ts_P11P3P12_vs_P4P13_20231018_10h_ep50_LR1e-04_bs512_outnorm',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f6_ts_P4P13P5_vs_P14P6_20231018_10h_ep50_LR1e-04_bs512_outnorm',\
@@ -55,12 +50,17 @@ model_path = [\
             ]#
 '''
 model_path = [\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BM_High_Res_scans/QTI_MLP_14P_BM_High_Res_sub_min_pp_ens_f1_ts__vs_P1_20231020_13h_ep100_LR1e-03_bs512_outnorm_sched_92'
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P1P10P2P11P3P12_vs_P4P13_20231017_20h_ep50_LR1e-04_bs512_outnorm',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P4P13P5P14P6P15_vs_P7P16_20231017_20h_ep50_LR1e-04_bs512_outnorm',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P7P16P8P17P9P18_vs_P1P10_20231017_20h_ep50_LR1e-04_bs512_outnorm'
             ]#
+# model_path = [\
+#             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BM_High_Res_scans/QTI_MLP_14P_BM_High_Res_sub_min_pp_ens_f1_ts__vs_P1_20231020_13h_ep100_LR1e-03_bs512_outnorm_sched_92'
+#             ]#
 
 #-------------------------------------------------------------------------------------
 # paths hard copy on HD
-
+'''
 nii_path = [\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
             '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
@@ -121,7 +121,7 @@ mask_path = [\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/manual_mask.nii.gz',\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/manual_mask.nii.gz'
              ]#
-
+'''
 #-------------------------------------------------------------------------------------
 # paths test (original order of 11P5 exp, with ts, vs, trs):
 '''
@@ -195,14 +195,14 @@ mask_path = [\
 '''
 
 model_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BM_High_Res_scans/QTI_MLP_14P_BM_High_Res_sub_min_pp_ens_f1_ts__vs_P1_20231020_13h_ep100_LR1e-03_bs512_outnorm_sched_92']
+nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_min_dn_db_dg_tp_mc_b0_avg_reord.nii']
+mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/b0_for_bet_bet_min_mask.nii']
+scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
 
 # high res measurements:
 #--------------------------------------------------------
 
 ## 2mm measured P11
-# nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_min_dn_db_dg_tp_mc_b0_avg_reord.nii']
-# mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/b0_for_bet_bet_min_mask.nii']
-# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
 
 # # 2.5 mm measured P19
 # nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P19/2_5mm/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
@@ -230,11 +230,11 @@ scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat'
 
 # P11 noise simulation:
 #--------------------------------------------------------
+nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
+scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
+mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz']
 '''
 # 2.5 bm:
-# nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
-# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
-# mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz']
 
 # noise added:
 # nii_path = [\
@@ -268,7 +268,7 @@ scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat'
 #-------------------------------------------------------------------------------------
 # output paths:
 results_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/'
-out_dir = 'High_Res_scans'
+out_dir = 'Avg_Ens_Pred_Test'
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
@@ -319,7 +319,7 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 # code can be adapted for training set ensembling
 #-------------------------------------------------------------------------------------
 # use ensemble of models to return mean prediction for unseen data:
-avg_ens_pred = False
+avg_ens_pred = True
 if avg_ens_pred:
     ts_size = len(nii_path)
     vs_size = 0
@@ -342,7 +342,7 @@ vs_size = 1
 # manual:
 ts_size = 1
 vs_size = 0
-ens_factor = len(nii_path)//(ts_size+vs_size)
+ens_factor = len(model_path)
 #-------------------------------------------------------------------------------------
 
 if ts_size > len(nii_path):
@@ -351,7 +351,7 @@ if ens_factor != len(model_path) and not avg_ens_pred:
     raise Exception('Number of models and ensembles does not match.')
 
 for current_step in range(ens_factor):
-    if len(ens_factor) > 1:
+    if ens_factor > 1:
         print('\nFitting Ensemble {}:'.format(current_step + 1))
     #-------------------------------------------------------------------------------------
     # index selection
@@ -468,6 +468,8 @@ for current_step in range(ens_factor):
 
     ts_names = [split(split(path)[0])[1] for path in ts_path]
     identifier = split(model_path[current_step])[1]
+    if avg_ens_pred:
+        identifier += '_avg'
 
     print('\nFitting model: \n' + identifier + '\n...for files:\n' + ''.join(ts_names))
 
