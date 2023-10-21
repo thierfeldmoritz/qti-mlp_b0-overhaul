@@ -1,4 +1,5 @@
 #-------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------------
 # base classes for performance evaluation using standard (image processing) metrics
 #-------------------------------------------------------------------------------------
 # imports
@@ -36,12 +37,16 @@ matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
 # colors2 = ['lightgreen', 'mediumaquamarine', 'c', 'cadetblue', 'steelblue', 'slateblue', 'blue', 'darkslateblue','navy', 'indigo']
 
 #-------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------------
 # QTI_Fit_Dataset class
 #-------------------------------------------------------------------------------------
 # prepare QTI data and fit results for regression
 class QTI_Fit_Dataset():
-    def __init__(self, pred_path, target_path, mask_path, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'], out_path = None, out_dir = None, slice_ind = None, brain_wise = True, slice_wise = False):
-        # inputs
+    #-------------------------------------------------------------------------------------
+    # Constructor:
+    def __init__(self, pred_path, target_path, mask_path = None, invar_keys = ['FA', 'uFA', 'C_c', 'C_MD'],\
+                 out_path = None, out_dir = None, slice_ind = None, brain_wise = True, slice_wise = False):
+        # output path:
         #---------------------------------------------------------
         if out_dir is None:
             out_dir = 'Performance_eval_'
@@ -50,21 +55,30 @@ class QTI_Fit_Dataset():
         if out_path is None:
             self.out_path = os.path.join(os.path.split(os.path.commonpath(target_path))[0], out_dir + datetime.now().strftime('%Y%m%d'))
         else:
-            self.out_path = out_path
+            self.out_path = os.path.join(out_path, out_dir)
         if not os.path.exists(self.out_path):
             makedirs(self.out_path)
+
+        #--------------------------------------------------------
+        # read target (dps.mat), affines for writing output:
         self.invar_keys = invar_keys
         self.y_pred, self.affines_pred = read_mat(pred_path, self.invar_keys)
         self.y_target, self.affines_target = read_mat(target_path, self.invar_keys)
-        self.mask = read_mask_nii(mask_path)
+        #--------------------------------------------------------
+        # read mask (.nii), if not present, fit all voxels
+        if mask_path is not None:
+            self.mask = read_mask_nii(mask_path)
+        else:
+            self.mask = self.create_dummy_mask()
 
+        #--------------------------------------------------------
+        # set averaging mode:
         self.brain_wise = brain_wise
         self.slice_wise = slice_wise
         self.set_voxel_wise()
 
-
-        # metrics
         #---------------------------------------------------------
+        # initialize metrics:
         self.diff = None
         self.abs_diff = None
         self.rel_diff = None
@@ -73,12 +87,16 @@ class QTI_Fit_Dataset():
         self.pSNR = None
         self.SSIM = None
 
+        #--------------------------------------------------------
+        # absorb bottom/top slices into mask, if specified:
         if slice_ind == None:
             self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
         else:
             self.slice_ind = slice_ind
         self.sel_slices()
 
+    #-------------------------------------------------------------------------------------
+    # Default methods:
     def set_brain_wise(self, value):
         if type(value) != bool:
             raise Exception("Input has to be of type 'bool'.")
@@ -101,35 +119,48 @@ class QTI_Fit_Dataset():
         elif not (self.brain_wise or self.slice_wise):
             self.voxel_wise = True
 
+    #-------------------------------------------------------------------------------------
+    # Methods/data preparation:
+    #-------------------------------------------------------------------------------------
+    # masking:
+    def create_dummy_mask(self):
+        return torch.ones_like(self.X[..., 0], dtype=torch.bool)
+    
+    # unlike QTI_Dataset, expand mask to full dimension since data not necessarily flattened
+    def expand_mask(self):
+        self.mask = self.mask[...,None].expand(-1,-1,-1,-1, self.y_pred.size()[-1])
+
+    # edge slice exclusion
+    # adapted to allow flexible exclusion of lower/upper slices per brain
+    # ind[0]: 1st included slice, ind[1]: last included slice (0-based)
     def sel_slices(self):
-        # adapted to allow flexible exclusion of lower/upper slices per brain
-        # ind[0]: 1st included slice, ind[1]: last included slice (0-based)
         for i, ind in enumerate(self.slice_ind):
             self.mask[i, :ind[0], ...] = False
             self.mask[i, (ind[1] + 1) :, ...] = False
 
-    def expand_mask(self):
-        self.mask = self.mask[...,None].expand(-1,-1,-1,-1, self.y_pred.size()[-1])
-
     # mask undesirable values: thus far, one mask for all metrics
     #------------------------------------------------------------
+    # method to remove nan values (absorb into mask)
     def mask_nan_vals(self):
-        # method to remove nan values (absorb into mask)
         mask = torch.logical_and(~torch.isnan(self.y_pred), ~torch.isnan(self.y_target))
         self.mask = torch.logical_and(self.mask, mask)
 
+    # method to remove zero values
+    # only if no normalization is used, since it introduces neg. values inevitably
     def mask_zero_vals(self):
-        # method to remove zero values, which would yield RMSE = inf
-        # only if no normalization is used, since it introduces neg. values inevitably
         mask = self.y_target != 0
         self.mask = torch.logical_and(self.mask, mask)
 
+    # method (obsolete) to mask very small values
+    # only if no normalization is used, since it introduces neg. values inevitably
     def mask_near_zero_vals(self, eps=1e-4):
-        # method to mask very small values, which can increase RMSE a lot
-        # only if no normalization is used, since it introduces neg. values inevitably
         mask = self.y_target > eps
         self.mask = torch.logical_and(self.mask, mask)
 
+    #-------------------------------------------------------------------------------------
+    # Methods/metric calculation:
+    #-------------------------------------------------------------------------------------
+    # voxel-wise difference maps/metrics:
     def compute_diff(self):
         self.diff = torch.subtract(self.y_target,self.y_pred)    
 
@@ -137,7 +168,14 @@ class QTI_Fit_Dataset():
         if self.diff is None:
             self.compute_diff()
         self.abs_diff = torch.abs(self.diff)   
- 
+
+    def compute_rel_diff(self):
+        if self.abs_diff is None:
+            self.compute_abs_diff()
+        self.rel_diff = torch.divide(self.abs_diff, torch.abs(self.y_target))
+
+    #------------------------------------------------------------
+    # save: 
     def save_diff_2_mat(self, diff='', sep_files = False, sep_invars = False, out_dir = None):
         if out_dir is not None:
             out_pn = os.path.join(self.out_path, out_dir)
@@ -174,37 +212,18 @@ class QTI_Fit_Dataset():
             sio.savemat(os.path.join(out_pn, diff + 'diff' + '.mat'),\
                 {'abs_diff': self.abs_diff.detach().cpu().numpy()})
 
-    def compute_rel_diff(self):
-        if self.abs_diff is None:
-            self.compute_abs_diff()
-        self.rel_diff = torch.divide(self.abs_diff, torch.abs(self.y_target))
-
-    # def compute_nRMSE(self):
-    #     # changed calc. to not scale with n, analogous to pSNR
-    #     # still seems to scale with n..
-    #     RSE = torch.square(self.rel_diff)
-    #     RSE[~self.mask] = 0.0
-    #     if self.slice_wise:
-    #         # Summe über (x,y), nRMSE output hat dim (file, z, invar)
-    #         dim=(2,3)
-    #     elif self.brain_wise:
-    #         # Summe über (z,x,y), nRMSE output hat dim (file, invar)
-    #         dim=(1,2,3)
-    #     elif self.voxel_wise:
-    #         # Summe über (file,z,x,y), nRMSE output hat dim (invar)
-    #         dim=(0,1,2,3)
-    #     n = torch.count_nonzero(self.mask,  dim=dim)
-    #     # carefull, 1/n introduces nan here, when entire slice is excluded in mask!
-    #     self.nRMSE = torch.sqrt(torch.multiply(1/n,torch.sum(RSE, dim=dim)))
-    #     del RSE, n
-
+    #-------------------------------------------------------------------------------------
+    # nRMSE with averaging over 3 different sets of dims:
     def compute_nRMSE(self):
-        # changed calc. to not scale with n, analogous to pSNR
-        # still seems to scale with n..
+        #------------------------------------------------------------
+        # compute squared diff/vox, apply mask:
         ASE = torch.square(self.abs_diff) # eig egal ob abs oder nicht
         ASE[~self.mask] = 0
+        # apply mask to target data:
         y = self.y_target.clone().detach()
-        y[~self.mask] = 0 # should maybe properly apply mask..
+        y[~self.mask] = 0
+        #------------------------------------------------------------
+        # different modes of averaging:
         if self.slice_wise:
             # Summe über (x,y), nRMSE output hat dim (file, z, invar)
             dim=(2,3)
@@ -214,13 +233,22 @@ class QTI_Fit_Dataset():
         elif self.voxel_wise:
             # Summe über (file,z,x,y), nRMSE output hat dim (invar)
             dim=(0,1,2,3)
+        #------------------------------------------------------------
+        # compute root mean squared error (div. by no. of contributing voxels in mask):
         n = torch.count_nonzero(self.mask,  dim=dim)
         RMSE = torch.sqrt(torch.divide(torch.sum(ASE, dim=dim), n)) # das war falschrum!!!
+        #------------------------------------------------------------
+        # compute mean across resp. dims for normalization:
         mean_y_target = torch.divide(torch.sum(y, dim=dim), n)
-        # carefull, 1/n introduces nan here, when entire slice is excluded in mask!
+        #------------------------------------------------------------
+        # nRMSE:
         self.nRMSE = torch.divide(RMSE, mean_y_target)
+        #------------------------------------------------------------
+        # clean up
         del ASE, y, n, RMSE, mean_y_target
 
+    #------------------------------------------------------------
+    # save: 
     def save_nRMSE(self, out_dir = None):
             if out_dir is not None:
                 out_pn = os.path.join(self.out_path, out_dir)
@@ -231,6 +259,7 @@ class QTI_Fit_Dataset():
             if self.slice_wise:
                 identifier = 'sw'
                 data = torch.flatten(self.nRMSE, end_dim=1)
+                # fix for excluded slices (n = 0 everywhere) and slice_wise:    
                 data = data[~torch.isnan(torch.sum(data,dim=1)), :].detach().cpu().numpy()
             elif self.brain_wise:
                 identifier = 'bw'
@@ -241,26 +270,44 @@ class QTI_Fit_Dataset():
             sio.savemat(os.path.join(out_pn,'nRMSE_' + identifier + '.mat'),\
             {'nRMSE': data})
 
+    #-------------------------------------------------------------------------------------
+    # pSNR with averaging over 3 different sets of dims:
     def compute_pSNR(self):
+        #------------------------------------------------------------
+        # compute squared diff/vox, apply mask:
         ASE = torch.square(self.abs_diff)
         ASE[~self.mask] = 0
+        # apply mask to target data:
         y = self.y_target.clone().detach()
-        y[~self.mask] = 0 # should maybe properly apply mask..
+        y[~self.mask] = 0
+        #------------------------------------------------------------
+        # different modes of averaging:
         if self.slice_wise:
             dim=(2,3)
         elif self.brain_wise:
             dim=(1,2,3)
         elif self.voxel_wise:
             dim=(0,1,2,3)
+        #------------------------------------------------------------
+        # compute mean squared error (div. by no. of contributing voxels in mask):
         SE = torch.sum(ASE, dim=dim)
         n = torch.count_nonzero(self.mask,  dim=dim)
+        #------------------------------------------------------------
+        # compute max across resp. dims for normalization:
         max_y_target_sq = torch.square(torch.amax(y, dim=dim))
+        #------------------------------------------------------------
+        # pSNR:
         self.pSNR = 10 * torch.log10(torch.multiply(n,torch.divide(max_y_target_sq,SE)))
-        # # fix for excluded slices (MSE = 0 everywhere) and slice_wise:
+        # #------------------------------------------------------------
+        # # fix for excluded slices (MSE = 0 everywhere) and slice_wise: (moved to save & plot)
         # if self.slice_wise:
         #     self.pSNR= self.pSNR[:,torch.sum(MSE, dim=(2)) != 0, ...]
+        #------------------------------------------------------------
+        # clean up
         del ASE, y, SE, n, max_y_target_sq
 
+    #------------------------------------------------------------
+    # save: 
     def save_pSNR(self, out_dir = None):
             if out_dir is not None:
                 out_pn = os.path.join(self.out_path, out_dir)
@@ -271,6 +318,7 @@ class QTI_Fit_Dataset():
             if self.slice_wise:
                 identifier = 'sw'
                 data = torch.flatten(self.pSNR, end_dim=1)
+                # fix for excluded slices (MSE = 0 everywhere) and slice_wise:
                 data = data[~torch.isnan(torch.sum(data,dim=1)), :].detach().cpu().numpy()
             elif self.brain_wise:
                 identifier = 'bw'
@@ -284,11 +332,11 @@ class QTI_Fit_Dataset():
     def compute_SSIM(self, save = False):
         pass
 
+    #-------------------------------------------------------------------------------------
+    # create and save maps for voxel-wise difference measures with sliders for file, slice
     def plot_diff(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False,\
                     vmax = None, vmin = None, out_dir = None, skip_plot = False):
-        # reference of sliders must be handed thru/returned.. dirty, many fig, ax, line instances..?
-        # return them as well, how to better manage?
-        # save to .nii?
+        # reference of sliders must be handed thru/returned..
         #---------------------------------------------------------
         # prepare options and inputs:
         if diff == '':
@@ -376,13 +424,12 @@ class QTI_Fit_Dataset():
                 sldrs_slice[ind].on_changed(update)
 
             # reference must be returned, otherwise slider unresponsive
-
-            
                 # plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
-
 
         return figs, axs, sldrs_file, sldrs_slice
 
+    #-------------------------------------------------------------------------------------
+    # write maps for voxel-wise difference measures to .nii
     def save_diff_2_nii(self, diff='', out_dir = None):
         if out_dir is not None:
             out_pn = os.path.join(self.out_path, out_dir)
@@ -416,8 +463,12 @@ class QTI_Fit_Dataset():
                 nib.save(output_img, os.path.join(out_pn, diff + 'diff_' + 'f{}_'.format(file_ind) + invar + '.nii'))
         del data
 
+
+    #-------------------------------------------------------------------------------------
+    # Plotting and saving of figures:
+    #-------------------------------------------------------------------------------------
+    # box- and bar plots for nRMSE
     def nRMSE_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
-        # how to manage multiple figures better?
         if fig is None and ax is None:
             fig = plt.figure(figsize =(10, 7))
             ax = fig.add_subplot(111)
@@ -426,7 +477,7 @@ class QTI_Fit_Dataset():
         else:
             raise Exception('Unexpected input of Matplotlib containers.')
         #---------------------------------------------------------
-        # different cases:        
+        # different modes of averaging:      
         if self.brain_wise:
             # first dim in boxplot is label index, second is data
             data = torch.permute(self.nRMSE, (1,0))
@@ -468,6 +519,8 @@ class QTI_Fit_Dataset():
             plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
         return fig, ax
 
+    #-------------------------------------------------------------------------------------
+    # box- and bar plots for pSNR
     def pSNR_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
         if fig is None and ax is None:
             fig = plt.figure(figsize =(10, 7))
@@ -477,7 +530,7 @@ class QTI_Fit_Dataset():
         else:
             raise('Unexpected input of Matplotlib containers.')
         #---------------------------------------------------------
-        # different cases:
+        # different modes of averaging:
         if self.brain_wise:
             # first dim in boxplot is label index, second is data
             data = torch.permute(self.pSNR, (1,0))
@@ -519,6 +572,10 @@ class QTI_Fit_Dataset():
             plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
         return fig, ax
 
+
+#-------------------------------------------------------------------------------------
+# file reading functions:
+#-------------------------------------------------------------------------------------
 def read_mat(file_path, invar_keys):
     # always pass list as file_path, even when only one file
     # eventually list content of dir or so
@@ -538,10 +595,10 @@ def read_mat(file_path, invar_keys):
                 affines.append(np.transpose(np.concatenate((nii_h['srow_x'], nii_h['srow_y'], nii_h['srow_z'], np.array([0, 0, 0, 1])[:, None]), axis=-1)))
             except:
                 affines = None
-        data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
-        # dim order: (file/head, slice z, x, y, n_invar)
+        data = np.asarray(data, dtype=np.float32) # changed dtype from 64 -> 32
     else:
         raise Exception("file_path argument has to be of type list.")
+        # dim order: (file/head, slice z, x, y, n_invar)
     return torch.permute(torch.from_numpy(data), (0, 4, 2, 3, 1)), affines
 
 def read_mask_nii(file_path):
@@ -556,6 +613,10 @@ def read_mask_nii(file_path):
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
 
+
+#-------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------------
+# trash:
 '''
 obsolete:
     def save_diff(self, sep_files = False, out_dir = None):
@@ -603,4 +664,24 @@ obsolete:
             sio.savemat(os.path.join(out_pn + 'rel_diff' + '.mat'),\
                 {'rel_diff': self.rel_diff.detach().cpu().numpy()})
 
+'''
+'''
+    # def compute_nRMSE(self):
+    #     # changed calc. to not scale with n, analogous to pSNR
+    #     # still seems to scale with n..
+    #     RSE = torch.square(self.rel_diff)
+    #     RSE[~self.mask] = 0.0
+    #     if self.slice_wise:
+    #         # Summe über (x,y), nRMSE output hat dim (file, z, invar)
+    #         dim=(2,3)
+    #     elif self.brain_wise:
+    #         # Summe über (z,x,y), nRMSE output hat dim (file, invar)
+    #         dim=(1,2,3)
+    #     elif self.voxel_wise:
+    #         # Summe über (file,z,x,y), nRMSE output hat dim (invar)
+    #         dim=(0,1,2,3)
+    #     n = torch.count_nonzero(self.mask,  dim=dim)
+    #     # carefull, 1/n introduces nan here, when entire slice is excluded in mask!
+    #     self.nRMSE = torch.sqrt(torch.multiply(1/n,torch.sum(RSE, dim=dim)))
+    #     del RSE, n
 '''
