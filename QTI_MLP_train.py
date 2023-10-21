@@ -231,13 +231,13 @@ mask_path = [\
 
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_BM_High_Res_sub_min_pp'
+identifier = 'QTI_MLP_14P_Prelim_bm_sched_exp_sub_min_pp'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
-out_dir = 'BM_High_Res_scans'
+out_dir = 'Prelim_bm_scheduler'
 #--------------------------------------------------------
 learning_rate = 1e-3
 batch_size = 512
-epochs = 100
+epochs = 150
 #--------------------------------------------------------
 final_sigmoid = False
 zscore_output = True
@@ -248,6 +248,7 @@ else:
 #--------------------------------------------------------
 schedule = True
 decay_const = 0.925
+#--------------------------------------------------------
 layer_norm = False
 #--------------------------------------------------------
 # adjust MLP type and preparations below!
@@ -297,9 +298,9 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 
 #-------------------------------------------------------------------------------------
 # manual:
-ts_size = 1
+ts_size = 3
 vs_size = 2
-ens_factor = len(nii_path)//(ts_size+vs_size)
+ens_factor = 1 # len(nii_path)//(ts_size+vs_size)
 #-------------------------------------------------------------------------------------
 
 if ts_size + vs_size >= len(nii_path):
@@ -389,13 +390,20 @@ for current_step in range(ens_factor):
   #-------------------------------------------------------------------------------------
   # PyTorch TensorBoard support
   timestamp = datetime.now().strftime('%Y%m%d_%H%M')#_%H%M%S
-  writer = SummaryWriter('runs/' + 'QTI_MLP' + identifier + '_{}_LR{}_bs{}'.format(timestamp, learning_rate, batch_size))
+
+  ts_names = [split(split(path)[0])[1] for path in ts_path]
+  vs_names = [split(split(path)[0])[1] for path in vs_path]
+
+  writer = SummaryWriter(join('runs', out_dir, identifier + '_ens_f{}_ts_'.format(ens_factor) +
+                    ''.join(ts_names) + '_vs_'+ ''.join(vs_names)
+                    + '_{}h_LR{:.0e}_bs{}'.format(timestamp[:11], learning_rate, batch_size)))
   epoch_number = 0
 
   #-------------------------------------------------------------------------------------
   # perform training:
+  #-------------------------------------------------------------------------------------
 
-  best_vloss = 1_000_000.
+  # best_vloss = 1_000_000.
 
   for epoch in range(epochs):
       print('EPOCH {}:'.format(epoch_number + 1))
@@ -415,28 +423,28 @@ for current_step in range(ens_factor):
       writer.add_scalars('Training vs. Validation Loss',
                       { 'Training' : avg_loss, 'Validation' : avg_vloss},
                       epoch_number + 1)
+      # Log lr, if scheduler is used
       if schedule:
         writer.add_scalars('Learning Rate',
                         {'LR' : optimizer.param_groups[0]["lr"]},
                         epoch_number + 1)    
       writer.flush()
 
-      # # Track best performance, and save the model's state
-      # if avg_vloss < best_vloss:
-      #         best_vloss = avg_vloss
-      #         model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
-      #             + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
-      #         torch.save(mlp.state_dict(), model_path)
-
+      '''
+            # Track best performance, and save the model's state
+            if avg_vloss < best_vloss:
+                    best_vloss = avg_vloss
+                    model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
+                        + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
+                    torch.save(mlp.state_dict(), model_path)
+      '''
       epoch_number += 1
 
   #-------------------------------------------------------------------------------------
   # save the model:
+  #-------------------------------------------------------------------------------------
   # if ts_size == 0:
   #   ts_names = ['']
-
-  ts_names = [split(split(path)[0])[1] for path in ts_path]
-  vs_names = [split(split(path)[0])[1] for path in vs_path]
 
   model_path = join(model_dir, out_dir)
   if not exists(model_path):
