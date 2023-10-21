@@ -457,13 +457,15 @@ for current_step in range(ens_factor):
 
     #-------------------------------------------------------------------------------------
     # save for average ensemble prediction:
-    if avg_ens_pred and (current_step == ens_factor - 1):
-        preds.append(pred)
-        # average prediction:
-        pred = np.mean(pred, axis=0)        
-    elif avg_ens_pred:
+    if avg_ens_pred and (current_step < ens_factor - 1):
         preds.append(pred)
         continue
+    elif avg_ens_pred and (current_step == ens_factor - 1):
+        preds.append(pred)
+        # average prediction:
+        pred = np.mean(pred, axis=0) # perhaps use nan mean
+        if len(np.shape(pred)) < 5: # what happens if multiple files in ts?
+            pred = pred[None, ...]
     #-------------------------------------------------------------------------------------
 
     ts_names = [split(split(path)[0])[1] for path in ts_path]
