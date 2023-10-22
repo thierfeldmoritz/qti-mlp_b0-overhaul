@@ -231,13 +231,13 @@ mask_path = [\
 
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_Prelim_bm_sched_exp_sub_min_pp'
+identifier = 'QTI_MLP_14P_Prelim_bm_sched_exp_sub_min_pp_case_m'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
-out_dir = 'Prelim_bm_scheduler'
+out_dir = 'Prelim_bm_scheduler_exp'
 #--------------------------------------------------------
 learning_rate = 1e-3
 batch_size = 512
-epochs = 150
+epochs = 100
 #--------------------------------------------------------
 final_sigmoid = False
 zscore_output = True
@@ -247,7 +247,8 @@ else:
     norm_keys = ['None']
 #--------------------------------------------------------
 schedule = True
-decay_const = 0.95
+decay_const = 0.925
+sched_start = 14; sched_end = 74
 #--------------------------------------------------------
 layer_norm = False
 #--------------------------------------------------------
@@ -413,7 +414,7 @@ for current_step in range(ens_factor):
       # test
       avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size)
 
-      if schedule:
+      if schedule and ((epoch >= sched_start) and (epoch <= sched_end)):
         scheduler.step()
         print('Current learning rate: {:.0e}'.format(optimizer.param_groups[0]["lr"]))
       print('Epoch loss/voxel train {} valid {}'.format(avg_loss, avg_vloss))

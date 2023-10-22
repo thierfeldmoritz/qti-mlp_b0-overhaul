@@ -524,14 +524,19 @@ class QTI_MLP(nn.Module):
             self.layers.append(nn.LayerNorm(self.n_scans, elementwise_affine=False))
 
         linear_ReLU_stack = [
+            # nn.Dropout(0.2),
             nn.Linear(self.n_scans, 128),
             nn.ReLU(),
+            # nn.Dropout(0.2),
             nn.Linear(128, 256),
             nn.ReLU(),
+            # nn.Dropout(0.2),
             nn.Linear(256, 128),
             nn.ReLU(),
+            # nn.Dropout(0.2),
             nn.Linear(128, 32),
             nn.ReLU(),
+            # nn.Dropout(0.2),
             nn.Linear(32, n_invars)
             ]
         
