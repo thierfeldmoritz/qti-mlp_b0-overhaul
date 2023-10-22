@@ -230,9 +230,21 @@ scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat'
 
 # P11 noise simulation:
 #--------------------------------------------------------
-nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
-scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
-mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz']
+nii_path = [\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'
+            ]
+scalar_invars_path = [\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+    ]
+mask_path = [\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz',\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz',\
+    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz',\
+    ]
 '''
 # 2.5 bm:
 
@@ -340,7 +352,7 @@ vs_size = 1
 '''
 #-------------------------------------------------------------------------------------
 # manual:
-ts_size = 1
+ts_size = 3
 vs_size = 0
 ens_factor = len(model_path)
 #-------------------------------------------------------------------------------------
@@ -463,8 +475,8 @@ for current_step in range(ens_factor):
     elif avg_ens_pred and (current_step == ens_factor - 1):
         preds.append(pred)
         # average prediction:
-        pred = np.mean(pred, axis=0) # perhaps use nan mean
-        if len(np.shape(pred)) < 5: # what happens if multiple files in ts?
+        pred = np.mean(preds, axis=0) # perhaps use nan mean
+        if len(np.shape(pred)) < 5: # smh only 4 dims if one file
             pred = pred[None, ...]
     #-------------------------------------------------------------------------------------
 
