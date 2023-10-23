@@ -124,7 +124,7 @@ class QTI_Fit_Dataset():
     #-------------------------------------------------------------------------------------
     # masking:
     def create_dummy_mask(self):
-        return torch.ones_like(self.X[..., 0], dtype=torch.bool)
+        return torch.ones(self.X.size()[:-1], dtype=torch.bool)
     
     # unlike QTI_Dataset, expand mask to full dimension since data not necessarily flattened
     def expand_mask(self):

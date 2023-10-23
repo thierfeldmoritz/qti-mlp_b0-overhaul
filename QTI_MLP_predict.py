@@ -48,15 +48,15 @@ model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f6_ts_P7P16P8_vs_P17P9_20231018_10h_ep50_LR1e-04_bs512_outnorm',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f6_ts_P17P9P18_vs_P1P10_20231018_10h_ep50_LR1e-04_bs512_outnorm'
             ]#
-'''
 model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P1P10P2P11P3P12_vs_P4P13_20231017_20h_ep50_LR1e-04_bs512_outnorm',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P4P13P5P14P6P15_vs_P7P16_20231017_20h_ep50_LR1e-04_bs512_outnorm',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P7P16P8P17P9P18_vs_P1P10_20231017_20h_ep50_LR1e-04_bs512_outnorm'
             ]#
-# model_path = [\
-#             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BM_High_Res_scans/QTI_MLP_14P_BM_High_Res_sub_min_pp_ens_f1_ts__vs_P1_20231020_13h_ep100_LR1e-03_bs512_outnorm_sched_92'
-#             ]#
+model_path = [\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/Dropout_exp/QTI_MLP_14P_Dropout_exp_sub_min_pp_case_id_ens_f1_ts_P1P10P2_vs_P11P3_20231023_10h_ep150_LR1e-04_bs512_outnorm-'
+            ]#
+'''
 
 #-------------------------------------------------------------------------------------
 # paths hard copy on HD
@@ -192,12 +192,13 @@ mask_path = [\
 
 # high res test
 #-------------------------------------------------------------------------------------
-'''
 
-model_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BM_High_Res_scans/QTI_MLP_14P_BM_High_Res_sub_min_pp_ens_f1_ts__vs_P1_20231020_13h_ep100_LR1e-03_bs512_outnorm_sched_92']
-nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_min_dn_db_dg_tp_mc_b0_avg_reord.nii']
-mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/b0_for_bet_bet_min_mask.nii']
-scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
+
+model_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BM_High_Res_scans/QTI_MLP_14P_BM_High_Res_sub_min_opt_pp_ens_f1_ts__vs_P1_20231023_13h_ep100_LR1e-03_bs512_outnorm_sched_92']
+
+# nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_min_dn_db_dg_tp_mc_b0_avg_reord.nii']
+# mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/b0_for_bet_bet_min_mask.nii']
+# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
 
 # high res measurements:
 #--------------------------------------------------------
@@ -215,38 +216,35 @@ scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat'
 # scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
 # # 1.8 mm measured
 # nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P19/1_8mm/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
-# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
+# scalar_invars_path = '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
 # # 1.8 b mm measured
 # nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P19/1_8mm_b/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
 # scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
 # # 1.7 mm measured
 # nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P19/1_7mm/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
 # scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
-# 1.5 mm measured
-nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P19/1_5mm/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
-scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
+# # 1.5 mm measured
+# nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P19/1_5mm/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
+# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
+# 1.8 mm opt measured
+nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P19/1_8mm_opt/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
+# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/dps3_min.mat']
 
-'''
+
 
 # P11 noise simulation:
 #--------------------------------------------------------
+'''
+# 2.5 bm:
 nii_path = [\
     '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
-    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz',\
-    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz'
             ]
 scalar_invars_path = [\
-    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
     '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
     ]
 mask_path = [\
     '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz',\
-    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz',\
-    '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/manual_mask.nii.gz',\
     ]
-'''
-# 2.5 bm:
 
 # noise added:
 # nii_path = [\
@@ -280,7 +278,7 @@ mask_path = [\
 #-------------------------------------------------------------------------------------
 # output paths:
 results_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/'
-out_dir = 'Avg_Ens_Pred_Test'
+out_dir = 'BM_High_Res_scans'
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
@@ -331,7 +329,7 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 # code can be adapted for training set ensembling
 #-------------------------------------------------------------------------------------
 # use ensemble of models to return mean prediction for unseen data:
-avg_ens_pred = True
+avg_ens_pred = False
 if avg_ens_pred:
     ts_size = len(nii_path)
     vs_size = 0
@@ -352,7 +350,7 @@ vs_size = 1
 '''
 #-------------------------------------------------------------------------------------
 # manual:
-ts_size = 3
+ts_size = 1
 vs_size = 0
 ens_factor = len(model_path)
 #-------------------------------------------------------------------------------------
@@ -373,11 +371,11 @@ for current_step in range(ens_factor):
 
     ts_path = [nii_path[ind] for ind in ts_ind]
     #-------------------------------------------------------------------------------------
-    # create QTI_Dataset instance: [mask_path[ind] for ind in ts_ind]
+    # create QTI_Dataset instance: [mask_path[ind] for ind in ts_ind] [scalar_invars_path[ind] for ind in ts_ind]
     # mask_path=None: fit all voxels
     ds_pred = QTI_Dataset(ts_path, 
-                         scalar_invars_path=[scalar_invars_path[ind] for ind in ts_ind],
-                         mask_path=[mask_path[ind] for ind in ts_ind],
+                         scalar_invars_path=None,
+                         mask_path=None,
                          slice_ind=[slice_ind[ind] for ind in ts_ind],
                         invar_keys=invar_keys, zscore_output = zscore_output)
 
@@ -419,7 +417,7 @@ for current_step in range(ens_factor):
 
     #-------------------------------------------------------------------------------------
     # create QTI_MLP instance, load model:
-    n_scans = ds_pred.X.size()[-1]; n_invars = ds_pred.y.size()[-1]
+    n_scans = ds_pred.X.size()[-1]; n_invars = len(invar_keys)
     model = QTI_MLP(n_scans, n_invars, layer_norm, final_sigmoid)
     model.load_state_dict(torch.load(model_path[current_step]))
     model.to(device)

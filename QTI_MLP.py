@@ -62,7 +62,7 @@ class QTI_Dataset(Dataset):
             self.y, self.y_headers = read_mat(scalar_invars_path, invar_keys)
         else:
             self.target_present = False
-            self.y, self.y_headers = torch.ones_like(self.X), [None for _ in range(len(nii_path))]
+            self.y, self.y_headers = torch.ones_like(self.X[...,0]), [None for _ in range(len(nii_path))]
         
         #--------------------------------------------------------
         # read mask (.nii), if not present, fit all voxels
@@ -118,7 +118,7 @@ class QTI_Dataset(Dataset):
             self.mask[i, (ind[1] + 1) :, ...] = False
 
     def create_dummy_mask(self):
-        return torch.ones_like(self.X[..., 0], dtype=torch.bool)
+        return torch.ones(self.X.size()[:-1], dtype=torch.bool)
 
     def apply_mask(self):
         self.X = self.X[self.mask]
@@ -136,8 +136,10 @@ class QTI_Dataset(Dataset):
     # masked tensor used to compute mean, std while ignoring masked voxels:
     def apply_masked_tensor(self):
         self.X = masked_tensor(self.X, self.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1]))
-        self.y = masked_tensor(self.y, self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1]))
-    
+        if len(self.y.size()) > 4:
+            self.y = masked_tensor(self.y, self.mask[...,None].expand(-1,-1,-1,-1, self.y.size()[-1]))
+        elif len(self.y.size()) == 4:
+            self.y = masked_tensor(self.y, self.mask)
     #--------------------------------------------------------
     # brain-wise z-score normalization of dw-signal:
     def zscore_norm_input(self, disable = False):
@@ -524,16 +526,16 @@ class QTI_MLP(nn.Module):
             self.layers.append(nn.LayerNorm(self.n_scans, elementwise_affine=False))
 
         linear_ReLU_stack = [
-            # nn.Dropout(0.2),
+            # nn.Dropout(0.02),
             nn.Linear(self.n_scans, 128),
             nn.ReLU(),
-            # nn.Dropout(0.2),
+            # nn.Dropout(0.03),
             nn.Linear(128, 256),
             nn.ReLU(),
-            # nn.Dropout(0.2),
+            # nn.Dropout(0.15),
             nn.Linear(256, 128),
             nn.ReLU(),
-            # nn.Dropout(0.2),
+            # nn.Dropout(0.03),
             nn.Linear(128, 32),
             nn.ReLU(),
             # nn.Dropout(0.2),
