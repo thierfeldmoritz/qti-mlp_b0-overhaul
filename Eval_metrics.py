@@ -583,7 +583,7 @@ def plot_map_from_nii(nii_path, slice_ind=None, save = True, vmax = 1.0, vmin = 
     if slice_ind is None:
         slice_ind = data.shape[0]//2
 
-    fig = plt.figure(figsize =(7, 7))
+    fig = plt.figure(figsize =(1.5, 1.5))
     ax = fig.add_subplot(111)
     lines = ax.imshow(data[..., slice_ind], cmap = 'gray', vmax = vmax , vmin = vmin)
     ax.axis('off')
@@ -591,11 +591,11 @@ def plot_map_from_nii(nii_path, slice_ind=None, save = True, vmax = 1.0, vmin = 
     if save:
         if out_dir is not None:
             invar_name = os.path.split(nii_path)[1]
-            out_pn = os.path.join(out_dir, invar_name[:-8] + '_s' + str(slice_ind))
-            if not os.path.exists(out_pn):
-                makedirs(out_pn)
+            out_pn = os.path.join(out_dir, invar_name[:-7] + '_s' + str(slice_ind))
+            if not os.path.exists(out_dir):
+                makedirs(out_dir)
         else:
-            out_pn = nii_path[:-8] + '_s' + str(slice_ind)
+            out_pn = nii_path[:-7] + '_s' + str(slice_ind)
         plt.savefig(out_pn + '.pdf', format='pdf', dpi=1200, bbox_inches='tight',transparent=True, pad_inches=0)
 
 #-------------------------------------------------------------------------------------
