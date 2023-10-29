@@ -395,14 +395,14 @@ class QTI_Fit_Dataset():
                 # imsave and pdf do not seem to work
                 plt.imsave(os.path.join(out_pn, diff + 'diff_' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.png'),\
                             data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), format='png', dpi=1200,\
-                                vmax = vmax , vmin = vmin, cmap = 'turbo')
+                                vmax = vmax , vmin = vmin, cmap = 'inferno')
             if skip_plot:
                 return None, None, None, None
             else:
                 figs.append(plt.figure(figsize =(10, 7)))
                 axs.append(figs[ind].add_subplot(111))
                 lines.append(\
-                    axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'turbo',\
+                    axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'inferno',\
                             vmax = vmax , vmin = vmin))
                 axs[ind].axis('off')
                 axs[ind].set_title(diff + ' diff ' + key)
@@ -427,6 +427,7 @@ class QTI_Fit_Dataset():
                 # plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
 
         return figs, axs, sldrs_file, sldrs_slice
+
 
     #-------------------------------------------------------------------------------------
     # write maps for voxel-wise difference measures to .nii
@@ -572,6 +573,30 @@ class QTI_Fit_Dataset():
             plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
         return fig, ax
 
+def plot_map_from_nii(nii_path, slice_ind=None, save = True, vmax = 1.0, vmin = 0.0, out_dir = None):       
+    # load data from nii:
+    img = nib.load(nii_path)
+    data = np.asarray(img.get_fdata())
+    # x & y are interchanged?
+    data = np.flip(np.transpose(data, (1, 0, 2)), axis=0)
+
+    if slice_ind is None:
+        slice_ind = data.shape[0]//2
+
+    fig = plt.figure(figsize =(7, 7))
+    ax = fig.add_subplot(111)
+    lines = ax.imshow(data[..., slice_ind], cmap = 'gray', vmax = vmax , vmin = vmin)
+    ax.axis('off')
+    
+    if save:
+        if out_dir is not None:
+            invar_name = os.path.split(nii_path)[1]
+            out_pn = os.path.join(out_dir, invar_name[:-8] + '_s' + str(slice_ind))
+            if not os.path.exists(out_pn):
+                makedirs(out_pn)
+        else:
+            out_pn = nii_path[:-8] + '_s' + str(slice_ind)
+        plt.savefig(out_pn + '.pdf', format='pdf', dpi=1200, bbox_inches='tight',transparent=True, pad_inches=0)
 
 #-------------------------------------------------------------------------------------
 # file reading functions:

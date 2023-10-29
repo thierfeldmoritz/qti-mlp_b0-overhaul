@@ -22,24 +22,24 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, train_loop, test_loop, plot_
 # paths
 '''
 nii_path = [\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P2/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P6/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P8/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P10/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P16/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P7/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz'\
-            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz'
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P6/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P8/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P16/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P7/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'\
+            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
 scalar_invars_path = [\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/dps3_nan_clmpd_clmpd.mat',\
              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P2/dps3_nan_clmpd_clmpd.mat',\
@@ -102,24 +102,24 @@ xps_path = [\
 # paths test (original order of 11P5 exp, with ts, vs, trs):
 '''
 nii_path = [\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz'
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
             ]#
 scalar_invars_path = [\
              '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
@@ -167,24 +167,24 @@ mask_path = [\
 # paths hard copy on HD
 
 nii_path = [\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz',\
-            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_opt_pp.nii.gz'
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P6/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P7/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P16/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P8/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
             ]#
 
 scalar_invars_path = [\
@@ -231,9 +231,9 @@ mask_path = [\
 
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_14P_BM_High_Res_sub_min_opt_pp'
+identifier = 'QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
-out_dir = 'BM_High_Res_scans'
+out_dir = 'BENCHMARK_ABSTRACT'
 #--------------------------------------------------------
 learning_rate = 1e-3
 batch_size = 512
@@ -248,7 +248,7 @@ else:
 #--------------------------------------------------------
 schedule = True
 decay_const = 0.925
-sched_start = 0; sched_end = 100
+sched_start = 14; sched_end = 74
 #--------------------------------------------------------
 layer_norm = False
 #--------------------------------------------------------
@@ -299,9 +299,9 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 
 #-------------------------------------------------------------------------------------
 # manual:
-ts_size = 0
+ts_size = 1
 vs_size = 1
-ens_factor = 1 # len(nii_path)//(ts_size+vs_size)
+ens_factor = 18 # len(nii_path)//(ts_size+vs_size)
 #-------------------------------------------------------------------------------------
 
 if ts_size + vs_size >= len(nii_path):
