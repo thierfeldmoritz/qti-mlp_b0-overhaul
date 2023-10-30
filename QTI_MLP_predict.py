@@ -20,24 +20,24 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, rev_zscore, plot_hist
 # paths hard copy on HD
 '''
 model_path = [\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P1_vs_P10P2P11_20231017_07h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P10_vs_P2P11P3_20231017_07h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P2_vs_P11P3P12_20231017_07h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P11_vs_P3P12P4_20231017_07h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P3_vs_P12P4P13_20231017_07h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P12_vs_P4P13P5_20231017_07h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P4_vs_P13P5P14_20231017_07h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P13_vs_P5P14P6_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P5_vs_P14P6P15_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P14_vs_P6P15P7_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P6_vs_P15P7P16_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P15_vs_P7P16P8_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P7_vs_P16P8P17_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P16_vs_P8P17P9_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P8_vs_P17P9P18_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P17_vs_P9P18P1_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P9_vs_P18P1P10_20231017_08h_ep50_LR1e-04_bs512_outnorm',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f18_ts_P18_vs_P1P10P2_20231017_08h_ep50_LR1e-04_bs512_outnorm'
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P1_vs_P10_20231029_12h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P10_vs_P2_20231029_12h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P2_vs_P11_20231029_12h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P11_vs_P3_20231029_12h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P3_vs_P12_20231029_12h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P12_vs_P4_20231029_12h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P4_vs_P13_20231029_13h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P13_vs_P5_20231029_13h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P5_vs_P14_20231029_13h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P14_vs_P6_20231029_13h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P6_vs_P15_20231029_13h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P15_vs_P7_20231029_13h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P7_vs_P16_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P16_vs_P8_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P8_vs_P17_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P17_vs_P9_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P9_vs_P18_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P18_vs_P1_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92'
             ]#
 
 model_path = [\
@@ -214,16 +214,25 @@ model_path = [\
               '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P18_vs_P1_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92'
               ] 
 '''
+# model_path = [\
+#               '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P7_vs_P16P8P17P9_20231029_09h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+#               '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P16_vs_P8P17P9P18_20231029_09h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+#               '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P8_vs_P17P9P18P1_20231029_10h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+#               '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P17_vs_P9P18P1P10_20231029_10h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+#               '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P9_vs_P18P1P10P2_20231029_10h_ep100_LR1e-03_bs512_outnorm_sched_92'           
+#               ] 
+# nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
+# mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9//manual_mask.nii.gz']
+# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
 model_path = [\
-              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P7_vs_P16P8P17P9_20231029_09h_ep100_LR1e-03_bs512_outnorm_sched_92',\
-              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P16_vs_P8P17P9P18_20231029_09h_ep100_LR1e-03_bs512_outnorm_sched_92',\
-              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P8_vs_P17P9P18P1_20231029_10h_ep100_LR1e-03_bs512_outnorm_sched_92',\
-              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P17_vs_P9P18P1P10_20231029_10h_ep100_LR1e-03_bs512_outnorm_sched_92',\
-              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_pp_case_m_ens_f18_ts_P9_vs_P18P1P10P2_20231029_10h_ep100_LR1e-03_bs512_outnorm_sched_92'           
-              ] 
-nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
-mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9//manual_mask.nii.gz']
+              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P7_vs_P16P8P17P9_20231029_18h_ep100_LR1e-03_bs512_outnorm_sched_92'
+              ]
+nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
+mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/manual_mask.nii.gz']
+# nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/full/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
+# mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/full/manual_mask.nii']
+# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/full/dps3.mat']
 
 # high res measurements:
 #--------------------------------------------------------
@@ -354,7 +363,7 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 # code can be adapted for training set ensembling
 #-------------------------------------------------------------------------------------
 # use ensemble of models to return mean prediction for unseen data:
-avg_ens_pred = True
+avg_ens_pred = False
 if avg_ens_pred:
     ts_size = len(nii_path)
     vs_size = 0
@@ -377,7 +386,7 @@ vs_size = 1
 # manual:
 ts_size = 1
 vs_size = 0
-ens_factor = 5 # len(model_path)
+ens_factor = 1 # len(model_path)
 #-------------------------------------------------------------------------------------
 
 if ts_size > len(nii_path):

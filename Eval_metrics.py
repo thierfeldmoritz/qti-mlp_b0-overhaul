@@ -15,6 +15,7 @@ import matplotlib.pyplot as plt
 import matplotlib
 from matplotlib.widgets import Slider
 from matplotlib.pyplot import text
+# plt.rcParams["font.family"] = "Calibri"
 
 #-------------------------------------------------------------------------------------
 # plot settings:
@@ -24,7 +25,7 @@ BIGGER_SIZE = 12
 
 matplotlib.rc('font', size=MEDIUM_SIZE)          # controls default text sizes
 matplotlib.rc('axes', titlesize=BIGGER_SIZE)     # fontsize of the axes title
-matplotlib.rc('axes', labelsize=MEDIUM_SIZE)    # fontsize of the x and y labels
+matplotlib.rc('axes', labelsize=BIGGER_SIZE)    # fontsize of the x and y labels
 matplotlib.rc('xtick', labelsize=MEDIUM_SIZE)    # fontsize of the tick labels
 matplotlib.rc('ytick', labelsize=MEDIUM_SIZE)    # fontsize of the tick labels
 matplotlib.rc('legend', fontsize=MEDIUM_SIZE)    # legend fontsize
@@ -393,9 +394,19 @@ class QTI_Fit_Dataset():
                 else:
                     w_str = ''
                 # imsave and pdf do not seem to work
-                plt.imsave(os.path.join(out_pn, diff + 'diff_' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.png'),\
-                            data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), format='png', dpi=1200,\
-                                vmax = vmax , vmin = vmin, cmap = 'inferno')
+                # cm = 1/2.54
+                fig = plt.figure(figsize =(1.5, 1.5))
+                ax = fig.add_subplot(111)
+                line = ax.imshow(data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), cmap = 'inferno', vmax = vmax , vmin = vmin)
+                ax.axis('off')
+                plt.savefig(os.path.join(out_pn, diff + 'diff_' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.pdf'),\
+                            format='pdf', dpi=1200, bbox_inches='tight', transparent=True, pad_inches=0)
+                # fig.colorbar
+                del fig, ax, line
+
+                # plt.imsave(os.path.join(out_pn, diff + 'diff_' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.png'),\
+                #             data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), format='png', dpi=1200,\
+                #                 vmax = vmax , vmin = vmin, cmap = 'inferno')
             if skip_plot:
                 return None, None, None, None
             else:
@@ -471,12 +482,15 @@ class QTI_Fit_Dataset():
     # box- and bar plots for nRMSE
     def nRMSE_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
         if fig is None and ax is None:
-            fig = plt.figure(figsize =(10, 7))
+            fig = plt.figure(figsize =(7.5, 5.25))
             ax = fig.add_subplot(111)
         elif ax is None and fig is not None:
             ax = fig.add_subplot(111)
         else:
             raise Exception('Unexpected input of Matplotlib containers.')
+        
+        if self.invar_keys == ['MD','FA', 'uFA', 'C_c', 'C_MD']:
+            ticklabels = [r'$\mathrm{MD}$',r'$\mathrm{FA}$', r'$\mathrm{\mu FA}$', r'$\mathrm{C_c}$', r'$\mathrm{C_{MD}}$']
         #---------------------------------------------------------
         # different modes of averaging:      
         if self.brain_wise:
@@ -490,7 +504,8 @@ class QTI_Fit_Dataset():
             title_str = 'Slice-wise nRMSE'; identifier = 'nRMSE_sw'
         if not self.voxel_wise:
             bp = ax.boxplot(data, patch_artist = True)
-            ax.set_xticklabels(self.invar_keys)
+            ax.set_xticklabels(ticklabels)
+            ax.set_xlim(0.3,5.8)
         #---------------------------------------------------------
         # annotate median to boxplot, if desired:
             if annotate:
@@ -498,7 +513,7 @@ class QTI_Fit_Dataset():
                     # get position data for median line
                     x, y = line.get_xydata()[1] # top of median line
                     # overlay median value
-                    text(x+0.23, y, '%.3f' % y, fontsize = 7.0,
+                    text(x+0.37, y, '%.3f' % y, fontsize = 8.0,
                         horizontalalignment='right', verticalalignment='top') # draw above, right            
         else:
             bar = ax.bar(self.invar_keys, self.nRMSE)
@@ -507,7 +522,8 @@ class QTI_Fit_Dataset():
             title_str = 'Voxel-wise nRMSE'; identifier = 'nRMSE_vw'
         #---------------------------------------------------------
         # plot options:
-        plt.title(title_str)
+        # plt.title(title_str)
+        plt.ylabel('nRMSE')
         #---------------------------------------------------------
         # save figure:                   
         if save:
