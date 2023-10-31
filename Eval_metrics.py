@@ -27,7 +27,7 @@ matplotlib.rc('font', size=MEDIUM_SIZE)          # controls default text sizes
 matplotlib.rc('axes', titlesize=BIGGER_SIZE)     # fontsize of the axes title
 matplotlib.rc('axes', labelsize=BIGGER_SIZE)    # fontsize of the x and y labels
 matplotlib.rc('xtick', labelsize=MEDIUM_SIZE)    # fontsize of the tick labels
-matplotlib.rc('ytick', labelsize=MEDIUM_SIZE)    # fontsize of the tick labels
+matplotlib.rc('ytick', labelsize=9)    # fontsize of the tick labels
 matplotlib.rc('legend', fontsize=MEDIUM_SIZE)    # legend fontsize
 matplotlib.rc('figure', titlesize=BIGGER_SIZE)
 matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
@@ -503,7 +503,21 @@ class QTI_Fit_Dataset():
             data = data[:,~torch.isnan(torch.sum(data,dim=0))]
             title_str = 'Slice-wise nRMSE'; identifier = 'nRMSE_sw'
         if not self.voxel_wise:
-            bp = ax.boxplot(data, patch_artist = True)
+            #---------------------------------------------------------
+            # plot customization:    
+            boxprops = dict(linestyle='-', linewidth=1, facecolor='steelblue', edgecolor='steelblue')
+            flierprops = dict(marker='o', markerfacecolor='none',
+                            markeredgecolor='steelblue', markersize=6) # markersize=12
+            capprops = dict(color='steelblue')
+            whiskerpros =  dict(color='steelblue')
+            medianprops = dict(linestyle='-', linewidth=.75, color='r')
+            meanpointprops = dict(marker='^', markeredgecolor='none',
+                                markerfacecolor='gold', markersize=6)
+            meanlineprops = dict(linestyle='-', linewidth=.75, color='gold')
+            #---------------------------------------------------------
+            bp = ax.boxplot(data, patch_artist = True, showmeans=True, meanline=False,\
+                            boxprops=boxprops, flierprops=flierprops, medianprops=medianprops,\
+                            meanprops=meanpointprops, capprops=capprops, whiskerprops=whiskerpros)
             ax.set_xticklabels(ticklabels)
             ax.set_xlim(0.3,5.8)
         #---------------------------------------------------------
@@ -513,7 +527,7 @@ class QTI_Fit_Dataset():
                     # get position data for median line
                     x, y = line.get_xydata()[1] # top of median line
                     # overlay median value
-                    text(x+0.37, y, '%.3f' % y, fontsize = 8.0,
+                    text(x+.37, y+.006, '%.3f' % y, fontsize = 9,
                         horizontalalignment='right', verticalalignment='top') # draw above, right            
         else:
             bar = ax.bar(self.invar_keys, self.nRMSE)

@@ -299,15 +299,15 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 
 #-------------------------------------------------------------------------------------
 # manual:
-ts_size = 1
-vs_size = 4
+ts_size = 0
+vs_size = 1
 ens_factor = 18 # len(nii_path)//(ts_size+vs_size)
 #-------------------------------------------------------------------------------------
 
 if ts_size + vs_size >= len(nii_path):
   raise Exception('Invalid ensembling configuration, training set size is zero.')
 
-for current_step in range(12,13):
+for current_step in range(ens_factor):
   if ens_factor > 1:
     print('Training Ensemble {}:'.format(current_step + 1))
   #-------------------------------------------------------------------------------------
