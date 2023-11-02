@@ -231,7 +231,7 @@ mask_path = [\
 
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m'
+identifier = 'QTI_MLP_17P_bm_ABSTRACT_sub_min_case_m'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
 out_dir = 'BENCHMARK_ABSTRACT'
 #--------------------------------------------------------
@@ -307,13 +307,13 @@ ens_factor = 18 # len(nii_path)//(ts_size+vs_size)
 if ts_size + vs_size >= len(nii_path):
   raise Exception('Invalid ensembling configuration, training set size is zero.')
 
-for current_step in range(ens_factor):
+for current_step in range(1,ens_factor):
   if ens_factor > 1:
     print('Training Ensemble {}:'.format(current_step + 1))
   #-------------------------------------------------------------------------------------
   # index selection
   current_ind = [i for i in range(len(nii_path))]
-  current_ind = np.roll(current_ind, shift=-current_step*ts_size)
+  current_ind = np.roll(current_ind, shift=-current_step*vs_size) # ts_size
   ts_ind = current_ind[0:ts_size]; vs_ind = current_ind[ts_size:ts_size+vs_size]
   tr_ind = current_ind[ts_size+vs_size:]  
   

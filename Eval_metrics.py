@@ -530,9 +530,9 @@ class QTI_Fit_Dataset():
                     text(x+.37, y+.006, '%.3f' % y, fontsize = 9,
                         horizontalalignment='right', verticalalignment='top') # draw above, right            
         else:
-            bar = ax.bar(self.invar_keys, self.nRMSE)
+            bar = ax.bar(self.invar_keys, self.nRMSE, color='steelblue')
             if annotate:
-                ax.bar_label(bar, label_type='edge', fmt='%.4f')           
+                ax.bar_label(bar, label_type='edge', fmt='%.3f')           
             title_str = 'Voxel-wise nRMSE'; identifier = 'nRMSE_vw'
         #---------------------------------------------------------
         # plot options:

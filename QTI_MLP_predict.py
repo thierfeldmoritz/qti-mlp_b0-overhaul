@@ -18,7 +18,6 @@ from QTI_MLP import QTI_Dataset, QTI_MLP, QTIb_MLP, rev_zscore, plot_hist
 #-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
 # paths hard copy on HD
-'''
 model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P1_vs_P10_20231029_12h_ep100_LR1e-03_bs512_outnorm_sched_92',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P10_vs_P2_20231029_12h_ep100_LR1e-03_bs512_outnorm_sched_92',\
@@ -39,6 +38,7 @@ model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P9_vs_P18_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P18_vs_P1_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92'
             ]#
+'''
 
 model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f6_ts_P1P10P2_vs_P11P3_20231018_10h_ep50_LR1e-04_bs512_outnorm',\
@@ -224,15 +224,12 @@ model_path = [\
 # nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz']
 # mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9//manual_mask.nii.gz']
 # scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
-model_path = [\
-              '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P7_vs_P16P8P17P9_20231029_18h_ep100_LR1e-03_bs512_outnorm_sched_92'
-              ]
-nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
-scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat']
-mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P9/manual_mask.nii.gz']
-# nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/full/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
-# mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/full/manual_mask.nii']
-# scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/full/dps3.mat']
+# model_path = [\
+#               '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P9_vs_P18_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92'
+#               ] 
+nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/full/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
+mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/min/manual_mask.nii.gz']
+scalar_invars_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/full/dps3.mat']
 
 # high res measurements:
 #--------------------------------------------------------
@@ -312,7 +309,7 @@ mask_path = [\
 #-------------------------------------------------------------------------------------
 # output paths:
 results_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP/'
-out_dir = 'BENCHMARK_ABSTRACT'
+out_dir = 'High_res_ABSTRACT/sub'
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
@@ -363,7 +360,7 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 # code can be adapted for training set ensembling
 #-------------------------------------------------------------------------------------
 # use ensemble of models to return mean prediction for unseen data:
-avg_ens_pred = False
+avg_ens_pred = True
 if avg_ens_pred:
     ts_size = len(nii_path)
     vs_size = 0
@@ -386,7 +383,7 @@ vs_size = 1
 # manual:
 ts_size = 1
 vs_size = 0
-ens_factor = 1 # len(model_path)
+ens_factor = 18 # len(model_path)
 #-------------------------------------------------------------------------------------
 
 if ts_size > len(nii_path):
