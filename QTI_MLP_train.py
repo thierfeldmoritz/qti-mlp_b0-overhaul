@@ -8,6 +8,7 @@ from torch.utils.data import DataLoader
 
 from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
+import time
 from torch.optim import lr_scheduler
 
 from os.path import split, join, exists
@@ -231,7 +232,7 @@ mask_path = [\
 
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_17P_bm_ABSTRACT_sub_min_case_m'
+identifier = 'QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_tic'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
 out_dir = 'BENCHMARK_ABSTRACT'
 #--------------------------------------------------------
@@ -299,7 +300,7 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 
 #-------------------------------------------------------------------------------------
 # manual:
-ts_size = 0
+ts_size = 1
 vs_size = 1
 ens_factor = 18 # len(nii_path)//(ts_size+vs_size)
 #-------------------------------------------------------------------------------------
@@ -307,7 +308,7 @@ ens_factor = 18 # len(nii_path)//(ts_size+vs_size)
 if ts_size + vs_size >= len(nii_path):
   raise Exception('Invalid ensembling configuration, training set size is zero.')
 
-for current_step in range(1,ens_factor):
+for current_step in range(ens_factor):
   if ens_factor > 1:
     print('Training Ensemble {}:'.format(current_step + 1))
   #-------------------------------------------------------------------------------------
@@ -405,7 +406,7 @@ for current_step in range(1,ens_factor):
   #-------------------------------------------------------------------------------------
 
   # best_vloss = 1_000_000.
-
+  tic = time.time()
   for epoch in range(epochs):
       print('EPOCH {}:'.format(epoch_number + 1))
       mlp.to(device)
@@ -441,6 +442,8 @@ for current_step in range(1,ens_factor):
       '''
       epoch_number += 1
 
+  toc = time.time()
+  print('Elapsed time: {}'.format(tic-toc))
   #-------------------------------------------------------------------------------------
   # save the model:
   #-------------------------------------------------------------------------------------

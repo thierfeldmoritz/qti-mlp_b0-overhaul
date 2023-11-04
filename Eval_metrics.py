@@ -15,6 +15,7 @@ import matplotlib.pyplot as plt
 import matplotlib
 from matplotlib.widgets import Slider
 from matplotlib.pyplot import text
+import cmasher as cmr
 # plt.rcParams["font.family"] = "Calibri"
 
 #-------------------------------------------------------------------------------------
@@ -31,6 +32,8 @@ matplotlib.rc('ytick', labelsize=9)    # fontsize of the tick labels
 matplotlib.rc('legend', fontsize=MEDIUM_SIZE)    # legend fontsize
 matplotlib.rc('figure', titlesize=BIGGER_SIZE)
 matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
+
+cmap = cmr.eclipse
 
 # colors = ['darkred', 'indianred', 'salmon', 'goldenrod', 'y', 'lightgreen', 'mediumaquamarine', 'lightsteelblue', 'steelblue', 'midnightblue', 'indigo']
 # colors2 = ['lightgreen', 'mediumaquamarine', 'skyblue', 'steelblue', 'mediumblue' ,'midnightblue', 'indigo']
@@ -335,7 +338,7 @@ class QTI_Fit_Dataset():
 
     #-------------------------------------------------------------------------------------
     # create and save maps for voxel-wise difference measures with sliders for file, slice
-    def plot_diff(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False,\
+    def plot_diff(self, diff='', file_ind = 0, slice_ind=None, invar_key = None, save = False, cmap = cmap,\
                     vmax = None, vmin = None, out_dir = None, skip_plot = False):
         # reference of sliders must be handed thru/returned..
         #---------------------------------------------------------
@@ -397,7 +400,7 @@ class QTI_Fit_Dataset():
                 # cm = 1/2.54
                 fig = plt.figure(figsize =(1.5, 1.5))
                 ax = fig.add_subplot(111)
-                line = ax.imshow(data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), cmap = 'inferno', vmax = vmax , vmin = vmin)
+                line = ax.imshow(data[file_ind, slice_ind, ..., invar_ind].detach().cpu().numpy(), cmap = cmap, vmax = vmax , vmin = vmin)
                 ax.axis('off')
                 plt.savefig(os.path.join(out_pn, diff + 'diff_' + 'f{}_s{}_'.format(file_ind, slice_ind) + w_str + key + '.pdf'),\
                             format='pdf', dpi=1200, bbox_inches='tight', transparent=True, pad_inches=0)
@@ -413,7 +416,7 @@ class QTI_Fit_Dataset():
                 figs.append(plt.figure(figsize =(10, 7)))
                 axs.append(figs[ind].add_subplot(111))
                 lines.append(\
-                    axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = 'inferno',\
+                    axs[ind].imshow(data[file_ind, slice_ind, ..., invar_ind], cmap = cmap,\
                             vmax = vmax , vmin = vmin))
                 axs[ind].axis('off')
                 axs[ind].set_title(diff + ' diff ' + key)
