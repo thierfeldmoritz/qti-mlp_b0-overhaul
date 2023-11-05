@@ -166,7 +166,7 @@ class QTI_Fit_Dataset():
     #-------------------------------------------------------------------------------------
     # voxel-wise difference maps/metrics:
     def compute_diff(self):
-        self.diff = torch.subtract(self.y_target,self.y_pred)    
+        self.diff = torch.subtract(self.y_pred,self.y_target)    
 
     def compute_abs_diff(self):
         if self.diff is None:

@@ -95,7 +95,7 @@ def nRMSE_comp_plot(nRMSE_path_1, nRMSE_path_2, invar_keys = ['MD','FA', 'uFA', 
         ax.xaxis.set_tick_params(length = 0)
         ax.set_xlim(-1,19)
         ax.set_ylim(-0.05,0.6)
-        legend = ax.legend([bp_1["boxes"][0], bp_2["boxes"][0], bp_1['medians'][0], bp_1['means'][0]], ['NLLS(dc)', 'MLP', 'median', 'mean'], loc='upper left', fontsize = MEDIUM_SIZE*.9, frameon = False)
+        legend = ax.legend([bp_1["boxes"][0], bp_2["boxes"][0], bp_1['medians'][0], bp_1['means'][0]], ['NLLS', 'MLP', 'median', 'mean'], loc='upper left', fontsize = MEDIUM_SIZE*.9, frameon = False)
         legend.legendHandles[-1].set_markersize(8)
         legend.legendHandles[-2].set_linewidth(1.5)
     #---------------------------------------------------------
@@ -117,12 +117,12 @@ def nRMSE_comp_plot(nRMSE_path_1, nRMSE_path_2, invar_keys = ['MD','FA', 'uFA', 
                 text(x_med2+0.031, y2-0.024, '%.3f' % y_med2, fontsize = MEDIUM_SIZE,
                     horizontalalignment='right', verticalalignment='top') # draw above, right            
     else:
-        bar_1 = ax.bar(x=positions_1, height=nRMSE_1[0], color='steelblue', label = 'NLLS(dc)')
+        bar_1 = ax.bar(x=positions_1, height=nRMSE_1[0], color='steelblue', label = 'NLLS')
         bar_2 = ax.bar(x=positions_2, height=nRMSE_2[0], color='mediumaquamarine', label = 'MLP')
         if annotate:
             ax.bar_label(bar_1, label_type='edge', fmt='%.3f')           
             ax.bar_label(bar_2, label_type='edge', fmt='%.3f')
-        ax.xaxis.set_ticks([0.6 + pos for pos in positions_1], ticklabels)
+        ax.xaxis.set_ticks([0.75 + pos for pos in positions_1], ticklabels)
         ax.xaxis.set_tick_params(length = 0)
         # ax.set_xlim(0.0,17)
         ax.legend(loc='upper left', fontsize = MEDIUM_SIZE*.9, frameon = False)
