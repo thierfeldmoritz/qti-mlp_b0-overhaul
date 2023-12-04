@@ -4,6 +4,8 @@
 #-------------------------------------------------------------------------------------
 # imports
 import torch
+from torchmetrics.functional.image import structural_similarity_index_measure as SSIM
+
 import os.path
 from os import makedirs
 from datetime import datetime
@@ -334,7 +336,42 @@ class QTI_Fit_Dataset():
             {'pSNR': data})
 
     def compute_SSIM(self, save = False):
-        pass
+        # perhaps include option for slice vs. brain-wise
+        # flatten along z and P dim
+        SSIMs = []
+
+        # if self.slice_wise:
+        #     for invar_ind in range(len(self.invar_keys)):
+        #         SSIMs.append(SSIM(torch.flatten(self.y_pred, end_dim=1)[..., invar_ind],\
+        #                         torch.flatten(self.y_target, end_dim=1)[..., invar_ind],\
+        #                         reduction='none'))
+        # else
+        for invar_ind in range(len(self.invar_keys)):
+            SSIMs.append(SSIM(self.y_pred[..., invar_ind], self.y_target[..., invar_ind],\
+                         reduction='none'))
+        
+        self.SSIM = SSIMs
+        del SSIMs
+
+    #------------------------------------------------------------
+    # save: 
+    def save_SSIM(self, out_dir = None):
+            if out_dir is not None:
+                out_pn = os.path.join(self.out_path, out_dir)
+                if not os.path.exists(out_pn):
+                    makedirs(out_pn)
+            else:
+                out_pn = self.out_path
+            if self.slice_wise:
+                identifier = 'sw'
+            elif self.brain_wise:
+                identifier = 'bw'
+            elif self.voxel_wise:
+                identifier = 'vw'
+            data = torch.tensor(self.SSIM).detach().cpu().numpy() # uff... lieber gleich als Tensor?
+
+            sio.savemat(os.path.join(out_pn, 'SSIM_' + identifier + '.mat'),\
+            {'SSIM': data})
 
     #-------------------------------------------------------------------------------------
     # create and save maps for voxel-wise difference measures with sliders for file, slice
@@ -591,6 +628,54 @@ class QTI_Fit_Dataset():
             if annotate:
                 ax.bar_label(bar, label_type='edge', fmt='%.2f')
             title_str = 'Voxel-wise pSNR'; identifier = 'pSNR_vw'
+        #---------------------------------------------------------
+        # plot options:
+        plt.title(title_str)
+        #---------------------------------------------------------
+        # save figure:
+        if save:
+            if out_dir is not None:
+                out_pn = os.path.join(self.out_path, out_dir)
+                if not os.path.exists(out_pn):
+                    makedirs(out_pn)
+            else:
+                out_pn = self.out_path          
+            plt.savefig(os.path.join(out_pn, identifier  + '.pdf'), format='pdf', dpi=1200, bbox_inches='tight')
+        return fig, ax
+    
+    #-------------------------------------------------------------------------------------
+    # box- and bar plots for SSIM
+    def SSIM_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
+        if fig is None and ax is None:
+            fig = plt.figure(figsize =(10, 7))
+            ax = fig.add_subplot(111)
+        elif ax is None and fig is not None:
+            ax = fig.add_subplot(122)
+        else:
+            raise('Unexpected input of Matplotlib containers.')
+        #---------------------------------------------------------
+        # different modes of averaging:
+        if self.brain_wise:
+            title_str = 'Brain-wise SSIM'; identifier = 'SSIM_bw'
+        elif self.slice_wise:
+            title_str = 'Slice-wise SSIM'; identifier = 'SSIM_sw'
+        if not self.voxel_wise:
+            bp = ax.boxplot(self.SSIM, patch_artist = True)
+            ax.set_xticklabels(self.invar_keys)
+        #---------------------------------------------------------
+        # annotate median to boxplot, if desired:
+            if annotate:
+                for line in bp['medians']:
+                    # get position data for median line
+                    x, y = line.get_xydata()[1] # top of median line
+                    # overlay median value
+                    text(x+0.23, y, '%.1f' % y, fontsize = 7.0,
+                        horizontalalignment='right', verticalalignment='top') # draw above, right
+        else:
+            bar = ax.bar(self.invar_keys, self.SSIM, label = self.invar_keys)
+            if annotate:
+                ax.bar_label(bar, label_type='edge', fmt='%.2f')
+            title_str = 'Voxel-wise SSIM'; identifier = 'SSIM_vw'
         #---------------------------------------------------------
         # plot options:
         plt.title(title_str)
