@@ -168,65 +168,65 @@ mask_path = [\
 # paths hard copy on HD
 
 nii_path = [\
-            '/Volumes/A/ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P6/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P7/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P16/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P8/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Volumes/A/ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
+            '/Volumes/Maxtor/ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P6/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P7/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P16/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P8/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
             ]#
 
 scalar_invars_path = [\
-             '/Volumes/A/ML_TS/P1/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P10/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P2/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P3/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P12/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P4/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P13/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P5/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P14/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P6/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P15/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P7/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P16/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P8/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P17/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P9/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
-             '/Volumes/A/ML_TS/P18/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat'
+             '/Volumes/Maxtor/ML_TS/P1/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P10/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P2/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P11/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P3/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P12/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P4/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P13/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P5/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P14/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P6/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P15/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P7/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P16/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P8/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P17/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P9/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat',\
+             '/Volumes/Maxtor/ML_TS/P18/qtip_full_pipe_2/dps3_nan_clmpd_clmpd.mat'
              ]#
 mask_path = [\
-             '/Volumes/A/ML_TS/P1/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P10/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P2/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P11/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P3/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P12/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P4/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P13/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P5/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P14/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P6/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P15/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P7/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P16/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P8/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P17/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P9/manual_mask.nii.gz',\
-             '/Volumes/A/ML_TS/P18/manual_mask.nii.gz'
+             '/Volumes/Maxtor/ML_TS/P1/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P10/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P2/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P11/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P3/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P12/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P4/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P13/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P5/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P14/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P6/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P15/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P7/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P16/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P8/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P17/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P9/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P18/manual_mask.nii.gz'
              ]#
 
 

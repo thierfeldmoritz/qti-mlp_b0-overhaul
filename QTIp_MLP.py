@@ -38,12 +38,26 @@ class QTIp_Dataset(Dataset):
     prepare QTIp data and fit results for regression
     '''
     def __init__(self, nii_path, xps_path, mask_path, slice_ind = None):
+
+        #--------------------------------------------------------
+        # dw-signal input (.nii), affines for writing output:
         self.X, self.nii_affines = read_nii(nii_path)
         # self.X = sel_slices(self.X, 1, 23)
  
+        #--------------------------------------------------------
+        # b-tensor input (.mat):
+        self.btens = read_mat(xps_path)
         # self.btens.requires_grad = False # so far btens no input to the nn
-        self.mask = read_mask_nii(mask_path)
 
+        #--------------------------------------------------------
+        # read mask (.nii), if not present, fit all voxels
+        if mask_path is not None:
+            self.mask = read_mask_nii(mask_path)
+        else:
+            self.mask = self.create_dummy_mask()
+
+        #--------------------------------------------------------
+        # absorb bottom/top slices into mask, if specified:
         if slice_ind == None:
             self.slice_ind = [[0, self.X.size()[1]] for _ in range(self.X.size()[0])]
         else:
@@ -51,15 +65,22 @@ class QTIp_Dataset(Dataset):
 
         self.sel_slices()
 
+    #-------------------------------------------------------------------------------------
+    # Default methods:
     def __len__(self):
         return len(self.X)
 
     def __getitem__(self, batch):
         return self.X[batch], self.btens[batch]
 
+    #-------------------------------------------------------------------------------------
+    # Methods/data preparation:
+    #-------------------------------------------------------------------------------------
+    # masking:
+    # edge slice exclusion
+    # adapted to allow flexible exclusion of lower/upper slices per brain
+    # ind[0]: 1st included slice, ind[1]: last included slice (0-based)
     def sel_slices(self):
-        # adapted to allow flexible exclusion of lower/upper slices per brain
-        # ind[0]: 1st included slice, ind[1]: last included slice (0 based)
         for i, ind in enumerate(self.slice_ind):
             self.mask[i, :ind[0], ...] = False
             self.mask[i, (ind[1] + 1) :, ...] = False
@@ -89,6 +110,9 @@ class QTIp_Dataset(Dataset):
     def scale_btens(self, f_scale = 1e-9):
         self.btens = f_scale * self.btens
 
+    def create_dummy_mask(self):
+        return torch.ones(self.X.size()[:-1], dtype=torch.bool)
+
     def apply_masked_tensor(self):
         self.X = masked_tensor(self.X, self.mask[...,None].expand(-1,-1,-1,-1, self.X.size()[-1]))
 
@@ -101,13 +125,19 @@ class QTIp_Dataset(Dataset):
         self.btens = torch.flatten(self.btens.contiguous(), end_dim=-3) # added dim
         self.mask = torch.flatten(self.mask.contiguous())
 
-    def zscore_norm_input(self):
-        S_mean = torch.mean(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True, dtype=torch.float32)
-        S_std = torch.std(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True)
-
-        # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
+    #--------------------------------------------------------
+    # brain-wise z-score normalization of dw-signal:
+    def zscore_norm_input(self, disable = False):
         nan = float ('nan')   # use nans to track masked values
 
+        if disable:
+            # option to disable, convert back to normal tensor:
+            self.X = (self.X.to_tensor(nan))
+            return
+        S_mean = torch.mean(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True, dtype=torch.float32)
+        S_std = torch.std(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True)
+        # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
+        # print('\ns_mean =\n {} \nS_std =\n {}\n'.format(torch.squeeze(S_mean.to_tensor(nan)), torch.squeeze(S_std.to_tensor(nan))))
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
 
     def zscore_norm_btens(self):
@@ -147,9 +177,15 @@ class QTIp_Dataset(Dataset):
         print(self.X.size())
         print(self.btens.size())
 
+
+#-------------------------------------------------------------------------------------
+# Functions:
+#-------------------------------------------------------------------------------------
+# file reading functions:
+#--------------------------------------------------------
+# dw-signal input as .nii
+# always pass list as file_path, even when only one file
 def read_nii(file_path):
-    # always pass list as file_path, even when only one file
-    # eventually list content of dir or so
     if isinstance(file_path, list):
         data = []
         nii_affines = []
@@ -178,9 +214,10 @@ def read_mat(file_path):
         raise Exception("file_path argument has to be of type list.")
     return torch.from_numpy(btens) # try this, btens not an input to opt.
 
+#--------------------------------------------------------
+# binary brain mask input as .nii
+# always pass list as file_path, even when only one file
 def read_mask_nii(file_path):
-    # always pass list as file_path, even when only one file
-    # eventually list content of dir or so
     if isinstance(file_path, list):
         data = []
         for path in file_path:
@@ -217,7 +254,9 @@ def plot_hist(data, file_index, last_index, flip=False):
 
 
 #-------------------------------------------------------------------------------------
-# QTI_MLP class
+#-------------------------------------------------------------------------------------
+# QTIp_MLP class
+#-------------------------------------------------------------------------------------
 class QTIp_MLP(nn.Module):
     def __init__(self, n_scans, n_invars=28):
         super().__init__()
@@ -249,8 +288,12 @@ class QTIp_MLP(nn.Module):
 
         # return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*2e-9, (pred[:,4:7] - 0.5)*2e-9,\
         #                  (pred[:,7:13])*1e-18, (pred[:,13:] - 0.5)*1e-18), dim = -1)
+
+
 #-------------------------------------------------------------------------------------
-# define training loop:
+#-------------------------------------------------------------------------------------
+# Training loop:
+#-------------------------------------------------------------------------------------
 def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , epoch_index, tb_writer
 
     # running_loss = 0.
@@ -302,7 +345,9 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
     return epoch_loss/((batch + 1)*batch_size)
 
 #-------------------------------------------------------------------------------------
-# define test loop:
+#-------------------------------------------------------------------------------------
+# test loop:
+#-------------------------------------------------------------------------------------
 def test_loop(dataloader, model, loss_fn, device, batch_size):
     # Set the model to evaluation mode
     model.eval()
@@ -330,5 +375,4 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
 
             # test_loss += loss_fn(pred, y).item()
     # print(batch)
-    avg_vloss = running_vloss / ((batch + 1)*batch_size)
-    return avg_vloss
+    return running_vloss / ((batch + 1)*batch_size)

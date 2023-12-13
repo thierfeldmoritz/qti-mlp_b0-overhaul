@@ -1,10 +1,13 @@
-#-------------------------------------------------------------------------------------
 # main script for training QTIp_MLP
+#-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
 # imports
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
+
+from os.path import split, join, exists
+from os import makedirs
 
 from torch.utils.tensorboard import SummaryWriter
 from datetime import datetime
@@ -14,44 +17,78 @@ from dw_signal_l1_loss import dw_signal_l1_loss
 
 #-------------------------------------------------------------------------------------
 # paths
-nii_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'\
-            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
-xps_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/xps_mc.mat',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/xps_mc.mat',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/xps_mc.mat',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/xps_mc.mat',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/xps_mc.mat',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/xps_mc.mat',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/xps_mc.mat',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/xps_mc.mat',\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/xps_mc.mat'\
-            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/xps_mc.mat'
-mask_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P1/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P3/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P5/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P12/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P13/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P14/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P18/manual_mask.nii.gz',\
-             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P15/manual_mask.nii.gz'\
-            ]#'/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P17/manual_mask.nii.gz'
+nii_path = [\
+            '/Volumes/Maxtor/ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P6/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P7/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P16/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P8/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
+            ]#
+mask_path = [\
+             '/Volumes/Maxtor/ML_TS/P1/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P10/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P2/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P11/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P3/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P12/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P4/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P13/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P5/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P14/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P6/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P15/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P7/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P16/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P8/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P17/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P9/manual_mask.nii.gz',\
+             '/Volumes/Maxtor/ML_TS/P18/manual_mask.nii.gz'
+             ]#
+xps_path = [\
+             '/Volumes/Maxtor/ML_TS/P1/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P10/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P2/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P11/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P3/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P12/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P4/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P13/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P5/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P14/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P6/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P15/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P7/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P16/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P8/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P17/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P9/xps_sub_min_mc.mat',\
+             '/Volumes/Maxtor/ML_TS/P18/xps_sub_min_mc.mat'
+             ]#
+
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
 identifier = 'QTIp_MLP_P4_L2_Sigmoid_scaled'
+model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP'
+out_dir = 'Test_run_2'
+#--------------------------------------------------------
 learning_rate = 1e-4
-batch_size = 288
+batch_size = 64
 epochs = 50
-
+#--------------------------------------------------------
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # Initialize the loss function (squared L2-loss)
@@ -61,8 +98,8 @@ loss_fn = nn.MSELoss() # vs. nn.L1Loss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[1, 22]])
-ds_test = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[1, 22]])
+ds_train = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]])
+ds_test = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]])
 # perform preparations/transformations
 # ds_train.drop_b0(); ds_test.drop_b0()
 ds_train.scale_btens(f_scale=1e-9); ds_test.scale_btens(f_scale=1e-9)
@@ -92,13 +129,15 @@ optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
 #-------------------------------------------------------------------------------------
 # PyTorch TensorBoard support
 timestamp = datetime.now().strftime('%Y%m%d_%H%M')#_%H%M%S
-writer = SummaryWriter('runs/' + 'QTIp_MLP' + identifier + '_{}_LR{}_bs{}'.format(timestamp, learning_rate, batch_size))
+
+writer = SummaryWriter(join('runs', out_dir, identifier +
+            '_{}h_LR{:.0e}_bs{}'.format(timestamp[:11], learning_rate, batch_size)))
 epoch_number = 0
 
 #-------------------------------------------------------------------------------------
 # perform training (this only updates the model, if vloss is minimal):
 
-best_vloss = 1_000_000.
+# best_vloss = 1_000_000.
 
 for epoch in range(epochs):
     print('EPOCH {}:'.format(epoch_number + 1))
@@ -116,12 +155,30 @@ for epoch in range(epochs):
                     { 'Training' : avg_loss, 'Validation' : avg_vloss },
                     epoch_number + 1)
     writer.flush()
+    
+    epoch_number += 1
 
+'''
     # Track best performance, and save the model's state
     if avg_vloss < best_vloss:
             best_vloss = avg_vloss
             model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/'\
                 + identifier + '_{}_{}_LR{}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size)
             torch.save(mlp.state_dict(), model_path)
+'''
 
-    epoch_number += 1
+
+#-------------------------------------------------------------------------------------
+# save the model:
+#-------------------------------------------------------------------------------------
+model_path = join(model_dir, out_dir)
+if not exists(model_path):
+    makedirs(model_path)
+
+model_path = join(model_path, identifier +\
+                '_{}h_ep{}_LR{:.0e}_bs{}'.format(timestamp[:11], epoch_number, learning_rate, batch_size))
+
+torch.save(mlp.state_dict(), model_path)
+
+#-------------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------------
