@@ -338,8 +338,10 @@ class QTI_Fit_Dataset():
     def compute_SSIM(self, save = False):
         # perhaps include option for slice vs. brain-wise
         # flatten along z and P dim
+        # how does SSIM handle NaNs? better apply mask here
         SSIMs = []
-
+        data_pred = self.y_pred.clone().detach(); data_target = self.y_target.clone().detach()
+        data_pred[~self.mask] = 0; data_target[~self.mask] = 0
         # if self.slice_wise:
         #     for invar_ind in range(len(self.invar_keys)):
         #         SSIMs.append(SSIM(torch.flatten(self.y_pred, end_dim=1)[..., invar_ind],\
@@ -347,11 +349,11 @@ class QTI_Fit_Dataset():
         #                         reduction='none'))
         # else
         for invar_ind in range(len(self.invar_keys)):
-            SSIMs.append(SSIM(self.y_pred[..., invar_ind], self.y_target[..., invar_ind],\
+            SSIMs.append(SSIM(data_pred[..., invar_ind], data_target[..., invar_ind],\
                          reduction='none'))
-        
-        self.SSIM = SSIMs
-        del SSIMs
+               
+        self.SSIM = torch.stack(SSIMs, dim=0)
+        del SSIMs, data_pred, data_target
 
     #------------------------------------------------------------
     # save: 
@@ -368,7 +370,7 @@ class QTI_Fit_Dataset():
                 identifier = 'bw'
             elif self.voxel_wise:
                 identifier = 'vw'
-            data = torch.tensor(self.SSIM).detach().cpu().numpy() # uff... lieber gleich als Tensor?
+            data = self.SSIM.detach().cpu().numpy() # uff... lieber gleich als Tensor? fix this
 
             sio.savemat(os.path.join(out_pn, 'SSIM_' + identifier + '.mat'),\
             {'SSIM': data})
@@ -671,11 +673,6 @@ class QTI_Fit_Dataset():
                     # overlay median value
                     text(x+0.23, y, '%.1f' % y, fontsize = 7.0,
                         horizontalalignment='right', verticalalignment='top') # draw above, right
-        else:
-            bar = ax.bar(self.invar_keys, self.SSIM, label = self.invar_keys)
-            if annotate:
-                ax.bar_label(bar, label_type='edge', fmt='%.2f')
-            title_str = 'Voxel-wise SSIM'; identifier = 'SSIM_vw'
         #---------------------------------------------------------
         # plot options:
         plt.title(title_str)

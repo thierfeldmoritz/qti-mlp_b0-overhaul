@@ -455,6 +455,9 @@ for current_step in range(ens_factor):
     output_shape = [ds_pred.X.size(i) for i in range(len(ds_pred.X.size())-1)]
     #--------------------------------------------------------
     # do not apply the mask in order to retain num of elems to allow for reshaping into orig. 4D shape
+    # output will still be masked, since masked tensor is used for normalization
+    # after converting back, all voxels not in masked are set to NaN, s.t. when removing NaNs for zeros
+    # in the network prediction, everything is masked again
     #--------------------------------------------------------
     ds_pred.flatten_slice_dim()
 
