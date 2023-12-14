@@ -7,23 +7,55 @@ import torch
 
 #-------------------------------------------------------------------------------------
 # calculate diffusion weighted signal (2nd order cumulant expansion):
-def dw_signal(qti_params, btens):
+#  idea: calc signal twice, each time detach either d, or c
+# calc signal as weighted sum of both contr., emphazising c, into loss_fn
+def dw_signal(qti_params, btens, detach_d = False, detach_c = False, log_S=False):
 
     S_0 = qti_params[:, 0]
     btens_2 = convert_1x6_to_1x21_3D(btens)
     # btens_2.requires_grad = False
     L = pred_1x6_to_3x3(qti_params)
     gamma = pred_1x21_to_6x6(qti_params)
-    d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
+
+    if detach_d:
+        d = convert_3x3_to_1x6(rev_cholesky_factorization(L)).detach()
+        c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
+    elif detach_c:
+        d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
+        c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma)).detach()
+    else:
+        d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
+        c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
+
+
+    logS = (-voigt_inner_product(btens, d[:, None, :])+ 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
+   
+    if log_S:
+        return torch.log(S_0[:, None]) + logS
+    else:
+        pred_Signal = torch.exp(logS)
+        return S_0[:, None]*pred_Signal
+    
+'''    
+def dw_signal(qti_params, btens, log_S=False):
+
+    S_0 = qti_params[:, 0]
+    btens_2 = convert_1x6_to_1x21_3D(btens)
+    # btens_2.requires_grad = False
+    L = pred_1x6_to_3x3(qti_params)
+    gamma = pred_1x21_to_6x6(qti_params)
+    d = convert_3x3_to_1x6(rev_cholesky_factorization(L)) # .detach()
     c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
 
 
     logS = (-voigt_inner_product(btens, d[:, None, :])+ 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
-    # return torch.log(S_0[:, None]) + logS
-
-    pred_Signal = torch.exp(logS)
-    return S_0[:, None]*pred_Signal
-
+   
+    if log_S:
+        return torch.log(S_0[:, None]) + logS
+    else:
+        pred_Signal = torch.exp(logS)
+        return S_0[:, None]*pred_Signal
+'''
 
 #-------------------------------------------------------------------------------------
 # calculate qti model parameter vector from QTIp_MLP output

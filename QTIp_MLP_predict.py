@@ -11,33 +11,32 @@ import numpy as np
 import scipy.io as sio
 
 from os.path import split, join, exists
+from os import makedirs
 
 from QTIp_MLP import QTIp_Dataset, QTIp_MLP
 from QTIp_tensor_math import dw_signal, params_from_pred
 
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_load_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP_P4_L2_Sigmoid_rescaled_20230921_10_47_LR0001_bs288'
+model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP/Test_run_2/QTIp_MLP_P2_L2_Sigmoid_scaled_exp_composite_001_20231213_22h_ep50_LR1e-04_bs64'
 # test
-nii_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
-xps_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/xps_mc.mat']
-mask_pred_path = ['/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Data/QTI_ML_TS/P4/manual_mask.nii.gz']
-
+nii_path = ['/Volumes/Maxtor/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
+xps_path = ['/Volumes/Maxtor/ML_TS/P2/xps_sub_min_mc.mat']
+mask_path = ['/Volumes/Maxtor/ML_TS/P2/manual_mask.nii.gz']
+identifier = split(model_path)[1]
 #-------------------------------------------------------------------------------------
 # output paths:
 results_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP'
-out_dir = 'High_res_ABSTRACT/min_wb'
+out_dir = 'Test_run_2'
 #-------------------------------------------------------------------------------------
 # params:
-identifier = 'QTIp_MLP_P4_L2_Sigmoid_rescaled_LR0001_bs288'
-# thus far, cpu was faster than mps:
 device = ("cpu")
 loss_fn =  nn.MSELoss() # vs. nn.L1Loss()
 log_S = False
 #-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_pred = QTIp_Dataset(nii_pred_path, xps_pred_path, mask_pred_path, [[1, 22]])
+ds_pred = QTIp_Dataset(nii_path, xps_path, mask_path, [[1, 22]])
 
 # perform preparations/transformations
 ds_pred.scale_btens(f_scale=1e-9)
@@ -55,7 +54,7 @@ ds_pred.flatten_slice_dim()
 # create QTIp_MLP instance:
 n_scans = ds_pred.X.size()[-1]
 model = QTIp_MLP(n_scans=n_scans)
-model.load_state_dict(torch.load(model_load_path))
+model.load_state_dict(torch.load(model_path))
 model.to(device)
 model.eval()
 
@@ -71,10 +70,10 @@ X_pred = dw_signal(pred, btens)
 # model tensor params
 params = params_from_pred(pred)
 
-if not log_S:
-    pred_loss = loss_fn(X_pred, X)/torch.count_nonzero(X[..., 0]) # perhaps put mask count here
-else:
+if log_S:
     pred_loss = loss_fn(X_pred, torch.log(X))/torch.count_nonzero(X[..., 0]) # does this work?
+else:
+    pred_loss = loss_fn(X_pred, X)/torch.count_nonzero(X[..., 0]) # perhaps put mask count here
 print('\nTest loss per voxel =\n {} \n\n'.format(pred_loss))
 
 

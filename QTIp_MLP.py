@@ -37,7 +37,7 @@ class QTIp_Dataset(Dataset):
     '''
     prepare QTIp data and fit results for regression
     '''
-    def __init__(self, nii_path, xps_path, mask_path, slice_ind = None):
+    def __init__(self, nii_path, xps_path, mask_path, slice_ind = None, log_S = False):
 
         #--------------------------------------------------------
         # dw-signal input (.nii), affines for writing output:
@@ -64,6 +64,8 @@ class QTIp_Dataset(Dataset):
             self.slice_ind = slice_ind
 
         self.sel_slices()
+
+        self.log_S = log_S # obsolete for now
 
     #-------------------------------------------------------------------------------------
     # Default methods:
@@ -294,7 +296,7 @@ class QTIp_MLP(nn.Module):
 #-------------------------------------------------------------------------------------
 # Training loop:
 #-------------------------------------------------------------------------------------
-def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , epoch_index, tb_writer
+def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size, log_S=False): # , epoch_index, tb_writer
 
     # running_loss = 0.
     # last_loss = 0.
@@ -316,10 +318,18 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
         # pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
 
 # --------------------------------------------------------------------------------------------------------------
+        # # estimate signal
+        # X_pred = dw_signal(pred, btens, log_S)
         # estimate signal
-        X_pred = dw_signal(pred, btens)
+        X_pred_d = dw_signal(pred, btens, detach_c=True)
+        X_pred_c = dw_signal(pred, btens, detach_d=True)
+
+        X_pred = 0.01 * X_pred_d + 0.99 * X_pred_c
         # Compute loss: discriminate against input signal
-        loss = loss_fn(X_pred, X) # torch.log(X)
+        if log_S:
+            loss = loss_fn(X_pred,  torch.log(X))
+        else:
+            loss = loss_fn(X_pred, X) # torch.log(X)
         # loss = loss_fn(X_pred,  torch.log(X)) # X
 # --------------------------------------------------------------------------------------------------------------
         # loss = loss_fn(X, btens, pred) # torch.log(X)
@@ -348,7 +358,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size): # , e
 #-------------------------------------------------------------------------------------
 # test loop:
 #-------------------------------------------------------------------------------------
-def test_loop(dataloader, model, loss_fn, device, batch_size):
+def test_loop(dataloader, model, loss_fn, device, batch_size, log_S=False):
     # Set the model to evaluation mode
     model.eval()
     # relu = torch.nn.ReLU()
@@ -365,8 +375,11 @@ def test_loop(dataloader, model, loss_fn, device, batch_size):
             # pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
 
 # --------------------------------------------------------------------------------------------------------------
-            X_pred = dw_signal(pred, btens)
-            vloss = loss_fn(X_pred, X) # torch.log(X)
+            X_pred = dw_signal(pred, btens, log_S)
+            if log_S:
+                vloss = loss_fn(X_pred,  torch.log(X))
+            else:
+                vloss = loss_fn(X_pred, X) # torch.log(X)            
             # vloss = loss_fn(X_pred, torch.log(X)) 
 # --------------------------------------------------------------------------------------------------------------
             # vloss = loss_fn(X,btens ,pred)

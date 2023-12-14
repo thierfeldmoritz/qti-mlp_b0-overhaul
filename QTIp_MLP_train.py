@@ -81,9 +81,10 @@ xps_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_P4_L2_Sigmoid_scaled'
+identifier = 'QTIp_MLP_P2_L2_Sigmoid_scaled_exp_composite_01'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP'
 out_dir = 'Test_run_2'
+log_S = False
 #--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 64
@@ -98,8 +99,8 @@ loss_fn = nn.MSELoss() # vs. nn.L1Loss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]])
-ds_test = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]])
+ds_train = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]], log_S)
+ds_test = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]], log_S)
 # perform preparations/transformations
 # ds_train.drop_b0(); ds_test.drop_b0()
 ds_train.scale_btens(f_scale=1e-9); ds_test.scale_btens(f_scale=1e-9)
@@ -143,9 +144,9 @@ for epoch in range(epochs):
     print('EPOCH {}:'.format(epoch_number + 1))
     mlp.to(device)
     # train
-    avg_loss = train_loop(train_dataloader, mlp, loss_fn, optimizer, device, batch_size) # , epoch_number, writer
+    avg_loss = train_loop(train_dataloader, mlp, loss_fn, optimizer, device, batch_size, log_S) # , epoch_number, writer
     # test
-    avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size)
+    avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size, log_S)
 
     print('LOSS train {} valid {}'.format(avg_loss, avg_vloss))
 
