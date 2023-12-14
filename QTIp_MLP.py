@@ -264,6 +264,7 @@ class QTIp_MLP(nn.Module):
         super().__init__()
         self.n_scans = n_scans
         self.n_invars = n_invars
+        self.final_sigmoid = final_sigmoid
         #--------------------------------------------------------
         self.layers = nn.Sequential()
 
@@ -283,14 +284,17 @@ class QTIp_MLP(nn.Module):
             self.layers.append(nn.Sigmoid())
 
     def forward(self, x):
-        # pred = self.layers(x)
+        if not self.final_sigmoid:
+            return self.layers(x)
+        else:
+            pred = self.layers(x)
 
-        # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
-        #                  (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*2e-9), dim = -1)
+            return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
+                            (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*2e-9), dim = -1)
     
         # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*2, (pred[:,4:7])*2,\
         #                  (pred[:,7:13])*2e-8, (pred[:,13:] - 0.5)*2e-8), dim = -1)
-        return self.layers(x)
+
     
 
         # return torch.cat(nn.ReLU(pred[:,:4]), pred[:,4:7], (nn.ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
