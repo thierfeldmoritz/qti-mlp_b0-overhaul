@@ -33,6 +33,7 @@ out_dir = 'Test_run_2'
 device = ("cpu")
 loss_fn =  nn.MSELoss() # vs. nn.L1Loss()
 log_S = False
+final_sigmoid = False
 #-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
@@ -53,7 +54,7 @@ ds_pred.flatten_slice_dim()
 #-------------------------------------------------------------------------------------
 # create QTIp_MLP instance:
 n_scans = ds_pred.X.size()[-1]
-model = QTIp_MLP(n_scans=n_scans)
+model = QTIp_MLP(n_scans=n_scans, final_sigmoid=final_sigmoid)
 model.load_state_dict(torch.load(model_path))
 model.to(device)
 model.eval()
