@@ -289,7 +289,7 @@ class QTIp_MLP(nn.Module):
 
     def _init_weights(self, module):
         if isinstance(module, nn.Linear):
-            module.weight.data.normal_(mean=0.0, std=1e-26)
+            module.weight.data.normal_(mean=0.0, std=1e-10)
             if module.bias is not None:
                 module.bias.data.normal_(mean=0.0, std=1e-12)
                 # module.bias.data.zero_()
@@ -348,7 +348,10 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size, log_S=
         X_pred_d = dw_signal(pred, btens, detach_c=True)
         X_pred_c = dw_signal(pred, btens, detach_d=True)
 
-        X_pred = 0.01 * X_pred_d + 0.99 * X_pred_c
+        X_pred = 0.4 * X_pred_d + 0.6 * X_pred_c
+
+        # X_pred = dw_signal(pred, btens)
+
         # Compute loss: discriminate against input signal
         if log_S:
             loss = loss_fn(X_pred,  torch.log(X))

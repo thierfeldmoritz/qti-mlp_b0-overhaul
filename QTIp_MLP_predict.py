@@ -19,7 +19,7 @@ from QTIp_tensor_math import dw_signal, params_from_pred
 torch.set_default_dtype(torch.float64)
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP/Test_run_2/QTIp_MLP_P2_L2_no_sigmoid_no_scale_exp_comp_01_weight_init_20231214_10h_ep50_LR1e-05_bs64'
+model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP/Test_run_2/QTIp_MLP_P2_L2_no_sigmoid_no_scale_comp_4_weight_init_float_64_20231215_17h_ep50_LR1e-04_bs64'
 # test
 nii_path = ['/Volumes/Maxtor/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 xps_path = ['/Volumes/Maxtor/ML_TS/P2/xps_sub_min_mc.mat']
@@ -34,7 +34,7 @@ out_dir = 'Test_run_2'
 device = ("cpu")
 loss_fn =  nn.MSELoss() # vs. nn.L1Loss()
 log_S = False
-final_sigmoid = False
+final_sigmoid = True
 #-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:

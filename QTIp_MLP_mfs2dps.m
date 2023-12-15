@@ -2,13 +2,13 @@ function QTIp_MLP_mfs2dps(mfs_fn, nii_path)
 % main function configuring and executing the QTI+ fit
 
 if nargin == 0
-    mfs_fn = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP/Test_run_2/QTIp_MLP_P4_L2_Sigmoid_scaled_20231213_18h_ep50_LR1e-04_bs64_mfs_pred.mat';
+    mfs_fn = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP/Test_run_2/QTIp_MLP_P2_L2_no_sigmoid_no_scale_comp_4_weight_init_float_64_20231215_17h_ep50_LR1e-04_bs64_mfs_pred.mat';
     nii_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP/Test_run_2/QTIp_MLP_P4_L2_Sigmoid_scaled_20231213_18h_ep50_LR1e-04_bs64_prediction.nii';
 end
 
 [~,  dps_id, ~] = fileparts(mfs_fn);
 % dps_id = 'dps_P2_test_run';
-dps_id = strcat(dps_id,'_noscale');
+% dps_id = strcat(dps_id,'_noscale');
 
 % intermingle with mdm framework to adopt some functionality later
 opt   = mdm_opt();

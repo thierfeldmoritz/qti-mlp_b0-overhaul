@@ -82,13 +82,13 @@ xps_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_P2_L2_no_sigmoid_no_scale_exp_comp_01_weight_init'
+identifier = 'QTIp_MLP_P2_L2_no_sigmoid_no_scale_comp_4_weight_init_float_64'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP'
 out_dir = 'Test_run_2'
 log_S = False
-final_sigmoid = False
+final_sigmoid = True
 #--------------------------------------------------------
-learning_rate = 1e-5
+learning_rate = 1e-4
 batch_size = 64
 epochs = 50
 #--------------------------------------------------------
