@@ -5,6 +5,7 @@
 import numpy as np
 import torch
 
+torch.set_default_dtype(torch.float64)
 #-------------------------------------------------------------------------------------
 # calculate diffusion weighted signal (2nd order cumulant expansion):
 #  idea: calc signal twice, each time detach either d, or c
@@ -28,7 +29,7 @@ def dw_signal(qti_params, btens, detach_d = False, detach_c = False, log_S=False
         c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
 
 
-    logS = (-voigt_inner_product(btens, d[:, None, :])+ 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
+    logS = (-1 * voigt_inner_product(btens, d[:, None, :]) + 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
    
     if log_S:
         return torch.log(S_0[:, None]) + logS

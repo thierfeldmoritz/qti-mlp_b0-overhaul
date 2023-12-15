@@ -15,6 +15,7 @@ from datetime import datetime
 from QTIp_MLP import QTIp_Dataset, QTIp_MLP, train_loop, test_loop
 from dw_signal_l1_loss import dw_signal_l1_loss
 
+torch.set_default_dtype(torch.float64)
 #-------------------------------------------------------------------------------------
 # paths
 nii_path = [\
@@ -81,13 +82,13 @@ xps_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_P2_L2_Sigmoid_scaled_exp_composite_01'
+identifier = 'QTIp_MLP_P2_L2_no_sigmoid_no_scale_exp_comp_01_weight_init'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP'
 out_dir = 'Test_run_2'
 log_S = False
 final_sigmoid = False
 #--------------------------------------------------------
-learning_rate = 1e-4
+learning_rate = 1e-5
 batch_size = 64
 epochs = 50
 #--------------------------------------------------------

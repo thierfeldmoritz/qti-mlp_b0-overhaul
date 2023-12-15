@@ -19,6 +19,7 @@ from matplotlib.pyplot import hist
 
 from QTIp_tensor_math import *
 
+torch.set_default_dtype(torch.float64)
 #-------------------------------------------------------------------------------------
 # plot settings:
 SMALL_SIZE = 8
@@ -136,7 +137,7 @@ class QTIp_Dataset(Dataset):
             # option to disable, convert back to normal tensor:
             self.X = (self.X.to_tensor(nan))
             return
-        S_mean = torch.mean(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True, dtype=torch.float32)
+        S_mean = torch.mean(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True, dtype=torch.float64)
         S_std = torch.std(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True)
         # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
         # print('\ns_mean =\n {} \nS_std =\n {}\n'.format(torch.squeeze(S_mean.to_tensor(nan)), torch.squeeze(S_std.to_tensor(nan))))
@@ -144,7 +145,7 @@ class QTIp_Dataset(Dataset):
 
     def zscore_norm_btens(self):
         # analogous to zscore_norm_input(), btens not masked_tensor
-        S_mean = torch.mean(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True, dtype=torch.float32)
+        S_mean = torch.mean(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True, dtype=torch.float64)
         S_std = torch.std(self.btens, dim=tuple(range(1, len(self.btens.size()))), keepdim = True)
         self.btens = (self.btens - S_mean) / S_std
         print(torch.std(self.btens[0]))
@@ -195,7 +196,7 @@ def read_nii(file_path):
             img = nib.load(path)
             data.append(img.get_fdata())
             nii_affines.append(img.affine)
-        data = np.asarray(data, dtype=np.float32) # check if this preserves dimensions! changed dtype from 64 -> 32
+        data = np.asarray(data, dtype=np.float64) # check if this preserves dimensions! changed dtype from 64 -> 32
     else:
         raise Exception("file_path argument has to be of type list.")
     # dim order: (file/head, slice z, x, y, n_scan)
@@ -210,7 +211,7 @@ def read_mat(file_path):
             container = sio.loadmat(path)
             btens.append(container['xps']['bt'][0,0])
 
-        btens = np.asarray(btens, dtype=np.float32) # changed dtype from 64 -> 32
+        btens = np.asarray(btens, dtype=np.float64) # changed dtype from 64 -> 32
         # dim order: (file/head , n_scan, len(btens))
     else:
         raise Exception("file_path argument has to be of type list.")
@@ -282,6 +283,17 @@ class QTIp_MLP(nn.Module):
             self.layers.append(layer)
         if self.final_sigmoid:
             self.layers.append(nn.Sigmoid())
+
+
+        self.apply(self._init_weights)
+
+    def _init_weights(self, module):
+        if isinstance(module, nn.Linear):
+            module.weight.data.normal_(mean=0.0, std=1e-26)
+            if module.bias is not None:
+                module.bias.data.normal_(mean=0.0, std=1e-12)
+                # module.bias.data.zero_()
+
 
     def forward(self, x):
         if not self.final_sigmoid:
