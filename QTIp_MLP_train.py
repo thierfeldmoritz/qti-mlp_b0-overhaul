@@ -82,14 +82,14 @@ xps_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_P2_L2_sigmS0_ReLU_no_scale_nocomp_weight_init_float_64'
+identifier = 'QTIp_MLP_P2_L2_sigm_weight_init_-6-7_nocomp_float_64'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP'
 out_dir = 'Test_run_2'
 log_S = False
 final_sigmoid = True
 comp_signal = False
-comp_factor = 0.1
-init_weights = False
+comp_factor = 0.05
+init_weights = True
 #--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 64
@@ -104,8 +104,8 @@ loss_fn = nn.MSELoss() # vs. nn.L1Loss()
 
 #-------------------------------------------------------------------------------------
 # create QTI_Dataset instance:
-ds_train = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]], log_S)
-ds_test = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]], log_S)
+ds_train = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]])
+ds_test = QTIp_Dataset([nii_path[2]], [xps_path[2]], [mask_path[2]], [[2, 21]])
 # perform preparations/transformations
 # ds_train.drop_b0(); ds_test.drop_b0()
 ds_train.scale_btens(f_scale=1e-9); ds_test.scale_btens(f_scale=1e-9)

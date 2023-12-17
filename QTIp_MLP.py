@@ -38,7 +38,7 @@ class QTIp_Dataset(Dataset):
     '''
     prepare QTIp data and fit results for regression
     '''
-    def __init__(self, nii_path, xps_path, mask_path, slice_ind = None, log_S = False):
+    def __init__(self, nii_path, xps_path, mask_path, slice_ind = None):
 
         #--------------------------------------------------------
         # dw-signal input (.nii), affines for writing output:
@@ -65,8 +65,6 @@ class QTIp_Dataset(Dataset):
             self.slice_ind = slice_ind
 
         self.sel_slices()
-
-        self.log_S = log_S # obsolete for now
 
     #-------------------------------------------------------------------------------------
     # Default methods:
@@ -142,6 +140,24 @@ class QTIp_Dataset(Dataset):
         # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
         # print('\ns_mean =\n {} \nS_std =\n {}\n'.format(torch.squeeze(S_mean.to_tensor(nan)), torch.squeeze(S_std.to_tensor(nan))))
         self.X = (self.X.to_tensor(nan) - S_mean.to_tensor(nan)) / S_std.to_tensor(nan)   # regular Tensors will broadcast
+
+    #--------------------------------------------------------
+    # brain-wise min-max normalization input signal:
+    def min_max_norm_labels(self):
+        nan = float ('nan')    # use nans to track masked values
+
+        S_min = torch.amin(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True)
+        S_max = torch.amax(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True)
+
+        # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
+        self.X = (self.X.to_tensor(nan) - S_min.to_tensor(nan)) / (S_max.to_tensor(nan) - S_min.to_tensor(nan))   # regular Tensors will broadcast
+        
+
+    def take_log_signal(self):
+        # compute the log signal
+        # only use after removing zero and negative values
+        self.X = torch.log(self.X)
+        #  in matlab they take real() and then filter out inf vals...
 
     def zscore_norm_btens(self):
         # analogous to zscore_norm_input(), btens not masked_tensor
@@ -289,9 +305,9 @@ class QTIp_MLP(nn.Module):
 
     def _init_weights(self, module):
         if isinstance(module, nn.Linear):
-            module.weight.data.normal_(mean=0.0, std=1e-10)
+            module.weight.data.normal_(mean=0.0, std=1e-6)
             if module.bias is not None:
-                module.bias.data.normal_(mean=0.0, std=1e-12)
+                module.bias.data.normal_(mean=0.0, std=1e-7)
                 # module.bias.data.zero_()
 
 
@@ -301,11 +317,18 @@ class QTIp_MLP(nn.Module):
         else:
             pred = self.layers(x)
 
+            # return torch.cat((torch.unsqueeze(pred[:,0]*3000, dim=-1), pred[:,1:4]*100, (pred[:,4:7] - 0.5)*200,\
+            #                 (pred[:,7:13])*100, (pred[:,13:] - 0.5)*200), dim = -1)
+        
+            return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
+                            (pred[:,7:13]), (pred[:,13:] - 0.5)*2), dim = -1)
+
             # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
             #                 (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*2e-9), dim = -1)
-            ReLU = nn.ReLU(); sigm = nn.Sigmoid()
-            return torch.cat((torch.unsqueeze(sigm(pred[:,0]), dim=-1)*1200, ReLU(pred[:,1:4]), pred[:,4:7], ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
     
+            # ReLU = nn.ReLU(); sigm = nn.Sigmoid()
+            # return torch.cat((torch.unsqueeze(sigm(pred[:,0]), dim=-1)*3000, ReLU(pred[:,1:4]), pred[:,4:7], ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
+            
         # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*2, (pred[:,4:7])*2,\
         #                  (pred[:,7:13])*2e-8, (pred[:,13:] - 0.5)*2e-8), dim = -1)
 
@@ -361,26 +384,21 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size, log_S=
         # Compute prediction and loss
         # Perform forward pass
         pred = model(X)
-        # how to enforce the non negativity of diag elems?
-        # pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
-
 # --------------------------------------------------------------------------------------------------------------
         # # estimate signal
         # X_pred = dw_signal(pred, btens, log_S)
         if comp_signal:
             # estimate signal: composite (weighting):
-            X_pred_d = dw_signal(pred, btens, detach_c=True)
-            X_pred_c = dw_signal(pred, btens, detach_d=True)
+            X_pred_d = dw_signal(pred, btens, detach_c=True, log_S=log_S)
+            X_pred_c = dw_signal(pred, btens, detach_d=True, log_S=log_S)
             X_pred = comp_factor * X_pred_d + (1 - comp_factor) * X_pred_c
         else:
             # estimate signal
-            X_pred = dw_signal(pred, btens)
+            X_pred = dw_signal(pred, btens, log_S=log_S)
 
         # Compute loss: discriminate against input signal
-        if log_S:
-            loss = loss_fn(X_pred,  torch.log(X))
-        else:
             loss = loss_fn(X_pred, X) # torch.log(X)
+
         # loss = loss_fn(X_pred,  torch.log(X)) # X
 # --------------------------------------------------------------------------------------------------------------
         # loss = loss_fn(X, btens, pred) # torch.log(X)
@@ -426,11 +444,9 @@ def test_loop(dataloader, model, loss_fn, device, batch_size, log_S=False):
             # pred = torch.cat((relu(pred[:,:4]), pred[:,4:7], relu(pred[:,7:13]), pred[:,13:]), dim = -1)
 
 # --------------------------------------------------------------------------------------------------------------
-            X_pred = dw_signal(pred, btens, log_S)
-            if log_S:
-                vloss = loss_fn(X_pred,  torch.log(X))
-            else:
-                vloss = loss_fn(X_pred, X) # torch.log(X)            
+            X_pred = dw_signal(pred, btens, log_S=log_S)
+
+            vloss = loss_fn(X_pred, X) # torch.log(X)            
             # vloss = loss_fn(X_pred, torch.log(X)) 
 # --------------------------------------------------------------------------------------------------------------
             # vloss = loss_fn(X,btens ,pred)
