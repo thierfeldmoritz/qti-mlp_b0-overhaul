@@ -82,11 +82,14 @@ xps_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_P2_L2_no_sigmoid_no_scale_comp_4_weight_init_float_64'
+identifier = 'QTIp_MLP_P2_L2_sigmS0_ReLU_no_scale_nocomp_weight_init_float_64'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP'
 out_dir = 'Test_run_2'
 log_S = False
 final_sigmoid = True
+comp_signal = False
+comp_factor = 0.1
+init_weights = False
 #--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 64
@@ -124,7 +127,7 @@ test_dataloader = DataLoader(ds_test, batch_size=batch_size, shuffle=True, pin_m
 # create QTI_MLP instance
 n_scans = ds_train.X.size()[-1]
 
-mlp = QTIp_MLP(n_scans=n_scans, final_sigmoid=final_sigmoid).to(device)
+mlp = QTIp_MLP(n_scans=n_scans, final_sigmoid=final_sigmoid, init_weights=init_weights).to(device)
 
 # optimizer
 optimizer = torch.optim.Adam(mlp.parameters(), lr=learning_rate)
@@ -146,7 +149,7 @@ for epoch in range(epochs):
     print('EPOCH {}:'.format(epoch_number + 1))
     mlp.to(device)
     # train
-    avg_loss = train_loop(train_dataloader, mlp, loss_fn, optimizer, device, batch_size, log_S) # , epoch_number, writer
+    avg_loss = train_loop(train_dataloader, mlp, loss_fn, optimizer, device, batch_size, log_S, comp_signal, comp_factor) # , epoch_number, writer
     # test
     avg_vloss = test_loop(test_dataloader, mlp, loss_fn, device, batch_size, log_S)
 

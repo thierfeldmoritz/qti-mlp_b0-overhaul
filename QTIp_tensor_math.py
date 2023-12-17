@@ -88,11 +88,13 @@ def pred_1x6_to_3x3(pred):
 
 #-------------------------------------------------------------------------------------
 # helper function: convert prediction 1x21_to_6x6 (3D) (arbitrary order! not Voigt):
+# order should not matter, as long as correct assignment after reverse cholesky
 def pred_1x21_to_6x6(pred):
     gamma = torch.zeros(pred.size()[0], 6, 6)
     # fill diagonal
     for i in range(6):
         gamma[:,i,i] = pred[:, 7+i]
+    # fill off-diagonal
     for i in range(5):
         gamma[:,i+1,0] = pred[:, 13 + i]
     for i in range(4):
@@ -103,6 +105,27 @@ def pred_1x21_to_6x6(pred):
         gamma[:,i+4,3] = pred[:, 25 + i]
     gamma[:,5,4] = pred[:, 27]
     return gamma
+
+# #-------------------------------------------------------------------------------------
+# # helper function: convert prediction 1x21_to_6x6 (3D) (Voigt order):
+# def pred_1x21_to_6x6(pred):
+#     if pred.size()[0] < 28:
+#         raise Exception("Input tensor must have 28 entries.")
+
+#     gamma = torch.zeros(pred.size(0), 6, 6)
+#     # fill diagonal
+#     for i in range(3):
+#         gamma[:,i,i] = torch.sqrt(2) * pred[:, 7+i]
+#     for i in range(3):
+#         gamma[:,3+i,3+i] = torch.sqrt(2) * pred[:, 22+i]
+#     # fill off-diagonal
+#     gamma[:,1,0] = pred[:,10]; gamma[:,2,0] = pred[:,11]; gamma[:,3,0] = pred[:,16]; gamma[:,4,0] = pred[:,17]; gamma[:,5,0] = pred[:,13]
+#     gamma[:,2,1] = pred[:,12]; gamma[:,3,1] = pred[:,18]; gamma[:,4,1] = pred[:,14]; gamma[:,5,1] = pred[:,19]
+#     gamma[:,3,2] = pred[:,15]; gamma[:,4,2] = pred[:,20]; gamma[:,5,2] = pred[:,21]
+#     gamma[:,4,3] = pred[:,25]; gamma[:,5,3] = pred[:,26]
+#     gamma[:,5,4] = pred[:,27]
+
+#     return gamma
 
 #-------------------------------------------------------------------------------------
 # helper function: convert_3x3_to_1x6 (3D) (Voigt):

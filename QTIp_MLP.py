@@ -261,7 +261,7 @@ def plot_hist(data, file_index, last_index, flip=False):
 # QTIp_MLP class
 #-------------------------------------------------------------------------------------
 class QTIp_MLP(nn.Module):
-    def __init__(self, n_scans, n_invars=28, final_sigmoid=False):
+    def __init__(self, n_scans, n_invars=28, final_sigmoid=False, init_weights=False):
         super().__init__()
         self.n_scans = n_scans
         self.n_invars = n_invars
@@ -284,8 +284,8 @@ class QTIp_MLP(nn.Module):
         if self.final_sigmoid:
             self.layers.append(nn.Sigmoid())
 
-
-        self.apply(self._init_weights)
+        if init_weights:
+            self.apply(self._init_weights)
 
     def _init_weights(self, module):
         if isinstance(module, nn.Linear):
@@ -301,15 +301,17 @@ class QTIp_MLP(nn.Module):
         else:
             pred = self.layers(x)
 
-            return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
-                            (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*2e-9), dim = -1)
+            # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
+            #                 (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*2e-9), dim = -1)
+            ReLU = nn.ReLU(); sigm = nn.Sigmoid()
+            return torch.cat((torch.unsqueeze(sigm(pred[:,0]), dim=-1)*1200, ReLU(pred[:,1:4]), pred[:,4:7], ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
     
         # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*2, (pred[:,4:7])*2,\
         #                  (pred[:,7:13])*2e-8, (pred[:,13:] - 0.5)*2e-8), dim = -1)
 
     
 
-        # return torch.cat(nn.ReLU(pred[:,:4]), pred[:,4:7], (nn.ReLU(pred[:,7:13]), pred[:,13:]), dim = -1)
+
         # must adequately scale logits after sigmoid activation! how to choose these numbers?
 
         # return torch.cat((torch.unsqueeze(pred[:,0]*1000, dim=-1), pred[:,1:4]*2e-9, (pred[:,4:7] - 0.5)*2e-9,\
@@ -320,7 +322,28 @@ class QTIp_MLP(nn.Module):
 #-------------------------------------------------------------------------------------
 # Training loop:
 #-------------------------------------------------------------------------------------
-def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size, log_S=False): # , epoch_index, tb_writer
+def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size, log_S=False,\
+                comp_signal=False, comp_factor=0.1):
+    """
+    Trains the model for one epoch using the given dataloader, loss function, and optimizer.
+
+    Keyword Args:   
+        log_S (bool, optional): Whether to take the logarithm of the input signal. Defaults to False.
+        comp_signal (bool, optional): Whether to compute the composite signal, for manually weighting
+        optimization of d vs c. Defaults to False.
+        comp_factor (float, optional): The weighting factor for d in the composite signal. Defaults to 0.1.
+
+    Args:
+        dataloader (torch.utils.data.DataLoader): The dataloader containing the training data.
+        model (torch.nn.Module): The model to be trained.
+        loss_fn (torch.nn.Module): The loss function used to compute the loss.
+        optimizer (torch.optim.Optimizer): The optimizer used to update the model's parameters.
+        device (torch.device): The device on which the model and data are located.
+        batch_size (int): The batch size used during training.
+
+    Returns:
+        float: The average loss per sample over the entire training set.
+    """
 
     # running_loss = 0.
     # last_loss = 0.
@@ -344,13 +367,14 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size, log_S=
 # --------------------------------------------------------------------------------------------------------------
         # # estimate signal
         # X_pred = dw_signal(pred, btens, log_S)
-        # estimate signal
-        X_pred_d = dw_signal(pred, btens, detach_c=True)
-        X_pred_c = dw_signal(pred, btens, detach_d=True)
-
-        X_pred = 0.4 * X_pred_d + 0.6 * X_pred_c
-
-        # X_pred = dw_signal(pred, btens)
+        if comp_signal:
+            # estimate signal: composite (weighting):
+            X_pred_d = dw_signal(pred, btens, detach_c=True)
+            X_pred_c = dw_signal(pred, btens, detach_d=True)
+            X_pred = comp_factor * X_pred_d + (1 - comp_factor) * X_pred_c
+        else:
+            # estimate signal
+            X_pred = dw_signal(pred, btens)
 
         # Compute loss: discriminate against input signal
         if log_S:
