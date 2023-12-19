@@ -2,7 +2,7 @@ function QTIp_MLP_mfs2dps(mfs_fn, nii_path)
 % main function configuring and executing the QTI+ fit
 
 if nargin == 0
-    mfs_fn = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP/Test_run_2/QTIp_MLP_P2_L2_sigm_scale2_nocomp_float_64_20231217_14h_ep50_LR1e-04_bs64_mfs_pred.mat';
+    mfs_fn = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP/Test_run_2/QTIp_MLP_P2_L1_manual_sigm_weight_init_-6-7_nocomp_float_64_20231219_09h_ep50_LR1e-04_bs64_mfs_pred.mat';
     nii_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTIp_MLP/Test_run_2/QTIp_MLP_P4_L2_Sigmoid_scaled_20231213_18h_ep50_LR1e-04_bs64_prediction.nii';
 end
 

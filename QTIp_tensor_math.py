@@ -16,7 +16,7 @@ def dw_signal(qti_params, btens, detach_d = False, detach_c = False, log_S=False
     btens_2 = convert_1x6_to_1x21_3D(btens)
     # btens_2.requires_grad = False
     L = pred_1x6_to_3x3(qti_params)
-    gamma = pred_1x21_to_6x6(qti_params)
+    gamma = convert_1x21_to_6x6(qti_params)
 
     if detach_d:
         d = convert_3x3_to_1x6(rev_cholesky_factorization(L)).detach()
@@ -64,7 +64,7 @@ def params_from_pred(pred):
 
     S_0 = pred[:, 0]
     L = pred_1x6_to_3x3(pred)
-    gamma = pred_1x21_to_6x6(pred)
+    gamma = convert_1x21_to_6x6(pred)
     d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
     c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
 
@@ -79,11 +79,12 @@ def rev_cholesky_factorization(P):
 #-------------------------------------------------------------------------------------
 # helper function: convert 1x6_to_3x3 (3D) (arbitrary order! not Voigt):
 def pred_1x6_to_3x3(pred):
+    f = 1/np.sqrt(2)
     L = torch.zeros(pred.size()[0], 3, 3)
     for i in range(3):
         L[:,i,i] = pred[:, 1+i]
     # L[:,0,0] = pred[:, 1]; L[:,1,1] = pred[:, 2]; L[:,2,2] = pred[:, 3]
-    L[:,1,0] = pred[:, 4]; L[:,2,0] = pred[:, 5]; L[:,2,1] = pred[:, 6]
+    L[:,1,0] = f * pred[:, 4]; L[:,2,0] = f * pred[:, 5]; L[:,2,1] = f * pred[:, 6]
     return L
 
 #-------------------------------------------------------------------------------------
@@ -105,6 +106,40 @@ def pred_1x21_to_6x6(pred):
         gamma[:,i+4,3] = pred[:, 25 + i]
     gamma[:,5,4] = pred[:, 27]
     return gamma
+
+def convert_1x21_to_6x6(in_tensor):
+    """
+    Converts a tensor from a 1x21 to a 6x6 representation.
+
+    Parameters:
+    in_tensor (torch.Tensor): A tensor with 21 entries.
+
+    Returns:
+    torch.Tensor: A 6x6 matrix filled with elements from in_tensor.
+    """
+    pred = in_tensor[:, 7:]
+    if pred.size(-1) != 21:
+        raise Exception("Input tensor must have 21 entries.")
+
+    f = 1 / np.sqrt(2)
+
+    out = torch.zeros(pred.size(0), 6, 6)
+    out[:,0,0] = pred[:,0]
+    out[:,1,:2] = torch.stack((f*pred[:,3], pred[:,1]), axis=-1)
+    out[:,2,:3] = torch.stack((f*pred[:,4], f*pred[:,5], pred[:,2]), axis=-1)
+    out[:,3,:4] = torch.stack((f*pred[:,9], f*pred[:,11], f*pred[:,8], pred[:,15]), axis=-1)
+    out[:,4,:5] = torch.stack((f*pred[:,10], f*pred[:,7], f*pred[:,13], f*pred[:,18], pred[:,16]), axis=-1)
+    out[:,5,:6] = torch.stack((f*pred[:,6], f*pred[:,12], f*pred[:,14], f*pred[:,19], f*pred[:,20], pred[:,17]), axis=-1)
+    '''
+        out = torch.zeros(pred.size(0), 6, 6)
+        out[:,0,:] = torch.tensor([pred[:,0], f*pred[:,3], f*pred[:,4], f*pred[:,9], f*pred[:,10], f*pred[:,6]])
+        out[:,1,:] = torch.tensor([f*pred[:,3], pred[:,1], f*pred[:,5], f*pred[:,11], f*pred[:,7], f*pred[:,12]])
+        out[:,2,:] = torch.tensor([f*pred[:,4], f*pred[:,5], pred[:,2], f*pred[:,8], f*pred[:,13], f*pred[:,14]])
+        out[:,3,:] = torch.tensor([f*pred[:,9], f*pred[:,11], f*pred[:,8], pred[:,15], f*pred[:,18], f*pred[:,19]])
+        out[:,4,:] = torch.tensor([f*pred[:,10], f*pred[:,7], f*pred[:,13], f*pred[:,18], pred[:,16], f*pred[:,20]])
+        out[:,5,:] = torch.tensor([f*pred[:,6], f*pred[:,12], f*pred[:,14], f*pred[:,19], f*pred[:,20], pred[:,17]])
+    '''
+    return out
 
 # #-------------------------------------------------------------------------------------
 # # helper function: convert prediction 1x21_to_6x6 (3D) (Voigt order):
@@ -207,9 +242,11 @@ def convert_1x6_to_1x21_3D(n2):
     yz = n2[:, :, 5]
     t = torch.zeros(n2_shape[0], n2_shape[1], 21)
 
+    # hier war ein Fehler!!!
     t[:, :, 0:3] = np.sqrt(1) * torch.stack((xx * xx, yy * yy, zz * zz), axis=-1)
     t[:, :, 3:6] = np.sqrt(2) * torch.stack((xx * yy, xx * zz, yy * zz), axis=-1)
-    t[:, :, 6:9] = np.sqrt(2) *  torch.stack((xx * yz, yy * xz, zz * xy), axis=-1)
+    t[:, :, 6:9] = np.sqrt(2) *  torch.stack((xx * yz, yy * xz, zz * yz), axis=-1)
+    t[:, :, 9:11] = np.sqrt(2) * torch.stack((xx * xy, xx * xz), axis=-1)
     t[:, :, 11:13] = np.sqrt(2) * torch.stack((yy * xy, yy * yz), axis=-1)
     t[:, :, 13:15] = np.sqrt(2) * torch.stack((zz * xz, zz * yz), axis=-1)
     t[:, :, 15:18] = np.sqrt(1) * torch.stack((xy * xy, xz * xz, yz * yz), axis=-1)

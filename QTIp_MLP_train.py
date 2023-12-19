@@ -82,13 +82,13 @@ xps_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_P2_L2_sigm_weight_init_-6-7_nocomp_float_64'
+identifier = 'QTIp_MLP_P2_L2_manual_sigm_weight_init_-6-7_nocomp_float_64'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP'
 out_dir = 'Test_run_2'
 log_S = False
 final_sigmoid = True
-comp_signal = False
-comp_factor = 0.05
+comp_signal = True
+comp_factor = 0.4
 init_weights = True
 #--------------------------------------------------------
 learning_rate = 1e-4
@@ -98,7 +98,7 @@ epochs = 50
 # thus far, cpu was faster than mps:
 device = ("cpu")
 # Initialize the loss function (squared L2-loss)
-loss_fn = nn.MSELoss() # vs. nn.L1Loss() 
+loss_fn = nn.L1Loss() # vs. nn.MSELoss() 
 # loss_fn = dw_signal_l1_loss()
 
 

@@ -297,8 +297,8 @@ class QTIp_MLP(nn.Module):
         
         for layer in linear_ReLU_stack:
             self.layers.append(layer)
-        if self.final_sigmoid:
-            self.layers.append(nn.Sigmoid())
+        # if self.final_sigmoid:
+        #     self.layers.append(nn.Sigmoid())
 
         if init_weights:
             self.apply(self._init_weights)
@@ -319,9 +319,15 @@ class QTIp_MLP(nn.Module):
 
             # return torch.cat((torch.unsqueeze(pred[:,0]*3000, dim=-1), pred[:,1:4]*100, (pred[:,4:7] - 0.5)*200,\
             #                 (pred[:,7:13])*100, (pred[:,13:] - 0.5)*200), dim = -1)
+
+            #hau mal den sigmoid direkt hier nur auf die entsprechenden Elemente...
+            sigm = nn.Sigmoid()
+            return torch.cat((torch.unsqueeze(sigm(pred[:,0])*1200, dim=-1), sigm(pred[:,1:4])*5, pred[:,4:7],\
+                            (sigm(pred[:,7:13])), pred[:,13:]), dim = -1)
         
-            return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
-                            (pred[:,7:13]), (pred[:,13:] - 0.5)*2), dim = -1)
+            #hau mal den sigmoid direkt hier nur auf die entsprechenden Elemente...
+            # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
+            #                 (pred[:,7:13])*1e-4, (pred[:,13:] - 0.5)*1e-4), dim = -1)
 
             # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
             #                 (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*2e-9), dim = -1)
@@ -397,7 +403,7 @@ def train_loop(dataloader, model, loss_fn, optimizer, device, batch_size, log_S=
             X_pred = dw_signal(pred, btens, log_S=log_S)
 
         # Compute loss: discriminate against input signal
-            loss = loss_fn(X_pred, X) # torch.log(X)
+        loss = loss_fn(X_pred, X) # torch.log(X)
 
         # loss = loss_fn(X_pred,  torch.log(X)) # X
 # --------------------------------------------------------------------------------------------------------------

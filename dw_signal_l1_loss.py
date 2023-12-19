@@ -12,7 +12,7 @@ class dw_signal_l1_loss(nn.Module):
         S_0 = pred[:, 0]
         btens_2 = convert_1x6_to_1x21_3D(btens)
         L = pred_1x6_to_3x3(pred)
-        gamma = pred_1x21_to_6x6(pred)
+        gamma = convert_1x21_to_6x6(pred)
         d = convert_3x3_to_1x6(rev_cholesky_factorization(L))
         c = convert_6x6_to_1x21(rev_cholesky_factorization(gamma))
 
