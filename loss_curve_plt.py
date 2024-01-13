@@ -36,7 +36,7 @@ def plot_csv_files(lr_file, train_loss_file, val_loss_file, out_dir=None):
     fig, ax1 = plt.subplots(figsize=(8.5, 5.25))
     ax2 = ax1.twinx()
     
-    # ax2.zorder = 2; ax1.zorder=3
+    # ax2.zorder = 1; ax1.zorder=1
 
     # Plot the data
     ax2.plot(index, lr_data, color='steelblue', label='Learning Rate', linewidth=3.3, zorder=1)
@@ -61,10 +61,10 @@ def plot_csv_files(lr_file, train_loss_file, val_loss_file, out_dir=None):
     handles2, labels2 = ax2.get_legend_handles_labels()
     handles = handles2 + handles1
     labels = labels2 + labels1
-    ax1.legend(handles, labels, loc='best')
+    ax1.legend(handles, labels, loc='best', frameon = False)
 
     # Show the plot
-    plt.show()
+    # plt.show()
 
     #---------------------------------------------------------
     # save figure:
