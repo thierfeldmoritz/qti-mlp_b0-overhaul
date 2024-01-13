@@ -32,7 +32,7 @@ def dw_signal(qti_params, btens, detach_d = False, detach_c = False, log_S=False
     logS = (-1 * voigt_inner_product(btens, d[:, None, :]) + 0.5 * voigt_inner_product(btens_2, c[:, None, :]))
    
     if log_S:
-        return torch.log(S_0[:, None]) + logS
+        return S_0[:, None] + logS
     else:
         pred_Signal = torch.exp(logS)
         return S_0[:, None]*pred_Signal

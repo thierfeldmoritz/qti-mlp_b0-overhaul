@@ -82,14 +82,14 @@ xps_path = [\
 
 #-------------------------------------------------------------------------------------
 # hyperparams:
-identifier = 'QTIp_MLP_P2_L2_manual_sigm_weight_init_-6-7_nocomp_float_64'
+identifier = 'QTIp_MLP_P2_min_max_logS_L1_sigm_scaled_nocomp_float_64'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP'
 out_dir = 'Test_run_2'
-log_S = False
+log_S = True
 final_sigmoid = True
-comp_signal = True
+comp_signal = False
 comp_factor = 0.4
-init_weights = True
+init_weights = False
 #--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 64
@@ -114,7 +114,9 @@ ds_train.expand_btens(); ds_test.expand_btens()
 ds_train.thresh_neg_vals(); ds_test.thresh_neg_vals()
 ds_train.mask_zero_vals(); ds_test.mask_zero_vals() # ?? ds_test was missing, why?
 ds_train.mask_nan_vals(); ds_test.mask_nan_vals()
-# ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
+ds_train.apply_masked_tensor(); ds_test.apply_masked_tensor()
+ds_train.max_norm_input(); ds_test.max_norm_input()
+# ds_train.min_max_norm_input(); ds_test.min_max_norm_input()
 # ds_train.zscore_norm_input(); ds_test.zscore_norm_input()
 ds_train.flatten_slice_dim(); ds_test.flatten_slice_dim()
 ds_train.apply_mask(); ds_test.apply_mask()

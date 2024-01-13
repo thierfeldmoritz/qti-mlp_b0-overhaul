@@ -19,7 +19,7 @@ from QTIp_tensor_math import dw_signal, params_from_pred
 torch.set_default_dtype(torch.float64)
 #-------------------------------------------------------------------------------------
 # paths and load the model:
-model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP/Test_run_2/QTIp_MLP_P2_L1_manual_sigm_weight_init_-6-7_nocomp_float_64_20231219_09h_ep50_LR1e-04_bs64'
+model_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTIp_MLP/Test_run_2/QTIp_MLP_P2_min_max_logS_L1_sigm_scaled_nocomp_float_64_20231219_17h_ep50_LR1e-04_bs64'
 # test
 nii_path = ['/Volumes/Maxtor/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz']
 xps_path = ['/Volumes/Maxtor/ML_TS/P2/xps_sub_min_mc.mat']
@@ -33,7 +33,7 @@ out_dir = 'Test_run_2'
 # params:
 device = ("cpu")
 loss_fn =  nn.L1Loss() # vs. nn.MSELoss()
-log_S = False
+log_S = True
 final_sigmoid = True
 #-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
@@ -46,7 +46,9 @@ ds_pred.expand_btens()
 ds_pred.thresh_neg_vals()
 ds_pred.mask_zero_vals()
 ds_pred.mask_nan_vals()
-# ds_pred.apply_masked_tensor()
+ds_pred.apply_masked_tensor()
+ds_pred.max_norm_input()
+# ds_pred.min_max_norm_input()
 # ds_pred.zscore_norm_input()
 output_shape = ds_pred.X.size()
 ds_pred.flatten_slice_dim()

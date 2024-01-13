@@ -143,7 +143,7 @@ class QTIp_Dataset(Dataset):
 
     #--------------------------------------------------------
     # brain-wise min-max normalization input signal:
-    def min_max_norm_labels(self):
+    def min_max_norm_input(self):
         nan = float ('nan')    # use nans to track masked values
 
         S_min = torch.amin(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True)
@@ -151,6 +151,16 @@ class QTIp_Dataset(Dataset):
 
         # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
         self.X = (self.X.to_tensor(nan) - S_min.to_tensor(nan)) / (S_max.to_tensor(nan) - S_min.to_tensor(nan))   # regular Tensors will broadcast
+
+    #--------------------------------------------------------
+    # brain-wise max normalization input signal:
+    def max_norm_input(self):
+        nan = float ('nan')    # use nans to track masked values
+
+        S_max = torch.amax(self.X, dim=tuple(range(1, len(self.X.size()))), keepdim = True)
+
+        # masked tensors currently do not broadcast for elementwise operations.. convert back and forth:
+        self.X = (self.X.to_tensor(nan)) / (S_max.to_tensor(nan))   # regular Tensors will broadcast
         
 
     def take_log_signal(self):
@@ -320,14 +330,24 @@ class QTIp_MLP(nn.Module):
             # return torch.cat((torch.unsqueeze(pred[:,0]*3000, dim=-1), pred[:,1:4]*100, (pred[:,4:7] - 0.5)*200,\
             #                 (pred[:,7:13])*100, (pred[:,13:] - 0.5)*200), dim = -1)
 
-            #hau mal den sigmoid direkt hier nur auf die entsprechenden Elemente...
+            # # abs vllt. besser als ReLU? nope..
+            # return torch.cat((torch.unsqueeze(torch.abs(pred[:,0]), dim=-1), (torch.abs(pred[:,1:4])), pred[:,4:7],\
+            #                 (torch.abs(pred[:,7:13])), pred[:,13:]), dim = -1)
+        
+            # #hau mal den sigmoid direkt hier nur auf die entsprechenden Elemente...
             sigm = nn.Sigmoid()
-            return torch.cat((torch.unsqueeze(sigm(pred[:,0])*1200, dim=-1), sigm(pred[:,1:4])*5, pred[:,4:7],\
+            return torch.cat((torch.unsqueeze((pred[:,0]), dim=-1), sigm(pred[:,1:4])*5, pred[:,4:7],\
                             (sigm(pred[:,7:13])), pred[:,13:]), dim = -1)
         
-            #hau mal den sigmoid direkt hier nur auf die entsprechenden Elemente...
-            # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
-            #                 (pred[:,7:13])*1e-4, (pred[:,13:] - 0.5)*1e-4), dim = -1)
+            # hau mal den sigmoid direkt hier nur auf die entsprechenden Elemente...
+            # return torch.cat((torch.unsqueeze(pred[:,0], dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
+            #                 (pred[:,7:13]), (pred[:,13:] - 0.5)), dim = -1)
+
+            # return torch.cat((torch.unsqueeze(pred[:,0], dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
+            #                 (pred[:,7:13]), (pred[:,13:] - 0.5)), dim = -1)
+        
+            # return torch.cat((torch.unsqueeze(pred[:,0]-0.5, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*5,\
+            #                 (pred[:,7:13])*4e-5, (pred[:,13:] - 0.5)*2e-5), dim = -1)
 
             # return torch.cat((torch.unsqueeze(pred[:,0]*1200, dim=-1), pred[:,1:4]*5, (pred[:,4:7] - 0.5)*10,\
             #                 (pred[:,7:13])*1e-9, (pred[:,13:] - 0.5)*2e-9), dim = -1)
