@@ -335,7 +335,7 @@ class QTI_Fit_Dataset():
             sio.savemat(os.path.join(out_pn, 'pSNR_' + identifier + '.mat'),\
             {'pSNR': data})
 
-    def compute_SSIM(self, save = False):
+    def compute_SSIM(self, kernel_size=11, save = False):
         # perhaps include option for slice vs. brain-wise
         # flatten along z and P dim
         # how does SSIM handle NaNs? better apply mask here
@@ -350,7 +350,7 @@ class QTI_Fit_Dataset():
         # else
         for invar_ind in range(len(self.invar_keys)):
             SSIMs.append(SSIM(data_pred[..., invar_ind], data_target[..., invar_ind],\
-                         reduction='none'))
+                         reduction='none', kernel_size=kernel_size))
                
         self.SSIM = torch.stack(SSIMs, dim=0)
         del SSIMs, data_pred, data_target
@@ -522,7 +522,7 @@ class QTI_Fit_Dataset():
     # Plotting and saving of figures:
     #-------------------------------------------------------------------------------------
     # box- and bar plots for nRMSE
-    def nRMSE_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
+    def nRMSE_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = True):
         if fig is None and ax is None:
             fig = plt.figure(figsize =(7.5, 5.25))
             ax = fig.add_subplot(111)
@@ -594,7 +594,7 @@ class QTI_Fit_Dataset():
 
     #-------------------------------------------------------------------------------------
     # box- and bar plots for pSNR
-    def pSNR_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
+    def pSNR_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = True):
         if fig is None and ax is None:
             fig = plt.figure(figsize =(10, 7))
             ax = fig.add_subplot(111)
@@ -647,7 +647,7 @@ class QTI_Fit_Dataset():
     
     #-------------------------------------------------------------------------------------
     # box- and bar plots for SSIM
-    def SSIM_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = False):
+    def SSIM_boxplot(self, save = False, out_dir = None, fig = None, ax = None, annotate = True):
         if fig is None and ax is None:
             fig = plt.figure(figsize =(10, 7))
             ax = fig.add_subplot(111)
@@ -655,6 +655,8 @@ class QTI_Fit_Dataset():
             ax = fig.add_subplot(122)
         else:
             raise('Unexpected input of Matplotlib containers.')
+        if self.invar_keys == ['MD','FA', 'uFA', 'C_c', 'C_MD']:
+            ticklabels = [r'$\mathrm{MD}$',r'$\mathrm{FA}$', r'$\mathrm{\mu FA}$', r'$\mathrm{C_c}$', r'$\mathrm{C_{MD}}$']        
         #---------------------------------------------------------
         # different modes of averaging:
         if self.brain_wise:
@@ -662,16 +664,33 @@ class QTI_Fit_Dataset():
         elif self.slice_wise:
             title_str = 'Slice-wise SSIM'; identifier = 'SSIM_sw'
         if not self.voxel_wise:
-            bp = ax.boxplot(self.SSIM, patch_artist = True)
-            ax.set_xticklabels(self.invar_keys)
+            # bp = ax.boxplot(self.SSIM, patch_artist = True)
+            # ax.set_xticklabels(self.invar_keys)
         #---------------------------------------------------------
+            #---------------------------------------------------------
+            # plot customization:    
+            boxprops = dict(linestyle='-', linewidth=1, facecolor='steelblue', edgecolor='steelblue')
+            flierprops = dict(marker='o', markerfacecolor='none',
+                            markeredgecolor='steelblue', markersize=6) # markersize=12
+            capprops = dict(color='steelblue')
+            whiskerpros =  dict(color='steelblue')
+            medianprops = dict(linestyle='-', linewidth=.75, color='r')
+            meanpointprops = dict(marker='^', markeredgecolor='none',
+                                markerfacecolor='gold', markersize=6)
+            meanlineprops = dict(linestyle='-', linewidth=.75, color='gold')
+            #---------------------------------------------------------
+            bp = ax.boxplot(self.SSIM, patch_artist = True, showmeans=True, meanline=False,\
+                            boxprops=boxprops, flierprops=flierprops, medianprops=medianprops,\
+                            meanprops=meanpointprops, capprops=capprops, whiskerprops=whiskerpros)
+            ax.set_xticklabels(ticklabels)
+            ax.set_xlim(0.3,5.8)         
         # annotate median to boxplot, if desired:
             if annotate:
                 for line in bp['medians']:
                     # get position data for median line
                     x, y = line.get_xydata()[1] # top of median line
                     # overlay median value
-                    text(x+0.23, y, '%.1f' % y, fontsize = 7.0,
+                    text(x+0.23, y, '%.4f' % y, fontsize = 7.0,
                         horizontalalignment='right', verticalalignment='top') # draw above, right
         #---------------------------------------------------------
         # plot options:
