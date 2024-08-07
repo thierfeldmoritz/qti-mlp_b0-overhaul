@@ -38,7 +38,7 @@ matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
 
 def pSNR_comp_plot(pSNR_path_1, pSNR_path_2, invar_keys = ['MD','FA', 'uFA', 'C_c', 'C_MD'], out_dir = None, fig = None, ax = None, annotate = True, save=True, mean_vs_med=False):
     if fig is None and ax is None:
-        fig = plt.figure(figsize =(8.5, 5.25))
+        fig = plt.figure(figsize =(8.5, 4.75))
         ax = fig.add_subplot(111)
     elif ax is None and fig is not None:
         ax = fig.add_subplot(111)
@@ -94,7 +94,7 @@ def pSNR_comp_plot(pSNR_path_1, pSNR_path_2, invar_keys = ['MD','FA', 'uFA', 'C_
         ax.xaxis.set_ticks([0.75 + pos for pos in positions_1], ticklabels, )
         ax.xaxis.set_tick_params(length = 0)
         # ax.set_xlim(-1,19)
-        ax.set_ylim(15,45)
+        ax.set_ylim(17.5,40.5)
         legend = ax.legend([bp_1["boxes"][0], bp_2["boxes"][0], bp_1['medians'][0], bp_1['means'][0]], ['NLLS', 'MLP', 'median', 'mean'], loc='upper right', fontsize = MEDIUM_SIZE*.9, frameon = False)
         legend.legendHandles[-1].set_markersize(8)
         legend.legendHandles[-2].set_linewidth(1.5)
@@ -110,13 +110,13 @@ def pSNR_comp_plot(pSNR_path_1, pSNR_path_2, invar_keys = ['MD','FA', 'uFA', 'C_
                     x_med1, y_med1 = median_1.get_xydata()[1] # top of median line
                     y1 = line_1.get_xydata()[0,1] # bottom of cap line
                     # overlay median value
-                    text(x_med1+0.031, y1+.002, '%.2f' % y_med1, fontsize = MEDIUM_SIZE,
+                    text(x_med1+0.031, y1+1.2, '%.2f' % y_med1, fontsize = MEDIUM_SIZE,
                         horizontalalignment='right', verticalalignment='top') # draw above, right
                     # get position data for median line
                     x_med2, y_med2 = median_2.get_xydata()[1]
                     y2 = line_2.get_xydata()[0,1] # bottom of cap line
                     # overlay median value
-                    text(x_med2+0.031, y2+.002, '%.2f' % y_med2, fontsize = MEDIUM_SIZE,
+                    text(x_med2+0.031, y2+1.2, '%.2f' % y_med2, fontsize = MEDIUM_SIZE,
                         horizontalalignment='right', verticalalignment='top') # draw above, right      
             else:
                 mean_vs_med_str = '_mean'
@@ -125,15 +125,16 @@ def pSNR_comp_plot(pSNR_path_1, pSNR_path_2, invar_keys = ['MD','FA', 'uFA', 'C_
                     x_mean1, y_mean1 = mean_1.get_xydata()[0] # top of mean line
                     y1 = line_1.get_xydata()[0,1] # bottom of cap line
                     # overlay mean value
-                    text(x_mean1+0.6, y1+.002, '%.2f' % y_mean1, fontsize = MEDIUM_SIZE,
+                    text(x_mean1+0.6, y1+1.2, '%.2f' % y_mean1, fontsize = MEDIUM_SIZE,
                         horizontalalignment='right', verticalalignment='top') # draw above, right
                     # get position data for mean line
                     x_mean2, y_mean2 = mean_2.get_xydata()[0]
                     y2 = line_2.get_xydata()[0,1] # bottom of cap line
                     # overlay mean value
-                    text(x_mean2+0.6, y2+.002, '%.2f' % y_mean2, fontsize = MEDIUM_SIZE,
+                    text(x_mean2+0.6, y2+1.2, '%.2f' % y_mean2, fontsize = MEDIUM_SIZE,
                         horizontalalignment='right', verticalalignment='top') # draw above, right       
     else:
+        mean_vs_med_str = ''
         bar_1 = ax.bar(x=positions_1, height=pSNR_1[0], color='steelblue', label = 'NLLS')
         bar_2 = ax.bar(x=positions_2, height=pSNR_2[0], color='mediumaquamarine', label = 'MLP')
         if annotate:
@@ -141,12 +142,12 @@ def pSNR_comp_plot(pSNR_path_1, pSNR_path_2, invar_keys = ['MD','FA', 'uFA', 'C_
             ax.bar_label(bar_2, label_type='edge', fmt='%.2f')
         ax.xaxis.set_ticks([0.75 + pos for pos in positions_1], ticklabels)
         ax.xaxis.set_tick_params(length = 0)
-        ax.set_ylim(0,37)
+        ax.set_ylim(15,34)
         ax.legend(loc='upper right', fontsize = MEDIUM_SIZE*.9, frameon = False)
     #---------------------------------------------------------
     # plot options:
     # plt.title(title_str)
-    plt.ylabel('pSNR')
+    plt.ylabel('pSNR [dB]')
     #---------------------------------------------------------
     # save figure:                   
     if save:

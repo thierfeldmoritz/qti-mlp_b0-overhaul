@@ -234,7 +234,7 @@ mask_path = [\
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
 identifier = 'QTI_MLP_13P_ens_f_sub_naive_min_3'
 model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
-out_dir = 'ENSEMBLE_Prot_Vgl_sub_naive_min_3_pp'
+out_dir = 'NoBiasTest_sub_naive_min_3_pp'
 #--------------------------------------------------------
 learning_rate = 1e-4
 batch_size = 512
@@ -252,6 +252,8 @@ decay_const = 0.925
 sched_start = 14; sched_end = 74
 #--------------------------------------------------------
 layer_norm = False
+#--------------------------------------------------------
+bias = False
 #--------------------------------------------------------
 # adjust MLP type and preparations below!
 xps_path = None # must be None, when QTI_MLP is used
@@ -302,7 +304,7 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 # manual:
 ts_size = 3
 vs_size = 2
-ens_factor = 6 # len(nii_path)//(ts_size+vs_size)
+ens_factor = 1 # len(nii_path)//(ts_size+vs_size)
 #-------------------------------------------------------------------------------------
 
 if ts_size + vs_size >= len(nii_path):
@@ -379,7 +381,7 @@ for current_step in range(ens_factor):
   # create QTI_MLP instance
   n_scans = ds_train.X.size()[-1]; n_invars = ds_train.y.size()[-1]
 
-  mlp = QTI_MLP(n_scans, n_invars, layer_norm, final_sigmoid).to(device)
+  mlp = QTI_MLP(n_scans, n_invars, layer_norm, final_sigmoid, bias).to(device)
 
   # optimizer
   #--------------------------------------------------------
@@ -462,6 +464,8 @@ for current_step in range(ens_factor):
     model_path += '_outnorm'
   if layer_norm:
     model_path += '_lnorm'
+  if not bias:
+    model_path += '_nobias'
   if schedule:
     model_path += '_sched_{}'.format(int(100*decay_const))
 

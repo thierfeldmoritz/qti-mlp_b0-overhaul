@@ -65,6 +65,7 @@ model_path = [\
               '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/BENCHMARK_ABSTRACT/QTI_MLP_16P_bm_ABSTRACT_sub_min_case_m_ens_f18_ts_P18_vs_P1_20231029_14h_ep100_LR1e-03_bs512_outnorm_sched_92'
               ] 
 '''
+'''
 model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_naive_min_3_pp/QTI_MLP_13P_ens_f_sub_naive_min_3_ens_f6_ts_P1P10P2_vs_P11P3_20240112_12h_ep50_LR1e-04_bs512_outnorm',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_naive_min_3_pp/QTI_MLP_13P_ens_f_sub_naive_min_3_ens_f6_ts_P11P3P12_vs_P4P13_20240112_12h_ep50_LR1e-04_bs512_outnorm',\
@@ -73,6 +74,7 @@ model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_naive_min_3_pp/QTI_MLP_13P_ens_f_sub_naive_min_3_ens_f6_ts_P7P16P8_vs_P17P9_20240112_12h_ep50_LR1e-04_bs512_outnorm',\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_naive_min_3_pp/QTI_MLP_13P_ens_f_sub_naive_min_3_ens_f6_ts_P17P9P18_vs_P1P10_20240112_12h_ep50_LR1e-04_bs512_outnorm'
             ]#
+'''
 '''
 model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/ENSEMBLE_Prot_Vgl_sub_min_pp/QTI_MLP_14P_Prot_Vgl_sub_min_pp_ens_f3_ts_P1P10P2P11P3P12_vs_P4P13_20231017_20h_ep50_LR1e-04_bs512_outnorm',\
@@ -83,6 +85,9 @@ model_path = [\
             '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/Dropout_exp/QTI_MLP_14P_Dropout_exp_sub_min_pp_case_id_ens_f1_ts_P1P10P2_vs_P11P3_20231023_10h_ep150_LR1e-04_bs512_outnorm-'
             ]#
 '''
+model_path = [\
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/NoBiasTest_sub_naive_min_3_pp/QTI_MLP_13P_ens_f_sub_naive_min_3_bias_ens_f1_ts_P1P10P2_vs_P11P3_20240807_16h_ep50_LR1e-04_bs512_outnorm_nobias'
+            ]#
 
 #-------------------------------------------------------------------------------------
 # paths hard copy on HD
@@ -319,7 +324,7 @@ mask_path = [\
 #-------------------------------------------------------------------------------------
 # output paths:
 results_path = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/fit_results/QTI_MLP'
-out_dir = 'ENSEMBLE_Prot_Vgl_sub_naive_min_3_pp'
+out_dir = 'NoBiasTest_sub_naive_min_3_pp'
 #-------------------------------------------------------------------------------------
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
@@ -338,6 +343,8 @@ device = ("cpu")
 loss_fn = nn.MSELoss()
 #--------------------------------------------------------
 layer_norm = False
+#--------------------------------------------------------
+bias = False
 #--------------------------------------------------------
 # adjust MLP type and preparations below!
 xps_path = None # must be None, when QTI_MLP is used
@@ -393,7 +400,7 @@ vs_size = 1
 # manual:
 ts_size = 3
 vs_size = 2
-ens_factor = 6 # len(model_path)
+ens_factor = 1 # len(model_path)
 #-------------------------------------------------------------------------------------
 
 if ts_size > len(nii_path):
@@ -463,7 +470,7 @@ for current_step in range(ens_factor):
     #-------------------------------------------------------------------------------------
     # create QTI_MLP instance, load model:
     n_scans = ds_pred.X.size()[-1]; n_invars = len(invar_keys)
-    model = QTI_MLP(n_scans, n_invars, layer_norm, final_sigmoid)
+    model = QTI_MLP(n_scans, n_invars, layer_norm, final_sigmoid, bias)
     model.load_state_dict(torch.load(model_path[current_step]))
     model.to(device)
     model.eval()

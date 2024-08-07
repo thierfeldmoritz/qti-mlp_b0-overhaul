@@ -507,7 +507,7 @@ class QTI_MLP(nn.Module):
         # self.layers = nn.Sequential(nn.Linear(self.n_scans, 108), nn.ReLU(), nn.Linear(108, 216), nn.ReLU(), nn.Linear(216, 108), nn.ReLU(), nn.Linear(108, n_invars))
 '''
 class QTI_MLP(nn.Module):
-    def __init__(self, n_scans, n_invars, layer_norm = True, final_sigmoid = False):
+    def __init__(self, n_scans, n_invars, layer_norm = True, final_sigmoid = False, bias = True):
         super().__init__()
         #--------------------------------------------------------
         # no. of dw-signals/voxel as features = size of 1st layer
@@ -521,25 +521,28 @@ class QTI_MLP(nn.Module):
         #--------------------------------------------------------
         self.layer_norm = layer_norm
         #--------------------------------------------------------
+        # train w or w/o bias neuron
+        self.bias = bias
+        #--------------------------------------------------------
         self.layers = nn.Sequential()
         if self.layer_norm:
             self.layers.append(nn.LayerNorm(self.n_scans, elementwise_affine=False))
 
         linear_ReLU_stack = [
             # nn.Dropout(0.2),
-            nn.Linear(self.n_scans, 128),
+            nn.Linear(self.n_scans, 128, bias=bias),
             nn.ReLU(),
             # nn.Dropout(0.1),
-            nn.Linear(128, 256),
+            nn.Linear(128, 256, bias=bias),
             nn.ReLU(),
             # nn.Dropout(0.2),
-            nn.Linear(256, 128),
+            nn.Linear(256, 128, bias=bias),
             nn.ReLU(),
             # nn.Dropout(0.2),
-            nn.Linear(128, 32),
+            nn.Linear(128, 32, bias=bias),
             nn.ReLU(),
             # nn.Dropout(0.2),
-            nn.Linear(32, n_invars)
+            nn.Linear(32, n_invars, bias=bias)
             ]
         
         for layer in linear_ReLU_stack:

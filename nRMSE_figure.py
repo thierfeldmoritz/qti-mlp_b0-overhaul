@@ -38,7 +38,7 @@ matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
 
 def nRMSE_comp_plot(nRMSE_path_1, nRMSE_path_2, invar_keys = ['MD','FA', 'uFA', 'C_c', 'C_MD'], out_dir = None, fig = None, ax = None, annotate = True, save=True, mean_vs_med=False):
     if fig is None and ax is None:
-        fig = plt.figure(figsize =(8.5, 5.25))
+        fig = plt.figure(figsize =(8.5, 5))
         ax = fig.add_subplot(111)
     elif ax is None and fig is not None:
         ax = fig.add_subplot(111)
@@ -94,7 +94,7 @@ def nRMSE_comp_plot(nRMSE_path_1, nRMSE_path_2, invar_keys = ['MD','FA', 'uFA', 
         ax.xaxis.set_ticks([0.75 + pos for pos in positions_1], ticklabels, )
         ax.xaxis.set_tick_params(length = 0)
         ax.set_xlim(-1,19)
-        ax.set_ylim(-0.05,0.66)
+        ax.set_ylim(-0.03,0.65)
         legend = ax.legend([bp_1["boxes"][0], bp_2["boxes"][0], bp_1['medians'][0], bp_1['means'][0]], ['NLLS', 'MLP', 'median', 'mean'], loc='upper left', fontsize = MEDIUM_SIZE*.9, frameon = False)
         legend.legendHandles[-1].set_markersize(8)
         legend.legendHandles[-2].set_linewidth(1.5)
@@ -142,7 +142,7 @@ def nRMSE_comp_plot(nRMSE_path_1, nRMSE_path_2, invar_keys = ['MD','FA', 'uFA', 
             ax.bar_label(bar_2, label_type='edge', fmt='%.3f')
         ax.xaxis.set_ticks([0.75 + pos for pos in positions_1], ticklabels)
         ax.xaxis.set_tick_params(length = 0)
-        # ax.set_xlim(0.0,17)
+        ax.set_ylim(0.00,0.63)
         ax.legend(loc='upper left', fontsize = MEDIUM_SIZE*.9, frameon = False)
     #---------------------------------------------------------
     # plot options:

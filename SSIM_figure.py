@@ -38,7 +38,7 @@ matplotlib.rc('legend', markerscale=MEDIUM_SIZE)
 
 def SSIM_comp_plot(SSIM_path_1, SSIM_path_2, invar_keys = ['MD','FA', 'uFA', 'C_c', 'C_MD'], out_dir = None, fig = None, ax = None, annotate = True, save=True, mean_vs_med=False):
     if fig is None and ax is None:
-        fig = plt.figure(figsize =(8.5, 5.25))
+        fig = plt.figure(figsize =(8.5, 5))
         ax = fig.add_subplot(111)
     elif ax is None and fig is not None:
         ax = fig.add_subplot(111)
@@ -96,8 +96,8 @@ def SSIM_comp_plot(SSIM_path_1, SSIM_path_2, invar_keys = ['MD','FA', 'uFA', 'C_
         ax.xaxis.set_ticks([0.75 + pos for pos in positions_1], ticklabels, )
         ax.xaxis.set_tick_params(length = 0)
         ax.set_xlim(-1,19)
-        ax.set_ylim(0.895,1)
-        legend = ax.legend([bp_1["boxes"][0], bp_2["boxes"][0], bp_1['medians'][0], bp_1['means'][0]], ['NLLS', 'MLP', 'median', 'mean'], loc='upper right', fontsize = MEDIUM_SIZE*.9, frameon = False)
+        ax.set_ylim(0.8975,1)
+        legend = ax.legend([bp_1["boxes"][0], bp_2["boxes"][0], bp_1['medians'][0], bp_1['means'][0]], ['NLLS', 'MLP', 'median', 'mean'], loc='lower left', fontsize = MEDIUM_SIZE*.9, frameon = False)
         legend.legendHandles[-1].set_markersize(8)
         legend.legendHandles[-2].set_linewidth(1.5)
     #---------------------------------------------------------
