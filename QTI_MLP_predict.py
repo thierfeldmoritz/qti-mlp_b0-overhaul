@@ -86,9 +86,10 @@ model_path = [\
             ]#
 '''
 model_path = [\
-            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/NoBiasTest_sub_naive_min_3_pp/QTI_MLP_13P_ens_f_sub_naive_min_3_bias_ens_f1_ts_P1P10P2_vs_P11P3_20240807_16h_ep50_LR1e-04_bs512_outnorm_nobias'
+            '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP/NoBiasTest_sub_min/QTI_MLP_13P_sub_min_ens_f1_ts_P1P10P2_vs_P11P3_20240808_11h_ep50_LR1e-04_bs512_outnorm_nobias'
             ]#
 
+'''
 #-------------------------------------------------------------------------------------
 # paths hard copy on HD
 nii_path = [\
@@ -153,6 +154,7 @@ mask_path = [\
              '/Volumes/Maxtor/ML_TS/P18/manual_mask.nii.gz'
              ]#
 #-------------------------------------------------------------------------------------
+'''
 # paths test (original order of 11P5 exp, with ts, vs, trs):
 '''
 nii_path = [\
@@ -319,6 +321,18 @@ mask_path = [\
 # nii_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/min_wb/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
 # mask_path = ['/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/min_wb/manual_mask.nii.gz']
 # scalar_invars_path = '/Volumes/Maxtor/#Uni/Master_Ph/MA/ML_TS/P20/min_wb/qtip_high_res_pipe_2/dps3.mat'
+# patient 3:
+#--------------------------------------------------------
+nii_path = ['/Volumes/Maxtor/ML_TS/Pt_3/native/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
+mask_path = ['/Volumes/Maxtor/ML_TS/Pt_3/native/manual_mask_t.nii.gz']
+scalar_invars_path = ['/Volumes/Maxtor/ML_TS/Pt_3/native/qtip_pipe_2/dps3.mat']
+# patient 2:
+#--------------------------------------------------------
+# nii_path = ['/Volumes/Maxtor/ML_TS/Pt_2/native/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
+# mask_path = ['/Volumes/Maxtor/ML_TS/Pt_2/native/manual_mask_t.nii.gz']
+nii_path = ['/Volumes/Maxtor/ML_TS/Pt_2/high_res/og_NII_dn_db_dg_tp_mc_b0_avg_reord.nii.gz']
+mask_path = ['/Volumes/Maxtor/ML_TS/Pt_2/high_res/manual_mask_t.nii.gz']
+# scalar_invars_path = ['/Volumes/Maxtor/ML_TS/Pt_2/native/qtip_pipe_2/dps3.mat']
 #--------------------------------------------------------
 #-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
@@ -398,8 +412,8 @@ vs_size = 1
 '''
 #-------------------------------------------------------------------------------------
 # manual:
-ts_size = 3
-vs_size = 2
+ts_size = 1
+vs_size = 0
 ens_factor = 1 # len(model_path)
 #-------------------------------------------------------------------------------------
 
