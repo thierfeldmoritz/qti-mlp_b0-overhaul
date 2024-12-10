@@ -166,9 +166,9 @@ mask_path = [\
 '''
 #-------------------------------------------------------------------------------------
 # paths hard copy on HD
-
+'''
 nii_path = [\
-i            '/Volumes/Maxtor/ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
             '/Volumes/Maxtor/ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
             '/Volumes/Maxtor/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
             '/Volumes/Maxtor/ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
@@ -228,17 +228,81 @@ mask_path = [\
              '/Volumes/Maxtor/ML_TS/P9/manual_mask.nii.gz',\
              '/Volumes/Maxtor/ML_TS/P18/manual_mask.nii.gz'
              ]#
+'''
+#-------------------------------------------------------------------------------------
+# XYZ fit GT on local HD
 
+nii_path = [\
+            '/Volumes/Maxtor/ML_TS/P1/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P10/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P2/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P11/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P3/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P12/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P4/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P13/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P5/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P14/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P6/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P15/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P7/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P16/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P8/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P17/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P9/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz',\
+            '/Volumes/Maxtor/ML_TS/P18/og_NII_sub_min_dn_db_dg_tp_mc_b0_avg.nii.gz'
+            ]#
+
+scalar_invars_path = [\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P1/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P10/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P2/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P11/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P3/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P12/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P4/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P13/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P5/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P14/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P6/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P15/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P7/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P16/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P8/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P17/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P9/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P18/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat'
+             ]#
+mask_path = [\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P1/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P10/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P2/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P11/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P3/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P12/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P4/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P13/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P5/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P14/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P6/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P15/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P7/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P16/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P8/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P17/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P9/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P18/manual_mask.nii.gz'
+             ]#
 
 # hyperparams:
 invar_keys = ['MD', 'FA', 'uFA', 'C_c', 'C_MD'] #'s0', 'MD', 'FA', 'uFA', 'C_c', 'C_MD', 'C_M', 'C_mu', 'MKa', 'MKi']
-identifier = 'QTI_MLP_13P_sub_min'
-model_dir = '/Users/olivergoedicke/Documents/Uni/Master_Ph/MA/Results/models/QTI_MLP'
-out_dir = 'NoBiasTest_sub_min'
+identifier = 'QTI_MLP_16P_sub_min'
+model_dir = '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP'
+out_dir = 'Paper_Base_Run'
 #--------------------------------------------------------
-learning_rate = 1e-4
+learning_rate = 1e-3
 batch_size = 512
-epochs = 50
+epochs = 100
 #--------------------------------------------------------
 final_sigmoid = False
 zscore_output = True
@@ -247,13 +311,13 @@ if zscore_output:
 else:
     norm_keys = ['None']
 #--------------------------------------------------------
-schedule = False
+schedule = True
 decay_const = 0.925
 sched_start = 14; sched_end = 74
 #--------------------------------------------------------
 layer_norm = False
 #--------------------------------------------------------
-bias = False
+bias = True
 #--------------------------------------------------------
 # adjust MLP type and preparations below!
 xps_path = None # must be None, when QTI_MLP is used
@@ -302,9 +366,9 @@ slice_ind = [[2, 21] for _ in range(len(nii_path))]
 
 #-------------------------------------------------------------------------------------
 # manual:
-ts_size = 3
-vs_size = 2
-ens_factor = 1 # len(nii_path)//(ts_size+vs_size)
+ts_size = 1
+vs_size = 1
+ens_factor = 18 # len(nii_path)//(ts_size+vs_size)
 #-------------------------------------------------------------------------------------
 
 if ts_size + vs_size >= len(nii_path):

@@ -772,6 +772,51 @@ def read_mask_nii(file_path):
         raise Exception("file_path argument has to be of type list.")
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
 
+# Define the Function
+def plot_image_matrix(list1, list2, list3, row_labels, col_labels, save_path=None):
+    """
+    Plots images from three lists in a matrix, each list gets its own row and every entry is a column.
+    
+    Parameters:
+    - list1, list2, list3 (list of str): Lists of paths to the images.
+    - row_labels (list of str): Labels for the rows.
+    - col_labels (list of str): Labels for the columns.
+    - save_path (str, optional): Path to save the resulting plot.
+    """
+    # Combine the lists into a single list of lists
+    image_lists = [list1, list2, list3]
+    
+    # Create the figure with tighter grid spacing
+    plt.style.use("dark_background")
+    fig, axes = plt.subplots(len(image_lists), len(list1), figsize=(2.5 * len(list1), 2.5 * len(image_lists)),
+                             gridspec_kw={"wspace": 0.02, "hspace": 0.02})  # Tighter spacing
+
+    font_size = 14
+
+    for row_idx, image_list in enumerate(image_lists):
+        for col_idx, image_path in enumerate(image_list):
+            # Load the image
+            img = nib.load(image_path).get_fdata()
+            
+            # Plot the image
+            ax = axes[row_idx, col_idx]
+            ax.imshow(img[:, :, img.shape[2] // 2], cmap='gray')  # Display the middle slice
+            ax.axis('off')
+            
+            # Add row labels
+            if col_idx == 0:
+                ax.set_ylabel(row_labels[row_idx], fontsize=font_size)
+            
+            # Add column labels
+            if row_idx == 0:
+                ax.set_title(col_labels[col_idx], fontsize=font_size)
+
+    # Save the plot if save_path is provided
+    if save_path:
+        plt.savefig(save_path, bbox_inches='tight')
+    
+    plt.show()
+
 
 #-------------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------------
