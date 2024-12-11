@@ -773,34 +773,55 @@ def read_mask_nii(file_path):
     return torch.permute(torch.from_numpy(data), (0, 3, 1, 2))
 
 # Define the Function
-def plot_image_matrix(list1, list2, list3, row_labels, col_labels, save_path=None):
+def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT', 'MLP-GT'] ,
+                       col_labels=[r'$\mathrm{MD}$',r'$\mathrm{FA}$', r'$\mathrm{\mu FA}$', r'$\mathrm{C_c}$', r'$\mathrm{C_{MD}}$'] , 
+                       slice_ind=None, cmap='gray', vmax=None, vmin=None, save_path=None, cmap_diff=cmr.iceburn, vmax_diff=0.3, vmin_diff=-0.3):
     """
-    Plots images from three lists in a matrix, each list gets its own row and every entry is a column.
+    Plots images from a list of lists in a matrix, each sublist gets its own row and every entry is a column.
     
     Parameters:
-    - list1, list2, list3 (list of str): Lists of paths to the images.
+    - image_lists (list of list of str): List of lists of paths to the images.
     - row_labels (list of str): Labels for the rows.
     - col_labels (list of str): Labels for the columns.
+    - slice_ind (int, optional): Index of the slice to display.
+    - cmap (str, optional): Colormap to use for displaying the images.
+    - vmax (list of float, optional): List of maximum values for colormap scaling.
+    - vmin (list of float, optional): List of minimum values for colormap scaling.
     - save_path (str, optional): Path to save the resulting plot.
+    - cmap_diff (str, optional): Colormap to use for displaying the difference images.
+    - vmax_diff (float, optional): Maximum value for colormap scaling of difference images.
+    - vmin_diff (float, optional): Minimum value for colormap scaling of difference images.
     """
-    # Combine the lists into a single list of lists
-    image_lists = [list1, list2, list3]
+    # Determine the number of rows and columns
+    num_rows = len(image_lists)
+    num_cols = len(image_lists[0]) if num_rows > 0 else 0
+    
+    # Check if the number of rows is 3
+    if num_rows != 3:
+        raise ValueError("The number of rows must be 3.")
+    
+    # Check if vmax and vmin are lists of the correct length
+    if vmax is not None and len(vmax) != num_cols:
+        raise ValueError("vmax must be a list with the same length as the number of columns.")
+    if vmin is not None and len(vmin) != num_cols:
+        raise ValueError("vmin must be a list with the same length as the number of columns.")
     
     # Create the figure with tighter grid spacing
     plt.style.use("dark_background")
-    fig, axes = plt.subplots(len(image_lists), len(list1), figsize=(2.5 * len(list1), 2.5 * len(image_lists)),
-                             gridspec_kw={"wspace": 0.02, "hspace": 0.02})  # Tighter spacing
+    fig, axes = plt.subplots(num_rows + 2, num_cols, figsize=(1.5 * num_cols, 2.5 * num_rows),
+                             gridspec_kw={"wspace": -0.2, "hspace": -0.1})  # Negative spacing for overlap
 
     font_size = 14
 
     for row_idx, image_list in enumerate(image_lists):
         for col_idx, image_path in enumerate(image_list):
             # Load the image
-            img = nib.load(image_path).get_fdata()
-            
+            img = np.flip(np.transpose(nib.load(image_path).get_fdata(), (1, 0, 2)), axis=0)
             # Plot the image
             ax = axes[row_idx, col_idx]
-            ax.imshow(img[:, :, img.shape[2] // 2], cmap='gray')  # Display the middle slice
+            if slice_ind is None:
+                slice_ind = img.shape[2] // 2  # Default to the middle slice if not provided
+            ax.imshow(img[:, :, slice_ind], cmap=cmap, vmax=vmax[col_idx] if vmax else None, vmin=vmin[col_idx] if vmin else None)  # Display the specified slice with colormap and windowing
             ax.axis('off')
             
             # Add row labels
@@ -810,6 +831,32 @@ def plot_image_matrix(list1, list2, list3, row_labels, col_labels, save_path=Non
             # Add column labels
             if row_idx == 0:
                 ax.set_title(col_labels[col_idx], fontsize=font_size)
+
+    # Compute and plot differences
+    for col_idx in range(num_cols):
+        # Load images for row 1, row 2, and row 3
+        img_row1 = nib.load(image_lists[0][col_idx]).get_fdata()
+        img_row2 = nib.load(image_lists[1][col_idx]).get_fdata()
+        img_row3 = nib.load(image_lists[2][col_idx]).get_fdata()
+        img_row1 = np.flip(np.transpose(img_row1, (1, 0, 2)), axis=0)
+        img_row2 = np.flip(np.transpose(img_row2, (1, 0, 2)), axis=0)
+        img_row3 = np.flip(np.transpose(img_row3, (1, 0, 2)), axis=0)
+        # Compute differences
+        diff_row2_row1 = img_row2 - img_row1
+        diff_row3_row1 = img_row3 - img_row1
+        
+        # Plot differences
+        ax_diff_row2_row1 = axes[num_rows, col_idx]
+        ax_diff_row2_row1.imshow(diff_row2_row1[:, :, slice_ind], cmap=cmap_diff, vmax=vmax_diff, vmin=vmin_diff)
+        ax_diff_row2_row1.axis('off')
+        if col_idx == 0:
+            ax_diff_row2_row1.set_ylabel('Diff (Row 2 - Row 1)', fontsize=font_size)
+        
+        ax_diff_row3_row1 = axes[num_rows + 1, col_idx]
+        ax_diff_row3_row1.imshow(diff_row3_row1[:, :, slice_ind], cmap=cmap_diff, vmax=vmax_diff, vmin=vmin_diff)
+        ax_diff_row3_row1.axis('off')
+        if col_idx == 0:
+            ax_diff_row3_row1.set_ylabel('Diff (Row 3 - Row 1)', fontsize=font_size)
 
     # Save the plot if save_path is provided
     if save_path:
