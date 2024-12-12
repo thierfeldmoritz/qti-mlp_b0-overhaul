@@ -776,7 +776,8 @@ def read_mask_nii(file_path):
 # Define the Function
 def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT', 'MLP-GT'] ,
                        col_labels=[r'$\mathrm{MD}$',r'$\mathrm{FA}$', r'$\mathrm{\mu FA}$', r'$\mathrm{C_c}$', r'$\mathrm{C_{MD}}$'] , identifier = 'Native',
-                       slice_ind=None, cmap='gray', vmax=None, vmin=None, save_path=None, cmap_diff=cmr.iceburn, vmax_diff=0.3, vmin_diff=-0.3):
+                       slice_ind=None, cmap='gray', vmax=None, vmin=None, save_path=None, cmap_diff=cmr.iceburn, vmax_diff=0.3, vmin_diff=-0.3,
+                       plot_diff = True, wspace = -0.225, hspace = 0.025):
     """
     Plots images from a list of lists in a matrix, each sublist gets its own row and every entry is a column.
     
@@ -797,9 +798,9 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
     num_rows = len(image_lists)
     num_cols = len(image_lists[0]) if num_rows > 0 else 0
     
-    # Check if the number of rows is 3
-    if num_rows != 3:
-        raise ValueError("The number of rows must be 3.")
+    # # Check if the number of rows is 3
+    # if num_rows != 3:
+    #     raise ValueError("The number of rows must be 3.")
     
     # Check if vmax and vmin are lists of the correct length
     if vmax is not None and len(vmax) != num_cols:
@@ -809,8 +810,12 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
     
     # Create the figure with tighter grid spacing
     plt.style.use("dark_background")
-    fig, axes = plt.subplots(num_rows + 2, num_cols, figsize=(1.85 * num_cols, 3.0 * num_rows),
-                             gridspec_kw={"wspace": -0.225, "hspace": 0.025})  # Negative spacing for overlap
+    if plot_diff:
+        fig, axes = plt.subplots(num_rows + 2, num_cols, figsize=(1.85 * num_cols, 3.0 * num_rows),
+                 gridspec_kw={"wspace": wspace, "hspace": hspace})  # Negative spacing for overlap
+    else:
+        fig, axes = plt.subplots(num_rows, num_cols, figsize=(1.85 * num_cols, 3.0 * num_rows),
+                                 gridspec_kw={"wspace": wspace, "hspace": hspace})  # Negative spacing for overlap
 
     font_size = 14
 
@@ -844,31 +849,32 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
         #     # Add the colorbar
         #     fig.colorbar(lines, cax=cbar_ax, orientation='horizontal')
 
-    # Compute and plot differences
-    for col_idx in range(num_cols):
-        # Load images for row 1, row 2, and row 3
-        img_row1 = nib.load(image_lists[0][col_idx]).get_fdata()
-        img_row2 = nib.load(image_lists[1][col_idx]).get_fdata()
-        img_row3 = nib.load(image_lists[2][col_idx]).get_fdata()
-        img_row1 = np.flip(np.transpose(img_row1, (1, 0, 2)), axis=0)
-        img_row2 = np.flip(np.transpose(img_row2, (1, 0, 2)), axis=0)
-        img_row3 = np.flip(np.transpose(img_row3, (1, 0, 2)), axis=0)
-        # Compute differences
-        diff_row2_row1 = img_row2 - img_row1
-        diff_row3_row1 = img_row3 - img_row1
-        
-        # Plot differences
-        ax_diff_row2_row1 = axes[num_rows, col_idx]
-        ax_diff_row2_row1.imshow(diff_row2_row1[:, :, slice_ind], cmap=cmap_diff, vmax=vmax_diff, vmin=vmin_diff)
-        ax_diff_row2_row1.axis('off')
-        # if col_idx == 0:
-        #     ax_diff_row2_row1.set_ylabel('Diff (Row 2 - Row 1)', fontsize=font_size)
-        
-        ax_diff_row3_row1 = axes[num_rows + 1, col_idx]
-        ax_diff_row3_row1.imshow(diff_row3_row1[:, :, slice_ind], cmap=cmap_diff, vmax=vmax_diff, vmin=vmin_diff)
-        ax_diff_row3_row1.axis('off')
-        # if col_idx == 0:
-        #     ax_diff_row3_row1.set_ylabel('Diff (Row 3 - Row 1)', fontsize=font_size)
+    if plot_diff:
+        # Compute and plot differences
+        for col_idx in range(num_cols):
+            # Load images for row 1, row 2, and row 3
+            img_row1 = nib.load(image_lists[0][col_idx]).get_fdata()
+            img_row2 = nib.load(image_lists[1][col_idx]).get_fdata()
+            img_row3 = nib.load(image_lists[2][col_idx]).get_fdata()
+            img_row1 = np.flip(np.transpose(img_row1, (1, 0, 2)), axis=0)
+            img_row2 = np.flip(np.transpose(img_row2, (1, 0, 2)), axis=0)
+            img_row3 = np.flip(np.transpose(img_row3, (1, 0, 2)), axis=0)
+            # Compute differences
+            diff_row2_row1 = img_row2 - img_row1
+            diff_row3_row1 = img_row3 - img_row1
+            
+            # Plot differences
+            ax_diff_row2_row1 = axes[num_rows, col_idx]
+            ax_diff_row2_row1.imshow(diff_row2_row1[:, :, slice_ind], cmap=cmap_diff, vmax=vmax_diff, vmin=vmin_diff)
+            ax_diff_row2_row1.axis('off')
+            # if col_idx == 0:
+            #     ax_diff_row2_row1.set_ylabel('Diff (Row 2 - Row 1)', fontsize=font_size)
+            
+            ax_diff_row3_row1 = axes[num_rows + 1, col_idx]
+            ax_diff_row3_row1.imshow(diff_row3_row1[:, :, slice_ind], cmap=cmap_diff, vmax=vmax_diff, vmin=vmin_diff)
+            ax_diff_row3_row1.axis('off')
+            # if col_idx == 0:
+            #     ax_diff_row3_row1.set_ylabel('Diff (Row 3 - Row 1)', fontsize=font_size)
 
     # Add row labels
     for i, label in enumerate(row_labels):
