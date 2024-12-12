@@ -18,6 +18,7 @@ import matplotlib
 from matplotlib.widgets import Slider
 from matplotlib.pyplot import text
 import cmasher as cmr
+from mpl_toolkits.axes_grid1 import make_axes_locatable
 # plt.rcParams["font.family"] = "Calibri"
 
 #-------------------------------------------------------------------------------------
@@ -825,7 +826,9 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
             ax.axis('off')
             
             # if row_idx == num_rows - 1:
-            #     cbar = fig.colorbar(lines, ax=ax, orientation='horizontal', pad=0.05)
+            #     divider = make_axes_locatable(ax)
+            #     cax = divider.append_axes("bottom", size="5%", pad=0.1)
+            #     cbar = fig.colorbar(lines, cax=cax, orientation='horizontal')
             #     cbar.ax.tick_params(labelsize=font_size)
             # Add column labels
             if row_idx == 0:
@@ -833,6 +836,13 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
 
             # if col_idx == 0:
             #     ax.set_ylabel(row_labels[row_idx], fontsize=font_size)
+
+            # Add colorbars
+        # for col_idx in range(num_cols):
+        #     # Create a new axis for the colorbar
+        #     cbar_ax = fig.add_axes([0.05 + col_idx * 0.185, 0.05, 0.015, 0.02])
+        #     # Add the colorbar
+        #     fig.colorbar(lines, cax=cbar_ax, orientation='horizontal')
 
     # Compute and plot differences
     for col_idx in range(num_cols):
@@ -872,7 +882,7 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
         if not os.path.exists(save_path):
             makedirs(save_path)
         out_pn = os.path.join(save_path, "matrix_plot_" + identifier)
-        plt.savefig(out_pn + '.pdf', format='pdf', dpi=1200, bbox_inches='tight',transparent=True, pad_inches=0)
+        plt.savefig(out_pn + '.pdf', format='pdf', dpi=1200, bbox_inches='tight',pad_inches=0)
     
     plt.show()
 
