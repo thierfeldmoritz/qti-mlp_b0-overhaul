@@ -1,0 +1,86 @@
+model_path = [\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P1_vs_P10_20241203_13h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P10_vs_P2_20241203_13h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P2_vs_P11_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P11_vs_P3_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P3_vs_P12_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P12_vs_P4_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P13_vs_P5_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P5_vs_P14_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P4_vs_P13_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P14_vs_P6_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P6_vs_P15_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P15_vs_P7_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P7_vs_P16_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P16_vs_P8_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P8_vs_P17_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P17_vs_P9_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P9_vs_P18_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/models/QTI_MLP/Paper_Base_Run/QTI_MLP_16P_sub_min_ens_f18_ts_P18_vs_P1_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92
+            '
+            ]#
+
+
+            #-------------------------------------------------------------------------------------
+# paths MLP ENSEMBLE_Paper_Base_Run f=18, b=0 incl., XYZ, real
+out_dir='P_eval_ENSEMBLE_f6_Prot_Vgl_sub_naive_min_3_pp'
+pred_path = [\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P1/QTI_MLP_16P_sub_min_ens_f18_ts_P1_vs_P10_20241203_13h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P10/QTI_MLP_16P_sub_min_ens_f18_ts_P10_vs_P2_20241203_13h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P2/QTI_MLP_16P_sub_min_ens_f18_ts_P2_vs_P11_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P11/QTI_MLP_16P_sub_min_ens_f18_ts_P11_vs_P3_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P3/QTI_MLP_16P_sub_min_ens_f18_ts_P3_vs_P12_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P12/QTI_MLP_16P_sub_min_ens_f18_ts_P12_vs_P4_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P4/QTI_MLP_16P_sub_min_ens_f18_ts_P13_vs_P5_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P13/QTI_MLP_16P_sub_min_ens_f18_ts_P5_vs_P14_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P5/QTI_MLP_16P_sub_min_ens_f18_ts_P4_vs_P13_20241203_14h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P14/QTI_MLP_16P_sub_min_ens_f18_ts_P14_vs_P6_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P6/QTI_MLP_16P_sub_min_ens_f18_ts_P6_vs_P15_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P15/QTI_MLP_16P_sub_min_ens_f18_ts_P15_vs_P7_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P7/QTI_MLP_16P_sub_min_ens_f18_ts_P7_vs_P16_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P16/QTI_MLP_16P_sub_min_ens_f18_ts_P16_vs_P8_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P8/QTI_MLP_16P_sub_min_ens_f18_ts_P8_vs_P17_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P17/QTI_MLP_16P_sub_min_ens_f18_ts_P17_vs_P9_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P9/QTI_MLP_16P_sub_min_ens_f18_ts_P9_vs_P18_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat',\
+            '/Users/olivergoedicke/Documents/Uni/PhD/Results/QTI_ML/fit_results/QTI_MLP/Paper_Base_Run/P18/QTI_MLP_16P_sub_min_ens_f18_ts_P18_vs_P1_20241203_15h_ep100_LR1e-03_bs512_outnorm_sched_92_dps_pred.mat'
+            ]
+target_path = [\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P1/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P10/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P2/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P11/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P3/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P12/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P4/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P13/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P5/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P14/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P6/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P15/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P7/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P16/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P8/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P17/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P9/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P18/qtip_pipe_2_XYZ/dps3_GT_nan_clmpd.mat'
+             ]#
+mask_path = [\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P1/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P10/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P2/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P11/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P3/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P12/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P4/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P13/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P5/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P14/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P6/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P15/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P7/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P16/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P8/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P17/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P9/manual_mask.nii.gz',\
+             '/Users/olivergoedicke/Documents/Uni/PhD/MA_ML_TS/qti-preprocess/P18/manual_mask.nii.gz'
+             ]#

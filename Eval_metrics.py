@@ -774,7 +774,7 @@ def read_mask_nii(file_path):
 
 # Define the Function
 def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT', 'MLP-GT'] ,
-                       col_labels=[r'$\mathrm{MD}$',r'$\mathrm{FA}$', r'$\mathrm{\mu FA}$', r'$\mathrm{C_c}$', r'$\mathrm{C_{MD}}$'] , 
+                       col_labels=[r'$\mathrm{MD}$',r'$\mathrm{FA}$', r'$\mathrm{\mu FA}$', r'$\mathrm{C_c}$', r'$\mathrm{C_{MD}}$'] , identifier = 'Native',
                        slice_ind=None, cmap='gray', vmax=None, vmin=None, save_path=None, cmap_diff=cmr.iceburn, vmax_diff=0.3, vmin_diff=-0.3):
     """
     Plots images from a list of lists in a matrix, each sublist gets its own row and every entry is a column.
@@ -808,8 +808,8 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
     
     # Create the figure with tighter grid spacing
     plt.style.use("dark_background")
-    fig, axes = plt.subplots(num_rows + 2, num_cols, figsize=(1.5 * num_cols, 2.5 * num_rows),
-                             gridspec_kw={"wspace": -0.2, "hspace": -0.1})  # Negative spacing for overlap
+    fig, axes = plt.subplots(num_rows + 2, num_cols, figsize=(1.85 * num_cols, 3.0 * num_rows),
+                             gridspec_kw={"wspace": -0.225, "hspace": 0.025})  # Negative spacing for overlap
 
     font_size = 14
 
@@ -821,16 +821,18 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
             ax = axes[row_idx, col_idx]
             if slice_ind is None:
                 slice_ind = img.shape[2] // 2  # Default to the middle slice if not provided
-            ax.imshow(img[:, :, slice_ind], cmap=cmap, vmax=vmax[col_idx] if vmax else None, vmin=vmin[col_idx] if vmin else None)  # Display the specified slice with colormap and windowing
+            lines = ax.imshow(img[:, :, slice_ind], cmap=cmap, vmax=vmax[col_idx] if vmax else None, vmin=vmin[col_idx] if vmin else None)  # Display the specified slice with colormap and windowing
             ax.axis('off')
             
-            # Add row labels
-            if col_idx == 0:
-                ax.set_ylabel(row_labels[row_idx], fontsize=font_size)
-            
+            # if row_idx == num_rows - 1:
+            #     cbar = fig.colorbar(lines, ax=ax, orientation='horizontal', pad=0.05)
+            #     cbar.ax.tick_params(labelsize=font_size)
             # Add column labels
             if row_idx == 0:
-                ax.set_title(col_labels[col_idx], fontsize=font_size)
+                ax.set_title(col_labels[col_idx], fontsize=font_size, color="white")
+
+            # if col_idx == 0:
+            #     ax.set_ylabel(row_labels[row_idx], fontsize=font_size)
 
     # Compute and plot differences
     for col_idx in range(num_cols):
@@ -849,18 +851,28 @@ def plot_image_matrix(image_lists, row_labels = ['GT', 'NLLS', 'MLP', 'NLLS-GT',
         ax_diff_row2_row1 = axes[num_rows, col_idx]
         ax_diff_row2_row1.imshow(diff_row2_row1[:, :, slice_ind], cmap=cmap_diff, vmax=vmax_diff, vmin=vmin_diff)
         ax_diff_row2_row1.axis('off')
-        if col_idx == 0:
-            ax_diff_row2_row1.set_ylabel('Diff (Row 2 - Row 1)', fontsize=font_size)
+        # if col_idx == 0:
+        #     ax_diff_row2_row1.set_ylabel('Diff (Row 2 - Row 1)', fontsize=font_size)
         
         ax_diff_row3_row1 = axes[num_rows + 1, col_idx]
         ax_diff_row3_row1.imshow(diff_row3_row1[:, :, slice_ind], cmap=cmap_diff, vmax=vmax_diff, vmin=vmin_diff)
         ax_diff_row3_row1.axis('off')
-        if col_idx == 0:
-            ax_diff_row3_row1.set_ylabel('Diff (Row 3 - Row 1)', fontsize=font_size)
+        # if col_idx == 0:
+        #     ax_diff_row3_row1.set_ylabel('Diff (Row 3 - Row 1)', fontsize=font_size)
+
+    # Add row labels
+    for i, label in enumerate(row_labels):
+        axes[i, 0].text(
+            -0.3, 0.5, label, va="center", ha="center", rotation=90,
+            fontsize=font_size, color="white", transform=axes[i, 0].transAxes
+        )
 
     # Save the plot if save_path is provided
     if save_path:
-        plt.savefig(save_path, bbox_inches='tight')
+        if not os.path.exists(save_path):
+            makedirs(save_path)
+        out_pn = os.path.join(save_path, "matrix_plot_" + identifier)
+        plt.savefig(out_pn + '.pdf', format='pdf', dpi=1200, bbox_inches='tight',transparent=True, pad_inches=0)
     
     plt.show()
 

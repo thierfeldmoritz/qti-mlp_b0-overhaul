@@ -1,0 +1,5 @@
+MLP training completed in 8 minutes, with inference times of 0.14 seconds for one brain compared to 17 minutes for NLLS fitting (Apple M1 Pro 10‑Core CPU).
+ 
+Output produced by the MLP shows little deterioration in visual quality when compared to the GT in Fig. 2. Difference maps are consistent with perceived higher deviations and noise present in the NLLS maps. Quantitatively, nRMSEs of the MLP predictions are consequently lower than those of the NLLS output (Fig. 3 (a)).
+
+Results for the high-resolution acquisition in Fig. 4 show a similar pattern, with overall larger deviations for both estimators and increased perceived noise, which is present in GT maps as well. While notably higher, nRMSEs in Fig. 3 (b) still indicate superior performance of the MLP.
