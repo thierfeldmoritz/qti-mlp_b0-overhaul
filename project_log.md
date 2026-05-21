@@ -295,3 +295,11 @@
 - Files changed: `project_log.md` lines 287-293.
 - What was checked: Each corrected MC-on-PP case has five prediction NIfTIs and `dps_pred.mat`; the corrected report asset folder contains 25 PNG panels; sub-147 reorder report shows b0 averaging from source indices `0,16,39`; report entry point is `E:\projects\ir-qti\results\qti-mlp\reports\full_gt_mc_b0_ensemble_ppinput_vs_qtiplus_pipe8_patients_20260521\index.html`.
 - Next steps or risks: The earlier `mlp_full_gt_mc_b0_ensemble_with_xps` raw-input outputs remain on disk for traceability but should not be used for the intended PP-input patient comparison.
+
+## 2026-05-21 11:27 +02:00 - Add explicit first-run MLP-only target comparisons
+
+- Goal: Clarify and repeat the first-run MLP-only evaluation against both candidate QTI+ targets: full pipe-8 and sub-min-PP pipe-8.
+- Changes made: Added separate MLP-only eval configs for `qtipm_pipe_8` and `qtipm_pipe_8_sub_min_pp` NIfTI map exports; ran both evaluations into new folders under `E:\projects\qti-mlp\results\qti_mlp_minimal\eval`.
+- Files changed: `qti_mlp_minimal/configs/eval_first_run_full_pipe8_mlp_only.json` lines 1-17; `qti_mlp_minimal/configs/eval_first_run_sub_min_pp_mlp_only_rerun.json` lines 1-17; `project_log.md` lines 295-301.
+- What was checked: `compileall` passed; both evals wrote `metrics_slices_long.csv` with 5,400 rows, `metrics_subject_means.csv` with 270 rows, and PDF/PNG/SVG map and boxplot figures. Mean MLP metrics were full pipe-8: nRMSE `0.1736`, pSNR `27.2717`, SSIM `0.9745`; sub-min-PP pipe-8: nRMSE `0.0658`, pSNR `37.6726`, SSIM `0.9962`.
+- Next steps or risks: These evals read the NIfTI map exports under `0_nii_pdf_maps/dps1`, not the `.mat` files directly; the sub-min-PP result is the expected close-to-training-target comparison for the first model set.
