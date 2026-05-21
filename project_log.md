@@ -287,3 +287,11 @@
 - Files changed: `qti_mlp_minimal/report_ir_qti_patient_qc.py` lines 1-197; `project_log.md` lines 279-285.
 - What was checked: `compileall` passed; each of the five cases has five prediction NIfTIs and `dps_pred.mat` for both `mlp_full_gt_pp_b0_ensemble_with_xps` and `mlp_full_gt_mc_b0_ensemble_with_xps`; both report asset folders contain 25 PNG panels; report entry points are `E:\projects\ir-qti\results\qti-mlp\reports\full_gt_pp_b0_ensemble_vs_qtiplus_pipe8_patients_20260521\index.html` and `E:\projects\ir-qti\results\qti-mlp\reports\full_gt_mc_b0_ensemble_vs_qtiplus_pipe8_patients_20260521\index.html`.
 - Next steps or risks: The MC report uses the raw patient series as input but still compares to the available PP short-protocol QTI+ pipe-8 fit, because no matching raw QTI+ pipe-8 reference was available for all cases.
+
+## 2026-05-21 11:04 +02:00 - Correct MC ensemble patient input to PP
+
+- Goal: Repeat the MC full-GT ensemble patient inference using the same PP patient NIfTI inputs as the PP ensemble, matching the intended patient inference protocol.
+- Changes made: Reran the MC full-GT ensemble on the five patient `_pp.nii.gz` inputs with `_pp_xps.mat`, PP masks, and MC training reference XPS; wrote outputs under a new `mlp_full_gt_mc_b0_ensemble_ppinput_with_xps` tag; regenerated the MC patient QC report against short-protocol QTI+ pipe-8 NIfTI maps.
+- Files changed: `project_log.md` lines 287-293.
+- What was checked: Each corrected MC-on-PP case has five prediction NIfTIs and `dps_pred.mat`; the corrected report asset folder contains 25 PNG panels; sub-147 reorder report shows b0 averaging from source indices `0,16,39`; report entry point is `E:\projects\ir-qti\results\qti-mlp\reports\full_gt_mc_b0_ensemble_ppinput_vs_qtiplus_pipe8_patients_20260521\index.html`.
+- Next steps or risks: The earlier `mlp_full_gt_mc_b0_ensemble_with_xps` raw-input outputs remain on disk for traceability but should not be used for the intended PP-input patient comparison.
