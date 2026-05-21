@@ -279,3 +279,11 @@
 - Files changed: `.gitignore` lines 1-4; `qti_mlp_minimal/eval_utils.py` lines 29-30, 73-76, 188-199, 210-217, and 290-297; `project_log.md` lines 271-277.
 - What was checked: `compileall` passed; regenerated PP and MC `map_matrix_P2.pdf/png/svg` and `metric_boxplots.pdf/png/svg`; generated map PNGs are `2741 x 3245` pixels and SVG files exist in both full-GT evaluation output folders.
 - Next steps or risks: SVG files still embed the upsampled raster map panels, but avoid the original `88 x 88` embedded image resolution.
+
+## 2026-05-21 10:48 +02:00 - Run full-GT ensemble patient inference and QC
+
+- Goal: Run ensemble-average inference on IR-QTI patient cases with the newly trained full-GT PP and MC minimal MLP ensembles and compare the predictions to the short-protocol QTI+ pipe-8 fits.
+- Changes made: Added a reusable IR-QTI patient QC report generator; ran the PP ensemble on the five patient PP NIfTIs using PP XPS reordering; ran the MC ensemble on the five patient raw NIfTIs using MC XPS reordering; generated separate HTML reports for PP-trained and MC-trained ensembles.
+- Files changed: `qti_mlp_minimal/report_ir_qti_patient_qc.py` lines 1-197; `project_log.md` lines 279-285.
+- What was checked: `compileall` passed; each of the five cases has five prediction NIfTIs and `dps_pred.mat` for both `mlp_full_gt_pp_b0_ensemble_with_xps` and `mlp_full_gt_mc_b0_ensemble_with_xps`; both report asset folders contain 25 PNG panels; report entry points are `E:\projects\ir-qti\results\qti-mlp\reports\full_gt_pp_b0_ensemble_vs_qtiplus_pipe8_patients_20260521\index.html` and `E:\projects\ir-qti\results\qti-mlp\reports\full_gt_mc_b0_ensemble_vs_qtiplus_pipe8_patients_20260521\index.html`.
+- Next steps or risks: The MC report uses the raw patient series as input but still compares to the available PP short-protocol QTI+ pipe-8 fit, because no matching raw QTI+ pipe-8 reference was available for all cases.
