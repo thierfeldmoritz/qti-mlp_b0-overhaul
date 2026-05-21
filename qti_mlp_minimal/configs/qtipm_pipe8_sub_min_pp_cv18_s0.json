@@ -1,0 +1,55 @@
+{
+  "run_name": "QTI_MLP_16P_qtipm_pipe8_sub_min_pp_s0_cv18",
+  "dataset": {
+    "subjects": ["P1", "P10", "P2", "P11", "P3", "P12", "P4", "P13", "P5", "P14", "P6", "P15", "P7", "P16", "P8", "P17", "P9", "P18"],
+    "root": "E:/projects/qti-mlp/preproc",
+    "nii_name": "og_NII_dn_db_dg_tp_mc_b0_avg_sub_min_pp.nii.gz",
+    "dps_name": "qtipm_pipe_8_sub_min_pp/dps1.mat",
+    "mask_name": "manual_mask.nii.gz",
+    "xps_name": "xps_sub_min_pp.mat",
+    "slice_ind": [2, 21],
+    "invariants": ["MD", "FA", "uFA", "C_c", "C_MD"]
+  },
+  "cross_validation": {
+    "folds": 18,
+    "test_size": 1,
+    "val_size": 1,
+    "split_mode": "legacy_roll",
+    "roll_by": 1
+  },
+  "preprocessing": {
+    "clip_negative_signal": true,
+    "mask_zero_signal": true,
+    "mask_nan_values": true,
+    "input_norm": "s0",
+    "legacy_input_zscore": false,
+    "label_zscore": true
+  },
+  "model": {
+    "architecture": "QTI_MLP",
+    "layer_norm": false,
+    "final_sigmoid": false,
+    "bias": true
+  },
+  "training": {
+    "epochs": 100,
+    "batch_size": 512,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "loss": "MSELoss",
+    "scheduler": {
+      "type": "ExponentialLR",
+      "gamma": 0.925,
+      "start_epoch": 14,
+      "end_epoch": 74
+    },
+    "device": "cpu"
+  },
+  "output": {
+    "root": "E:/projects/qti-mlp/results/qti_mlp_minimal",
+    "fit_root": "E:/projects/qti-mlp/fit/qti_mlp_minimal",
+    "write_tensorboard": false,
+    "write_fold_metadata": true,
+    "write_resolved_config": true
+  }
+}

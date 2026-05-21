@@ -1,0 +1,18 @@
+{
+  "name": "full_gt_sub_min_pp_fit_vs_mlp",
+  "mode": "fit_vs_mlp",
+  "subjects": ["P1", "P10", "P2", "P11", "P3", "P12", "P4", "P13", "P5", "P14", "P6", "P15", "P7", "P16", "P8", "P17", "P9", "P18"],
+  "invariants": ["MD", "FA", "uFA", "C_c", "C_MD"],
+  "slice_range": [2, 21],
+  "ssim_win_size": 5,
+  "map_subject": "P2",
+  "map_slice": 10,
+  "diff_window": [-0.3, 0.3],
+  "paths": {
+    "gt": "E:/projects/qti-mlp/preproc/{subject}/qtipm_pipe_8/0_nii_pdf_maps/dps1/dtd_covariance_{invariant}.nii.gz",
+    "fit": "E:/projects/qti-mlp/preproc/{subject}/qtipm_pipe_8_sub_min_pp/0_nii_pdf_maps/dps1/dtd_covariance_{invariant}.nii.gz",
+    "mlp": "E:/projects/qti-mlp/fit/qti_mlp_minimal/cv18_full_gt_sub_min_pp_b0_test_subjects/{subject}/{invariant}_pred.nii.gz",
+    "mask": "E:/projects/qti-mlp/preproc/{subject}/manual_mask.nii.gz"
+  },
+  "output_root": "E:/projects/qti-mlp/results/qti_mlp_minimal/eval/full_gt_sub_min_pp_fit_vs_mlp"
+}
